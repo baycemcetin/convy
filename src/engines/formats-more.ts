@@ -38,3 +38,12 @@ export const MORE_OUT: Partial<Record<Kind, string[]>> = {
   video: ['apng', 'webp'],
   document: ['asciidoc', 'docbook', 'fb2', 'ipynb', 'jats', 'man', 'opml', 'org', 'rst', 'typst'],
 };
+
+/** Full names for labels people don't read at a glance (UX-5), [en, tr] when they differ. Shown in the picker's "More formats" list. */
+export const NAMES: Record<string, string | string[]> = {
+  jxl: 'JPEG XL', jp2: 'JPEG 2000', ico: ['Windows icon', 'Windows simgesi'], dds: 'DirectDraw Surface', exr: 'OpenEXR', hdr: 'Radiance HDR',
+  pbm: 'Portable Bitmap', pgm: 'Portable Graymap', ppm: 'Portable Pixmap', pcx: 'PC Paintbrush', qoi: 'Quite OK Image', tga: 'Truevision Targa', xpm: 'X PixMap',
+  apng: ['Animated PNG', 'Hareketli PNG'], ac3: 'Dolby Digital', m4b: ['Audiobook', 'Sesli kitap'], wma: 'Windows Media Audio', aiff: 'Audio Interchange',
+  odt: 'OpenDocument', fb2: 'FictionBook', ipynb: ['Jupyter notebook', 'Jupyter not defteri'], jats: 'JATS XML', man: ['Unix manual page', 'Unix kılavuz sayfası'],
+  opml: 'OPML outline', org: 'Org mode', rst: 'reStructuredText', docbook: 'DocBook XML', typst: 'Typst', asciidoc: 'AsciiDoc',
+};

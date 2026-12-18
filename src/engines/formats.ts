@@ -3,7 +3,7 @@
 export type Kind = 'image' | 'audio' | 'video' | 'document' | 'pdf';
 export type EngineKey = 'image' | 'av' | 'doc' | 'pdf';
 
-export interface Format { id: string; label: string; kind: Kind; ext: string[]; mime: string; outOnly?: boolean; }
+export interface Format { id: string; label: string; kind: Kind; ext: string[]; mime: string; outOnly?: boolean; name?: string; tail?: boolean; } // option text "JXL · JPEG XL" / long tail: set by sniff.register (UX-5)
 
 const F = (id: string, kind: Kind, mime: string, ext = [id], label = id.toUpperCase()): Format => ({ id, label, kind, ext, mime });
 
