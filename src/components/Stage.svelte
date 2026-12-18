@@ -92,7 +92,8 @@
   // A11-7: no auto-advance after a format pick; the next file waiting for one is an explicit step (focus + announcement in App)
   // UX-1: a result offers "Another format" (the same file again as a new row); one secondary button, never both
   const again = $derived(!!sub && !count && (view === 'done' || view === 'cleared'));
-  const nextUp = $derived(sub && !count && view === 'ready' && !isJob(sub) ? items.find((f) => f !== sub && f.st === 'needs') : null);
+  // R2: a result offers it too while another file waits for a format; the waiting file goes first, "Another format" returns on the last one
+  const nextUp = $derived(again || sub && !count && view === 'ready' && !isJob(sub) ? items.find((f) => f !== sub && f.st === 'needs') : null);
   const sec = $derived(nextUp ? [t.btn.next, () => acts.next(nextUp.id)] as const : again ? [t.btn.again, () => acts.again(sub!.id)] as const : gone ? [t.btn.add, acts.choose] as const : null); // the press announces the file it opens; R3: after Remove, the way on is a new copy
   // QA-8: GIF to a still image keeps the first frame only; said before Convert, honestly hedged (the app does not count frames)
   const still = $derived(sub?.f === 'GIF' && !!sub.to && sub.to !== 'GIF'); // a GIF is an image here: every other target is a still (PDF too)
