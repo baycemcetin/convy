@@ -66,6 +66,7 @@ async function shot(p, tag) {
   const rm0 = row(p, 0).locator('[data-testid=rm]');
   check('1 × visible, labelled', (await rm0.count()) === 1 && (await rm0.getAttribute('aria-label')) === fm(T.a11y.remove, { name: 'big.mp4' }), await rm0.getAttribute('aria-label'));
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200);
+  await rm0.scrollIntoViewIfNeeded(); // the 390 px layout stacks the stage above the queue: the row may sit below the fold, where elementFromPoint is null
   const hit = await rm0.evaluate((e) => { const b = e.getBoundingClientRect(), cx = b.x + b.width / 2, cy = b.y + b.height / 2; const ok = (x, y) => { const t = document.elementFromPoint(x, y); return t === e || e.contains(t); }; return { w: b.width, ok: [[-21, -21], [21, -21], [-21, 21], [21, 21]].map(([dx, dy]) => ok(cx + dx, cy + dy)) }; });
   check('1 hit area 44x44 at 390', hit.w >= 44 && hit.ok.every(Boolean), hit);
   await p.setViewportSize({ width: 1280, height: 800 });
