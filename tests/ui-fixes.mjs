@@ -130,9 +130,9 @@ for (const lang of ['', 'tr/']) {
   await p.context().close();
 }
 // N2: the engine download fails on a WAV → MP3: the reason names the audio & video engine (the readout's name), the readout shows no frozen %
-for (const [lang, w] of [['', 1280], ['tr/', 390]]) {
+for (const [lang, w] of name === 'webkit' ? [] : [['', 1280], ['tr/', 390]]) { // WebKit: Playwright routes never reach worker fetches, so the abort cannot be simulated there
   const p = await open({ viewport: { width: w, height: w < 600 ? 844 : 900 } }); if (lang) { await p.goto(URL0 + lang); await p.waitForFunction(() => window.__convyReady); }
-  await p.route('**/engines/ffmpeg*/**', (r) => r.abort());
+  await p.context().route('**/engines/ffmpeg*/**', (r) => r.abort()); // context level: WebKit sends worker fetches past a page route
   await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.wav');
   await p.locator('.stage .tpick .chip', { hasText: /^MP3$/ }).click(); await p.locator('#sg-act').click();
   await p.locator('#sg-err').waitFor({ timeout: 30000 }); await p.waitForTimeout(1200);
