@@ -86,7 +86,7 @@ export async function add(files: FileList | File[], before?: (items: Item[]) => 
     };
   });
   before?.(fresh);
-  jobs().then((J) => J.warm(fresh, refreshDevice), () => {}); // PF-3: engine download starts now, not at Convert
+  jobs().then((J) => J.warm(fresh, refreshDevice, (it) => byIdItem(it.id)?.to), () => {}); // PF-3: engine download starts now, not at Convert
   for (const it of fresh) { q.items.push(it); if (q.staged == null) q.staged = it.id; }
   // batch target: a new file of a kind already targeted in this batch inherits that target (one choice per kind)
   const pre = document.documentElement.dataset.to; // pair page (<html data-to>): the page's own target is preselected when the file can go there

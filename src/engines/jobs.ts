@@ -58,15 +58,25 @@ export async function probeAV(file: File, to: string) {
 
 /** PF-3: files were just added (kind known) → warm each one's engine in the background. Mediabunny has no download: its worker spawn is the warm-up.
  *  SVG is drawn by the browser (PNG out needs no engine), so it warms nothing. `after`: refresh the device panel's "saved" state. */
-export function warm(items: { st: string; eng: string | null; fmt: Format | null }[], after?: () => void) {
-  const ids = new Set<'image' | 'doc' | 'pdf'>();
+export function warm(items: { id: number; st: string; eng: string | null; fmt: Format | null }[], after?: () => void, target?: (it: { id: number }) => string | null | undefined) {
+  const ids = new Set<'image' | 'doc' | 'pdf'>(), late: typeof items = [];
   for (const it of items) {
     if (it.st === 'unsupported') continue; // not 'needs' only: a pair page preselects the target in the same tick
     if (it.eng === 'av') mediaW();
-    else if (it.eng === 'image' && it.fmt?.mime !== 'image/svg+xml') ids.add('image');
+    else if (it.eng === 'image' && it.fmt?.mime !== 'image/svg+xml') late.push(it);
     else if (it.eng === 'doc' || it.eng === 'pdf') ids.add(it.eng);
   }
   warmEngines(ids, after);
+  // image engine: a PDF target never needs it (JPG/PNG/WEBP are embedded as they are; DECISIONS 2026-11-08), so wait for the target, 1.5 s at most
+  if (!late.length) return;
+  let n = 0;
+  const t = setInterval(() => {
+    const to = late.map((it) => target?.(it)); // null/undefined: not chosen yet
+    if (to.some((x) => x && x !== 'PDF') || ++n >= 6) warmEngines(['image'], after); // a non-PDF target, or the wait is over
+    else if (!to.some((x) => !x)) return clearInterval(t); // all chosen, all PDF: nothing to fetch
+    else return;
+    clearInterval(t);
+  }, 250);
 }
 
 export async function run(file: File, from: Format, to: string, outName: string, hooks: RunHooks, signal: AbortSignal): Promise<RunResult> {
