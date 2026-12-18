@@ -125,6 +125,16 @@ const ids = (p) => p.evaluate(() => [...document.querySelectorAll('.stage .tpick
   const a = (await p.textContent('#sg-act')).trim(); await p.waitForTimeout(4000);
   const b = (await p.textContent('#sg-act')).trim();
   ok('A11b-1 result stays pinned', /^Save/.test(a) && a === b, `${a} > ${b}`);
+  await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.mp3'); // adding a file is the user's own act: the stage moves to it
+  await p.locator('.stage .tpick').waitFor({ timeout: 5000 }).then(() => ok('A11b-1 added file takes the stage', true), () => ok('A11b-1 added file takes the stage', false));
+  await p.context().close();
+}
+{
+  const p = await open();
+  await p.setInputFiles('[data-testid=pick]', ['tests/fixtures/sample.png', 'tests/fixtures/sample.wav']);
+  await p.locator('.stage .tpick').waitFor();
+  await p.locator('.stage .tpick .chip', { hasText: /^JPG$/ }).click(); await p.click('#sg-act');
+  await p.locator('.stage .pill').waitFor({ timeout: 60000 });
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#sg-act')]);
   ok('QA2-2 Save gives the staged file', /\.jpg$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   await p.context().close();

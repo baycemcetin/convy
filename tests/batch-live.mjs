@@ -9,7 +9,7 @@ await p.locator('.stage .tpick .chip', { hasText: /^JPG$/ }).click(); await p.cl
 await p.waitForFunction(() => document.querySelectorAll('[data-st=done]').length === 1 || document.querySelector('.stage .pill'), null, { timeout: 60000 });
 await p.waitForTimeout(1500);
 await pick(['tests/fixtures/sample.wav', 'tests/fixtures/sample.mp3']);
-for (const to of ['MP3', 'WAV']) { await p.locator('.stage .tpick').waitFor(); const c = p.locator('.stage .tpick .chip', { hasText: new RegExp(`^${to}$`) }); if (await c.count()) await c.click(); await p.waitForTimeout(1400); }
+for (const to of ['MP3', 'WAV']) { await p.locator('.stage .tpick').waitFor(); const c = p.locator('.stage .tpick .chip', { hasText: new RegExp(`^${to}$`) }); if (await c.count()) await c.click(); await p.waitForTimeout(400); if (to === 'MP3') await p.locator('[data-testid=sec]').click(); await p.waitForTimeout(1000); } // A11-7: no auto-advance, Next file moves on
 await p.waitForFunction(() => document.getElementById('sg-act')?.getAttribute('aria-disabled') !== 'true');
 await p.click('#sg-act');
 await p.waitForFunction(() => document.querySelectorAll('[data-st=done]').length === 3, null, { timeout: 60000 }); await p.waitForTimeout(2000);

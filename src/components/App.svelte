@@ -159,10 +159,10 @@
   const delays = new Map<number, number>();
   const delay = (id: number) => delays.get(id); // undefined: the row is not from the latest drop (no entry motion)
   function ingest(files: FileList | File[]) {
-    delays.clear(); pinned = null; // new files that need a format take the stage
+    delays.clear(); // new files (added = pinned)  that need a format take the stage
     // UX-17: the first file loads the sniff chunk and reads its header; past 300 ms the hero button says so (and the live region)
     const slow = setTimeout(() => { opening = true; live?.say(t.live.opening); }, 300);
-    add(files, (fresh) => fresh.forEach((it, k) => delays.set(it.id, Math.min(k, 7)))).then(tick).then(() => { // stagger only inside one drop
+    add(files, (fresh) => { pinned = fresh[0]?.id ?? null; fresh.forEach((it, k) => delays.set(it.id, Math.min(k, 7))); }).then(tick).then(() => { // stagger only inside one drop
       // the hero's Choose files is gone or leaving: focus the format (checked chip, else the first) or the slot, never <body> (a11y Y2)
       const a = document.activeElement, s = document.getElementById('stage');
       if (s && (!a || a === document.body || a.matches('[data-testid=choose]'))) (s.querySelector<HTMLElement>('.tpick input:checked') || s.querySelector<HTMLElement>('.tpick input, #sg-act') || s).focus();

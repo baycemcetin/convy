@@ -62,6 +62,7 @@ async function shot(p, tag) {
   await p.waitForTimeout(1500);
   check('A0 three done, two OPFS files', (await ls(p)).length === 2, await ls(p));
 
+  await row(p, 2).locator('.nm-b').click(); await p.waitForTimeout(400); // a finished result stays where it is (A11b-1): stage the last row so rows 0-1 carry ×
   // criterion 1: × on every finished, non-staged row; name = "Remove {input name}"; hit area >= 44 x 44 on a phone
   const rm0 = row(p, 0).locator('[data-testid=rm]');
   check('1 × visible, labelled', (await rm0.count()) === 1 && (await rm0.getAttribute('aria-label')) === fm(T.a11y.remove, { name: 'big.mp4' }), await rm0.getAttribute('aria-label'));
