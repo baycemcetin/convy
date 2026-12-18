@@ -29,9 +29,13 @@ writeFileSync(`${DIST}/_headers`, `/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
-/engines/*
+/engines/*/*
   Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 `);
+// /engines/*/*, not /engines/*: a 404 for /engines/ itself must not be cached for a year (PF-8); files inside a versioned folder never change.
+// /fonts/*: names carry no hash, so a week + revalidate in the background, not immutable (PF-5).
 // Cloudflare _headers: 2 000 characters per line (developers.cloudflare.com/workers/static-assets/headers/); over it the rule may drop silently
 const long = readFileSync(`${DIST}/_headers`, 'utf8').split('\n').filter((l) => l.length > 2000);
 if (long.length) { console.error(`dist/_headers: ${long.length} line(s) over 2000 chars (${long.map((l) => l.length).join(', ')}): Cloudflare would drop them`); process.exit(1); }
