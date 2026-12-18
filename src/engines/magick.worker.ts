@@ -53,7 +53,7 @@ self.onmessage = async ({ data: { id, file, from, to, quality = 85, maxSide } })
       }
       return img.write(FMT[to], (d) => ({ out: d.slice(), w, h })); // data only valid inside the callback
     });
-    self.postMessage({ id, type: 'done', ...res }, [res.out.buffer]);
+    self.postMessage({ id, type: 'done', ...res, out: new Blob([res.out]) }); // MO-1: the copy into a Blob happens here; main wraps a Blob in a Blob (no byte copy)
   } catch (e: any) {
     self.postMessage({ id, type: 'error', error: String(e?.message || e), name: e?.name });
   }
