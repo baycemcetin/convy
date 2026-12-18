@@ -1,4 +1,5 @@
-// Copies engine binaries into public/engines/<engine>@<version>/ and writes manifest.json (MIMARI Ek A).
+// Copies engine binaries into public/engines/<engine>-<version>/ ('-', not '@': Cloudflare answers a raw '@' with 307 -> '%40', and Firefox
+// fails service-worker fetches of those redirects; QA-1/PF-4 2026-12-17) and writes manifest.json (MIMARI Ek A).
 // Wasm over the Cloudflare 25 MiB per-file limit is split into 20 MiB parts named `<stem>.<n>.wasm`
 // (the .wasm extension keeps Cloudflare on application/wasm, which is in its default compression list).
 // manifest: size = raw bytes on device, transfer = sum of gzip -6 sizes (download upper bound), sha256 per part.
@@ -12,7 +13,9 @@ const pkgVer = (p) => JSON.parse(readFileSync(`${nm}/${p}/package.json`, 'utf8')
 
 function engine(id, pkg, files, lazyDirs = []) {
   const version = pkgVer(pkg);
-  const dir = `public/engines/${id}@${version}`;
+  const dir = `public/engines/${id}-${version}`;
+  for (const d of existsSync('public/engines') ? readdirSync('public/engines') : []) // other versions and the old '@' names would ship next to the new one
+    if (`public/engines/${d}` !== dir && new RegExp(`^${id}[-@]\\d`).test(d)) rmSync(`public/engines/${d}`, { recursive: true, force: true });
   if (existsSync(`${dir}/manifest.json`)) return console.log(`${dir} up to date`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });

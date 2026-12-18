@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { initializeImageMagick, MagickImage, MagickImageCollection, MagickColor, MagickFormat as F, ImageMagick } from '@imagemagick/magick-wasm';
 
-await initializeImageMagick(readFileSync(new URL('../public/engines/magick@0.0.46/magick.0.wasm', import.meta.url)));
+await initializeImageMagick(readFileSync(new URL('../public/engines/magick-0.0.46/magick.0.wasm', import.meta.url)));
 const out = (f) => new URL('./fixtures/' + f, import.meta.url);
 const seg = (marker, body) => { const s = new Uint8Array(body.length + 4); s.set([0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 255]); s.set(body, 4); return s; };
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };

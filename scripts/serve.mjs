@@ -14,6 +14,9 @@ const rules = readFileSync(join(root, '_headers'), 'utf8').split(/\n(?=\/)/).map
 const port = Number(process.argv[process.argv.indexOf('--port') + 1]) || 4321;
 
 createServer((req, res) => {
+  // like Cloudflare Workers assets: a raw '@' in the path answers 307 -> '%40' (PF-4/QA-1, curl on useconvy.com 2026-12-17).
+  // shortcut: only '@' is emulated, not every character Cloudflare re-encodes; extend if another one shows up in a URL.
+  if (/^[^?]*@/.test(req.url)) return res.writeHead(307, { Location: req.url.replace(/^[^?]*/, (s) => s.replaceAll('@', '%40')) }).end();
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   for (const r of rules) if (r.re.test(path)) for (const [k, v] of r.h) res.setHeader(k, v);
   if (process.env.COEP) res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');

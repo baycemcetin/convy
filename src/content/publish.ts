@@ -13,7 +13,7 @@ import { DOC_KEYS, type DocKey } from '../i18n/site';
 export const DRAFTS = process.env.CONVY_DRAFTS === '1';
 const RELEASE = process.env.CONVY_RELEASE === '1';
 const LANGS: Lang[] = ['en', 'tr'];
-const ENGINE_DIR: Record<PairFacts['engine'], string> = { magick: 'magick@', pdfjs: 'pdfjs@', ffmpeg: 'ffmpeg-st@', 'mediabunny-or-ffmpeg': 'ffmpeg-st@' };
+const ENGINE_DIR: Record<PairFacts['engine'], string> = { magick: 'magick-', pdfjs: 'pdfjs-', ffmpeg: 'ffmpeg-st-', 'mediabunny-or-ffmpeg': 'ffmpeg-st-' };
 export const ENGINE_NAME: Record<PairFacts['engine'], string> = { magick: 'ImageMagick (WebAssembly)', pdfjs: 'PDF.js', ffmpeg: 'FFmpeg (WebAssembly)', 'mediabunny-or-ffmpeg': 'WebCodecs, FFmpeg as fallback' };
 
 export interface Pub {

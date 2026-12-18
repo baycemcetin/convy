@@ -19,7 +19,7 @@ const ctx = await { chromium, firefox, webkit }[name].launchPersistentContext(mk
 try {
   const p = await ctx.newPage();
   await p.goto(B); await p.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30000 });
-  await p.evaluate(() => caches.open('convy-engines-v1').then((c) => c.put('/engines/magick@0.0.46/x', new Response('x')))); // stands in for a saved engine
+  await p.evaluate(() => caches.open('convy-engines-v1').then((c) => c.put('/engines/magick-0.0.46/x', new Response('x')))); // stands in for a saved engine
   const k1 = await p.evaluate(() => caches.keys());
   ck('v1: one shell cache + engine cache', k1.filter((k) => k.startsWith('convy-shell-')).length === 1 && k1.includes('convy-engines-v1'), k1);
   // deploy v2
@@ -30,7 +30,7 @@ try {
   for (let t = 0; t < 60; t++) { const k = await p.evaluate(() => caches.keys()); if (!k.includes(old) && k.some((x) => x.startsWith('convy-shell-'))) break; await p.waitForTimeout(500); }
   const k2 = await p.evaluate(() => caches.keys());
   ck('v2: old shell cache deleted, one new shell cache', k2.filter((k) => k.startsWith('convy-shell-')).length === 1 && !k2.includes(k1.find((k) => k.startsWith('convy-shell-'))), k2);
-  ck('v2: engine cache untouched', await p.evaluate(() => caches.open('convy-engines-v1').then((c) => c.match('/engines/magick@0.0.46/x')).then((r) => !!r)));
+  ck('v2: engine cache untouched', await p.evaluate(() => caches.open('convy-engines-v1').then((c) => c.match('/engines/magick-0.0.46/x')).then((r) => !!r)));
   await ctx.setOffline(true);
   const off = await p.reload().then(() => p.content(), (e) => 'FAILED ' + e);
   ck('v2 offline reload serves the new page', off.includes('deploy-v2'), off.slice(0, 120));

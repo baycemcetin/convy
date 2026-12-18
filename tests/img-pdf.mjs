@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { initializeImageMagick, ImageMagick, MagickFormat as F } from '@imagemagick/magick-wasm';
 import { launch, open, run } from './qa2-lib.mjs';
 
-await initializeImageMagick(readFileSync(new URL('../public/engines/magick@0.0.46/magick.0.wasm', import.meta.url)));
+await initializeImageMagick(readFileSync(new URL('../public/engines/magick-0.0.46/magick.0.wasm', import.meta.url)));
 const name = process.argv[2] || 'chromium';
 const fx = (f) => readFileSync(new URL('./fixtures/' + f, import.meta.url));
 const SECRETS = ['TestCam', 'Secret caption', 'SecretComment', 'GPSLatitude', 'Exif\0'];
@@ -19,7 +19,7 @@ const magickReqs = []; page.context().on('request', (r) => /\/engines\/magick[^?
 
 // render page 1 with pdf.js from the site's engine path; colour samples at 25 % and 75 % height (centre column)
 const render = (buf) => page.evaluate(async (bytes) => {
-  const base = '/engines/pdfjs@6.5.438/';
+  const base = '/engines/pdfjs-6.5.438/';
   const m = await import(base + 'pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
   const doc = await m.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false }).promise, pg = await doc.getPage(1);
   const vp = pg.getViewport({ scale: 4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
