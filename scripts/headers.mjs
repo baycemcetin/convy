@@ -12,7 +12,7 @@ const h = (b) => `'sha256-${createHash('sha256').update(b).digest('base64')}'`;
 for (const f of walk(DIST).filter((f) => f.endsWith('.html')))
   for (const [, attrs, body] of readFileSync(f, 'utf8').matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g))
     if (body.trim() && !/\btype=["']?application\/(ld\+)?json/i.test(attrs)) hashes.add(h(body)); // JSON / JSON-LD data blocks never execute: no hash
-for (const f of walk(DIST).filter((f) => f.endsWith('.html')))
+for (const f of walk(DIST).filter((f) => /\.(html|svg)$/.test(f))) // .svg: favicon.svg's dark-mode <style>; WebKit opens it as a document under this CSP (QA-3)
   for (const [, body] of readFileSync(f, 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) styles.add(h(body)); // Astro's island display:contents rule
 const csp = [
   "default-src 'self'", `script-src 'self' 'wasm-unsafe-eval' ${[...hashes].join(' ')}`.trim(), "worker-src 'self' blob:",
