@@ -112,6 +112,7 @@ svg.ic.s16{ width:16px; height:16px; }
 .menu-btn i{ display:block; width:18px; height:2px; background:var(--c-ink); box-shadow:0 6px 0 var(--c-ink); transform:translateY(-3px); }
 @media (max-width:767px){ .chip-dev .t{ display:none; } .chip-dev{ width:var(--tap); height:var(--tap); padding:0; justify-content:center; } .tag-off .t2{ display:none; } }
 @media (min-width:768px){ .bar nav{ display:flex; } .menu-btn{ display:none; } }
+@media (max-width:359px){ .menu-btn{ margin-right:0; } } /* A11-9: at 320 px the -10 px bleed made the page scroll sideways */
 @media (max-width:767px){ .bar .wrap{ gap:var(--s3); } .bar .tools{ gap:var(--s1); } .bar .lang{ padding:10px var(--s2); min-height:var(--tap); display:flex; align-items:center; } }   /* Y2: language reachable at 390 */
 
 /* ---------- buttons ---------- */
@@ -242,6 +243,7 @@ svg.arw.xl{ width:120px; }
 .row > svg.ic{ color:var(--c-ink-2); align-self:start; margin-top:1px; }
 .row .nm{ display:flex; align-items:baseline; gap:var(--s3); min-width:0; }
 .row .nm > b, .row .nm > .nm-b{ font-weight:500; color:var(--c-ink); display:flex; min-width:0; overflow:hidden; }
+.row .nm > .nm-b{ min-height:24px; align-items:center; } /* A11-8: WCAG 2.5.8 target ≥ 24 px */
 .row .nm .on{ flex:none; }
 .row .dt{ grid-column:2; min-width:0; }
 .row .st{ grid-column:3; grid-row:1 / span 2; display:flex; align-items:center; gap:var(--s3); }
@@ -655,6 +657,7 @@ h1{ overflow-wrap:anywhere; hyphens:none; }   /* Firefox TR hyphenated display h
   .sg-main:not(.sg-hero){ min-height:var(--main-h); }
   .sg-main > .sg-foot{ padding-top:var(--s5); }
   .sg-foot .acts .note{ order:-1; }
+  .sg-foot .acts .btn.quiet{ border-color:var(--c-line); } /* UX-18: Remove reads as a button, not a stray word above Save (Save stays on the floor, Y1) */
   .chip{ min-width:56px; padding:0 var(--s3); }
   :root{ --main-h:352px; }   /* ready / needs / engine at 390 (334-345 px) */
 }
