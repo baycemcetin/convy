@@ -1,9 +1,15 @@
 // Magic bytes of every supported input format (see detect() in formats.ts). Lazy chunk: loaded when the first file arrives.
 // Formats without a signature (TGA, SVGZ, RST, Org, Typst, AsciiDoc, man, IPYNB, CSV/TSV, MD, TeX) are read by extension.
-import { MORE, MORE_OUT } from './formats-more';
+import { MORE, MORE_OUT, NAMES } from './formats-more';
 import type { Format, Kind } from './formats';
 /** Adds the long tail to formats.ts's tables (once, from detect). */
-export function register(all: Format[], out: Record<Kind, string[]>) { all.push(...MORE); for (const k in MORE_OUT) out[k as Kind].push(...MORE_OUT[k as Kind]!); return true; }
+export function register(all: Format[], out: Record<Kind, string[]>) {
+  const core = new Set(Object.values(out).flat()); all.push(...MORE); for (const k in MORE_OUT) out[k as Kind].push(...MORE_OUT[k as Kind]!);
+  // UX-5: the picker shows full names for cryptic labels and sets the long tail apart ("special-purpose"); both ride in this lazy chunk
+  const tr = +(document.documentElement.lang === 'tr');
+  for (const f of all) { const n = NAMES[f.id]; if (n) f.name = `${f.label} · ${typeof n === 'string' ? n : n[tr]}`; f.tail = !core.has(f.id); }
+  return true;
+}
 const asc = (b: Uint8Array, at: number, s: string) => [...s].every((c, i) => b[at + i] === c.charCodeAt(0));
 /** Extensions that are taken only when the bytes confirm them (formats.ts detect). */
 export const NEED_SIG = new Set(['ts', 'xml']);

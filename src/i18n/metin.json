@@ -41,10 +41,12 @@
     },
     "whereVal": "This device",
     "engVal": {
-      "imageSaved": "Image engine · saved",
+      "imageSaved": "Image engine · ready offline",
       "avFetching": "Audio & video engine · {pct}",
-      "avNotSaved": "Audio & video engine · not saved",
-      "avReady": "Audio & video engine · saved"
+      "avNotSaved": "Audio & video engine · downloads on first use",
+      "avReady": "Audio & video engine · ready offline",
+      "on": "ready offline",
+      "off": "downloads on first use"
     },
     "engLine": "Getting the {engine} ready · about {size}, saved for next time",
     "engName": {
@@ -72,7 +74,10 @@
       "noEst": "The output size is known when it’s done.",
       "cleared": "No preview.",
       "leftOut": "This file is left out: not enough room.",
-      "empty": "Empty file"
+      "empty": "Empty file",
+      "from": "from {size}",
+      "firstFrame": "If this GIF is animated, only its first frame is kept.",
+      "opening": "Opening…"
     },
     "st": {
       "done": "Converted",
@@ -107,7 +112,10 @@
       "convertOne": "Convert 1 file",
       "convertN": "Convert {n} files",
       "stopThis": "Stop this file",
-      "saveDone": "Save {d} finished (ZIP)"
+      "saveDone": "Save {d} finished (ZIP)",
+      "again": "Another format",
+      "next": "Next file",
+      "saveAgain": "Save again"
     },
     "sig": "Converted here.",
     "quota": {
@@ -349,7 +357,7 @@
       "engine": "Video engine ready.",
       "start": "Converting.",
       "done": "{name} ready. {in} to {out}.",
-      "failed": "{name} couldn’t convert.",
+      "failed": "{name} couldn’t convert. Your original file is untouched.",
       "batch": "{n} files converted. {in} to {out}.",
       "needs": "{name} added, {size}. Choose a format.",
       "blocked": "{name} added, {size}. Not started: not enough room in this browser.",
@@ -367,14 +375,17 @@
       "offlineDoc": "{name} needs the document engine, about {size}. Go online once to save it on this device.",
       "offlinePdf": "{name} needs the PDF engine, about {size}. Go online once to save it on this device.",
       "failedWhy": "{name} couldn’t convert: {why}.",
-      "empty": "{name} added. The file is empty, 0 bytes."
+      "empty": "{name} added. The file is empty, 0 bytes.",
+      "saved": "{name} saved.",
+      "opening": "Opening files…"
     },
     "written": "{w} written · ≈ {t}",
     "onGauge": "Shown above",
     "pick": {
       "legend": "Convert to",
       "more": "More formats",
-      "reason": "Choose a format to start."
+      "reason": "Choose a format to start.",
+      "rare": "{kind} · special-purpose"
     },
     "a11y": {
       "save": "Save {name}",
@@ -442,10 +453,12 @@
     },
     "whereVal": "Bu cihaz",
     "engVal": {
-      "imageSaved": "Görsel motoru · saklı",
+      "imageSaved": "Görsel motoru · çevrimdışı hazır",
       "avFetching": "Ses ve video motoru · {pct}",
-      "avNotSaved": "Ses ve video motoru · saklı değil",
-      "avReady": "Ses ve video motoru · saklı"
+      "avNotSaved": "Ses ve video motoru · ilk kullanımda iner",
+      "avReady": "Ses ve video motoru · çevrimdışı hazır",
+      "on": "çevrimdışı hazır",
+      "off": "ilk kullanımda iner"
     },
     "engLine": "{engine} hazırlanıyor · yaklaşık {size}, sonraki sefer için saklanıyor",
     "engName": {
@@ -473,7 +486,10 @@
       "noEst": "Çıktı boyutu iş bitince belli olur.",
       "cleared": "Önizleme yok.",
       "leftOut": "Bu dosya dahil değil: yer yetmiyor.",
-      "empty": "Boş dosya"
+      "empty": "Boş dosya",
+      "from": "kaynak {size}",
+      "firstFrame": "Bu GIF hareketliyse yalnız ilk karesi kalır.",
+      "opening": "Açılıyor…"
     },
     "st": {
       "done": "Dönüştü",
@@ -508,7 +524,10 @@
       "convertOne": "1 dosyayı dönüştür",
       "convertN": "{n} dosyayı dönüştür",
       "stopThis": "Bu dosyayı durdur",
-      "saveDone": "Biten {d} dosyayı kaydet (ZIP)"
+      "saveDone": "Biten {d} dosyayı kaydet (ZIP)",
+      "again": "Başka formata çevir",
+      "next": "Sonraki dosya",
+      "saveAgain": "Yeniden kaydet"
     },
     "sig": "Burada dönüştü.",
     "quota": {
@@ -750,7 +769,7 @@
       "engine": "Video motoru hazır.",
       "start": "Dönüşüyor.",
       "done": "{name} hazır. {in}tan {out}a.",
-      "failed": "{name} dönüştürülemedi.",
+      "failed": "{name} dönüştürülemedi. Orijinal dosyan olduğu gibi duruyor.",
       "batch": "{n} dosya dönüştü. {in}tan {out}a.",
       "needs": "{name} eklendi, {size}. Format seç.",
       "blocked": "{name} eklendi, {size}. Başlamadı: tarayıcıda yer yetmiyor.",
@@ -768,14 +787,17 @@
       "offlineDoc": "{name} için belge motoru gerekiyor, yaklaşık {size}. Bu cihaza saklamak için bir kez internete bağlan.",
       "offlinePdf": "{name} için PDF motoru gerekiyor, yaklaşık {size}. Bu cihaza saklamak için bir kez internete bağlan.",
       "failedWhy": "{name} dönüştürülemedi: {why}.",
-      "empty": "{name} eklendi. Dosya boş, 0 bayt."
+      "empty": "{name} eklendi. Dosya boş, 0 bayt.",
+      "saved": "{name} kaydedildi.",
+      "opening": "Dosyalar açılıyor…"
     },
     "written": "{w} yazıldı · ≈ {t}",
     "onGauge": "Yukarıda",
     "pick": {
       "legend": "Çıktı formatı",
       "more": "Diğer formatlar",
-      "reason": "Başlamak için bir format seç."
+      "reason": "Başlamak için bir format seç.",
+      "rare": "{kind} · özel amaçlı"
     },
     "a11y": {
       "save": "Kaydet, {name}",

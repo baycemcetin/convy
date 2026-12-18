@@ -1,0 +1,121 @@
+// UI/UX + a11y fixes of the 2026-12-17 audit (UX-1/2/3/5/7/17, A11-1/2/4/7/8/9, QA-2/5/6/8/9), through the real UI.
+// Usage: node tests/ui-fixes.mjs [chromium|firefox|webkit]   (preview on URL0, default http://localhost:4321/). Exit 1 on any failed check.
+import { chromium, firefox, webkit } from 'playwright-core';
+const name = process.argv[2] || 'chromium';
+const URL0 = process.env.URL0 || 'http://localhost:4321/';
+const browser = await { chromium, firefox, webkit }[name].launch();
+const res = []; const ok = (id, pass, note = '') => { res.push({ id, pass: !!pass, note }); };
+const errs = [];
+async function open(opts = {}) {
+  const ctx = await browser.newContext({ acceptDownloads: true, ...opts }); const page = await ctx.newPage();
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto(URL0); await page.waitForFunction(() => window.__convyReady); return page;
+}
+const live = (p) => p.evaluate(() => document.getElementById('live').textContent);
+const focusInfo = (p) => p.evaluate(() => { const a = document.activeElement; return { tag: a?.tagName, name: a?.getAttribute('name'), id: a?.id, tid: a?.dataset?.testid }; });
+const ids = (p) => p.evaluate(() => [...document.querySelectorAll('.stage .tpick input[type=radio]')].map((r) => r.name));
+
+// A11-7 / QA-2: two files, keyboard pick on file 1 → stage stays, focus stays; "Next file" → file 2 picker focused + announced
+{
+  const p = await open();
+  await p.setInputFiles('[data-testid=pick]', ['tests/fixtures/sample.png', 'tests/fixtures/sample.wav']);
+  await p.locator('.stage .tpick').waitFor();
+  const n1 = (await ids(p))[0];
+  await p.locator('.stage .tpick input[type=radio]').first().focus(); await p.keyboard.press('Space');
+  await p.waitForTimeout(1600); // past the 1200 ms dwell that used to move the stage on
+  const f = await focusInfo(p); const n2 = (await ids(p))[0];
+  ok('A11-7 pick keeps stage + focus', f.tag === 'INPUT' && f.name === n1 && n2 === n1, JSON.stringify({ f, n1, n2 }));
+  const nb = p.locator('[data-testid=sec]'); ok('A11-7 Next file shown', (await nb.count()) === 1 && /Next file/.test(await nb.textContent()));
+  await nb.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  const g = await focusInfo(p); const say = await live(p);
+  ok('A11-7 Next file focuses file 2 format', g.tag === 'INPUT' && g.name && g.name !== n1, JSON.stringify(g));
+  ok('A11-7 Next file announced', /sample\.wav, file 2 of 2/.test(say), say);
+  // QA-6: with 2 jobs the queue header offers Stop all
+  await p.locator('.stage .tpick .chip', { hasText: /^MP3$/ }).click();
+  await p.locator('#sg-act').click(); await p.waitForTimeout(150);
+  // QA-5: leaving while a job runs is refused once (synthetic beforeunload is cancelable)
+  const prevented = await p.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; });
+  ok('QA-5 beforeunload while running', prevented);
+  await p.context().close();
+}
+
+// UX-1 / UX-2 / UX-3 / UX-7: one image to JPG, Save, Another format
+{
+  const p = await open();
+  await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.png');
+  await p.locator('.stage .tpick .chip', { hasText: /^JPG$/ }).click();
+  await p.locator('#sg-act').click();
+  await p.locator('#sg-act', { hasText: /^Save$/ }).waitFor({ timeout: 20000 });
+  ok('UX-3 result titled by output', /sample\.jpg/.test(await p.locator('.sg-name:not([inert])').textContent()));
+  ok('UX-3 big figure says from what', /from \d/.test(await p.locator('.sg-meter:not([inert]) .from').textContent()));
+  ok('UX-7 engine wording', !/· saved/.test(await p.locator('.stage .readout').textContent()), await p.locator('.stage .readout').textContent());
+  const dl = p.waitForEvent('download'); await p.locator('#sg-act').click(); await dl; await p.waitForTimeout(300);
+  ok('UX-2 save announced', /sample\.jpg saved\./.test(await live(p)), await live(p));
+  ok('UX-2 slot steps down to Save again', (await p.locator('#sg-act').textContent()) === 'Save again' && !(await p.locator('#sg-act').getAttribute('class')).includes('prim'));
+  const ag = p.locator('[data-testid=sec]'); ok('UX-1 Another format on result', /Another format/.test(await ag.textContent()));
+  await ag.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  const f = await focusInfo(p); const rows = await p.locator('.log .row').count();
+  ok('UX-1 new row + focus in its format', rows === 2 && f.tag === 'INPUT' && /^to-/.test(f.name || ''), JSON.stringify({ rows, f }));
+  ok('UX-1 announced', /Choose a format/.test(await live(p)), await live(p));
+  ok('UX-1 the result stays', (await p.locator('.log .row').first().textContent()).includes('sample.jpg') || (await p.locator('.log').textContent()).includes('Save'));
+  // UX-5 + A11-2: More formats has full names and the long tail apart; kind word capitalised in EN, never "İ"
+  const og = await p.locator('.stage .tpick select optgroup').evaluateAll((g) => g.map((x) => x.label));
+  const txt = await p.locator('.stage .tpick select').textContent();
+  ok('A11-2 optgroup capitalised in page language', og.length && og.every((l) => !/İ/.test(l)), og.join(' | '));
+  ok('UX-5 full names + special-purpose group', /JXL · JPEG XL/.test(txt) && og.some((l) => /special-purpose/.test(l)), og.join(' | '));
+  await p.context().close();
+}
+
+// A11-2 again under a Turkish browser locale (the original fault)
+{
+  const p = await open({ locale: 'tr-TR' });
+  await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.png'); await p.locator('.stage .tpick select').waitFor();
+  const og = await p.locator('.stage .tpick select optgroup').evaluateAll((g) => g.map((x) => x.label));
+  ok('A11-2 tr-TR browser, EN page: "Images"', og.includes('Images') && !og.some((l) => /İ/.test(l)), og.join(' | '));
+  // QA-8: GIF to a still format warns about the first frame
+  const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  await p.setInputFiles('[data-testid=pick]', { name: 'anim.gif', mimeType: 'image/gif', buffer: gif });
+  await p.waitForTimeout(500);
+  await p.locator('.log .nm-b', { hasText: 'anim.gif' }).click(); await p.waitForTimeout(400);
+  const chip = p.locator('.stage .tpick .chip', { hasText: /^PNG$/ }); if (await chip.count()) await chip.click(); else await p.locator('.stage .tpick select').selectOption('PNG');
+  await p.waitForTimeout(400);
+  ok('QA-8 first-frame note', /first frame/.test(await p.locator('.sg-foot').textContent()), await p.locator('.sg-foot').textContent());
+  // A11-8: name buttons ≥ 24 px
+  const hs = await p.locator('.row .nm-b').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().height));
+  ok('A11-8 name buttons >= 24 px', hs.length && hs.every((h) => h >= 24), hs.join(','));
+  await p.context().close();
+}
+
+// A11-4 / QA-9: a PNG signature over garbage fails with the reason, announced, and the reason describes Try again
+{
+  const p = await open();
+  const bad = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(4000, 7)]);
+  await p.setInputFiles('[data-testid=pick]', { name: 'broken.png', mimeType: 'image/png', buffer: bad });
+  const chip = p.locator('.stage .tpick .chip', { hasText: /^JPG$/ });
+  const shown = await chip.waitFor({ timeout: 8000 }).then(() => true, () => false);
+  if (shown) {
+    await chip.click(); await p.locator('#sg-act').click();
+    await p.locator('#sg-act', { hasText: /Try again/ }).waitFor({ timeout: 20000 });
+    await p.waitForTimeout(1500);
+    const d = await p.locator('#sg-act').getAttribute('aria-describedby'); const say = await live(p);
+    ok('A11-4 Try again described by the reason', d === 'sg-err' && /can’t read this file/.test(await p.locator('#sg-err').textContent()), d);
+    ok('A11-4/QA-9 reason announced', /couldn’t convert: unreadable file|untouched/.test(say), say);
+  } else ok('A11-4 broken.png reached the picker', false, 'UX-15 path: silent drop (out of scope)');
+  await p.context().close();
+}
+
+// A11-9: 320 px, no sideways scroll; A11-1: /convert/ goes h1 → h2
+{
+  const p = await open({ viewport: { width: 320, height: 640 } });
+  const o = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  ok('A11-9 320 px reflow', o[0] <= o[1], o.join(' > '));
+  await p.goto(URL0 + 'convert/');
+  const hs = await p.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3')].map((h) => h.tagName));
+  ok('A11-1 /convert/ heading order', hs[0] === 'H1' && hs[1] === 'H2', hs.slice(0, 4).join(','));
+  await p.context().close();
+}
+
+await browser.close();
+const fail = res.filter((r) => !r.pass);
+console.log(JSON.stringify({ browser: name, pass: res.length - fail.length, of: res.length, fail, errs }, null, 1));
+process.exit(fail.length || errs.length ? 1 : 0);

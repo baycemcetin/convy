@@ -25,7 +25,7 @@ const total = new Set(CATEGORIES.flatMap((k) => { const { from, to } = catIds(k)
   <div class="fx-grid">
     {cats.map(({ k, ps, from, to, n, word }) => (
       <article class="panel fx-card" id={index ? k : undefined} aria-labelledby={`fx-${k}`}>
-        <div class="fx-hd"><h3 id={`fx-${k}`}>{c.cat[k]}</h3><span class="lbl">{sub(c.fx.count, { n })}</span></div>
+        <div class="fx-hd">{index ? <h2 id={`fx-${k}`}>{c.cat[k]}</h2> : <h3 id={`fx-${k}`}>{c.cat[k]}</h3>}<span class="lbl">{sub(c.fx.count, { n })}</span></div>
         <dl class="fx-io"><div><dt class="lbl">{c.fx.from}</dt><dd>{from}</dd></div><div><dt class="lbl">{c.fx.to}</dt><dd>{to}</dd></div></dl>
         {ps.length > 0 && <><p class="lbl fx-pl">{c.fx.pages}</p><ul class="links">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul></>}
         <p class="fx-rest">{c.fx.rest} <a href={HOME[lang]}>{c.fx.open}</a></p>

@@ -77,7 +77,7 @@ const ops: Record<string, (a: any, id: number) => Promise<any>> = {
 self.onmessage = async ({ data: { id, op, ...args } }) => {
   try {
     const r = await ops[op](args, id);
-    self.postMessage({ id, type: 'done', ...r }, r.out ? [r.out.buffer] : []);
+    self.postMessage({ id, type: 'done', ...r, ...(r.out && { out: new Blob([r.out]) }) }); // MO-1: Blob built off the main thread
   } catch (e: any) {
     self.postMessage({ id, type: 'error', error: String(e?.message || e), name: e?.name });
   }
