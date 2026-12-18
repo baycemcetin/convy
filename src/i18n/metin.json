@@ -505,7 +505,7 @@
       "warned": "Hazır · bu boyutta test edilmedi",
       "offline": "Motor saklı değil",
       "runningNoPct": "Dönüşüyor",
-      "needs": "Format seç",
+      "needs": "Format bekliyor",
       "failedWhy": "Dönüştürülemedi · {why}",
       "empty": "Boş dosya · 0 bayt"
     },
@@ -598,7 +598,7 @@
       "doneOf": "{d}/{n} bitti",
       "failedSum": "{d} bitti · {f} dönüştürülemedi",
       "zip": "ZIP ≈ {size}",
-      "target": "Görselleri çevir",
+      "target": "Görsellerin çıktı formatı",
       "running": "{n} dönüşüyor",
       "fileOne": "{n} dosya",
       "skipped": "{n} dosya ZIP’e girmedi: Convy kopyalarını daha önce sildi.",

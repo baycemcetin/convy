@@ -196,7 +196,7 @@ export async function reconvert(id: number) {
 /** "Another format" (UX-1): the same file again as a new row right below; the result stays where it is. Returns the new id. */
 export function again(id: number) {
   const it = byIdItem(id); if (!it) return null;
-  const n = <Item>{ ...it, id: nextId++, to: null, st: 'needs', o: null, approx: false, p: null, out: null, pv: null, outN: null, block: null, error: null, saved: false, pvGone: false, warn: false };
+  const n = <Item>{ ...it, id: nextId++, to: null, st: 'needs', o: null, approx: false, p: null, out: null, pv: null, outN: null, block: null, error: null, saved: false, pvGone: false, warn: false, targets: [...it.targets.filter((l) => l !== it.to), it.to!] }; // R4: the format just made goes last (into More formats)
   q.items.splice(q.items.indexOf(it) + 1, 0, n); return n.id;
 }
 export function stage(id: number) { q.staged = id; }
