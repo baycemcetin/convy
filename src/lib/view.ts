@@ -16,7 +16,8 @@ const engLabel = (t: F['t'], k: string) => (k === 'pdf' ? t.engName.pdf : t.pane
 export function engVal(x: F, it: Item | null) {
   if (!it?.eng) return null;
   const t = x.t;
-  if (q.engine && q.engine.key === it.eng) return it.eng === 'av' ? fmt(t.engVal.avFetching, { pct: x.pct(q.engine.p) }) : `${engLabel(t, it.eng)} · ${x.pct(q.engine.p)}`;
+  // N2: a failed file never shows a frozen download percentage
+  if (q.engine && q.engine.key === it.eng && it.st !== 'failed') return it.eng === 'av' ? fmt(t.engVal.avFetching, { pct: x.pct(q.engine.p) }) : `${engLabel(t, it.eng)} · ${x.pct(q.engine.p)}`;
   if (it.eng === 'image') return q.saved.image ? t.engVal.imageSaved : `${t.panel.eng[0][0]} · ${t.engVal.off}`; // UX-7: "saved" read as the file being saved
   if (it.eng === 'doc' || it.eng === 'pdf') return `${engLabel(t, it.eng)} · ${q.saved[it.eng] ? t.engVal.on : t.engVal.off}`;
   return q.saved.av ? t.engVal.avReady : t.engVal.avNotSaved;

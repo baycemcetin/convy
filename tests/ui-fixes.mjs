@@ -129,6 +129,21 @@ for (const lang of ['', 'tr/']) {
   } else ok('A11-4 broken.png reached the picker', false, 'UX-15 path: silent drop (out of scope)');
   await p.context().close();
 }
+// N2: the engine download fails on a WAV → MP3: the reason names the audio & video engine (the readout's name), the readout shows no frozen %
+for (const [lang, w] of [['', 1280], ['tr/', 390]]) {
+  const p = await open({ viewport: { width: w, height: w < 600 ? 844 : 900 } }); if (lang) { await p.goto(URL0 + lang); await p.waitForFunction(() => window.__convyReady); }
+  await p.route('**/engines/ffmpeg*/**', (r) => r.abort());
+  await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.wav');
+  await p.locator('.stage .tpick .chip', { hasText: /^MP3$/ }).click(); await p.locator('#sg-act').click();
+  await p.locator('#sg-err').waitFor({ timeout: 30000 }); await p.waitForTimeout(1200);
+  const err = await p.locator('#sg-err').textContent(), ro = await p.locator('.stage .readout').textContent(), say = await live(p);
+  const nm = lang ? /^Ses ve video motoru hazırlanamadı/ : /get the audio & video engine ready/;
+  ok(`N2 ${lang || 'en'} ${w} reason names the audio & video engine`, nm.test(err.trim()) && !/the video engine|^Video motoru/.test(err.trim()), err);
+  ok(`N2 ${lang || 'en'} ${w} readout: same name, no %`, (lang ? /Ses ve video motoru · /.test(ro) : /Audio & video engine · /.test(ro)) && !/%/.test(ro), ro);
+  ok(`N2 ${lang || 'en'} ${w} announcement`, !/Video engine|Video motoru/.test(say), say);
+  await p.context().close();
+}
+
 // R2: a result with another file still waiting for a format offers Next file (explicit; the stage does not move on by itself)
 {
   const p = await open();

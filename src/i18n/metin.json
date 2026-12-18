@@ -42,15 +42,15 @@
     "whereVal": "This device",
     "engVal": {
       "imageSaved": "Image engine · ready offline",
-      "avFetching": "Audio & video engine · {pct}",
-      "avNotSaved": "Audio & video engine · downloads on first use",
-      "avReady": "Audio & video engine · ready offline",
+      "avFetching": "{Engine} · {pct}",
+      "avNotSaved": "{Engine} · downloads on first use",
+      "avReady": "{Engine} · ready offline",
       "on": "ready offline",
       "off": "downloads on first use"
     },
     "engLine": "Getting the {engine} ready · about {size}, saved for next time",
     "engName": {
-      "video": "video engine",
+      "video": "audio & video engine",
       "image": "image engine",
       "doc": "document engine",
       "pdf": "PDF engine"
@@ -354,7 +354,7 @@
     },
     "live": {
       "added": "{name} added, {size}.",
-      "engine": "Video engine ready.",
+      "engine": "{Engine} ready.",
       "start": "Converting.",
       "done": "{name} ready. {in} to {out}.",
       "failed": "{name} couldn’t convert. Your original file is untouched.",
@@ -454,15 +454,15 @@
     "whereVal": "Bu cihaz",
     "engVal": {
       "imageSaved": "Görsel motoru · çevrimdışı hazır",
-      "avFetching": "Ses ve video motoru · {pct}",
-      "avNotSaved": "Ses ve video motoru · ilk kullanımda iner",
-      "avReady": "Ses ve video motoru · çevrimdışı hazır",
+      "avFetching": "{Engine} · {pct}",
+      "avNotSaved": "{Engine} · ilk kullanımda iner",
+      "avReady": "{Engine} · çevrimdışı hazır",
       "on": "çevrimdışı hazır",
       "off": "ilk kullanımda iner"
     },
     "engLine": "{engine} hazırlanıyor · yaklaşık {size}, sonraki sefer için saklanıyor",
     "engName": {
-      "video": "Video motoru",
+      "video": "Ses ve video motoru",
       "image": "Görsel motoru",
       "doc": "Belge motoru",
       "pdf": "PDF motoru"
@@ -766,7 +766,7 @@
     },
     "live": {
       "added": "{name} eklendi, {size}.",
-      "engine": "Video motoru hazır.",
+      "engine": "{Engine} hazır.",
       "start": "Dönüşüyor.",
       "done": "{name} hazır. {in}tan {out}a.",
       "failed": "{name} dönüştürülemedi. Orijinal dosyan olduğu gibi duruyor.",
