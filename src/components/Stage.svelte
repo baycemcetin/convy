@@ -5,7 +5,7 @@
   import { q, readyCount, canShareItem, type Item } from '../lib/queue.svelte';
   import { fmt, type F } from '../lib/fmt';
   import { T, d, pin, easeTurn, fade } from '../lib/motion';
-  import { isReady, isJob, outName, engVal, viewOf, engWord } from '../lib/view';
+  import { isReady, isJob, outName, engVal, viewOf, engWord, dead } from '../lib/view';
   import Readout from './Readout.svelte';
   import Picker from './Picker.svelte';
   import Arrow from './Arrow.svelte';
@@ -76,7 +76,7 @@
       case 'engine': case 'running': return { ...stopSlot(f), dis: completing };
       case 'done': return { label: f.saved ? t.btn.saveAgain : t.btn.save, cls: f.saved ? '' : 'prim', aria: n > 1 ? fmt(t.a11y.save, { name: outName(f) }) : undefined, run: () => acts.save(f.id) };
       case 'cleared': return { label: t.btn.reconvert, cls: '', aria: n > 1 ? fmt(t.a11y.reconvert, { name: f.n }) : undefined, run: () => acts.reconvert(f.id) }; // same node as Save; neutral weight: the file is already saved
-      case 'failed': return { label: t.btn.tryAgain, cls: '', why: 'sg-err', run: () => acts.retry(f.id) }; // A11-4: the reason is the button's description
+      case 'failed': return gone ? { ...removeSlot(f), why: 'sg-err' } : { label: t.btn.tryAgain, cls: '', why: 'sg-err', run: () => acts.retry(f.id) }; // A11-4: the reason is the button's description; R3: an unreadable file is removed, not retried
       default: return anyReady ? convertSlot() : removeSlot(f);
     }
   });
@@ -84,7 +84,8 @@
   function stopSlot(f: Item): Slot {
     return jobs > 1 ? { label: t.btn.stopThis, cls: '', aria: fmt(t.a11y.stopThis, { name: f.n }), run: () => acts.stop(f.id) } : { label: t.btn.stop, cls: '', aria: fmt(t.a11y.stop, { name: f.n }), run: () => acts.stop(f.id) };
   }
-  const secondRemove = $derived(!!sub && !count && (view === 'failed' || view === 'done' || view === 'cleared' || ((view === 'unsupported' || view === 'offline') && items.some(isReady))));
+  const gone = $derived(view === 'failed' && dead(sub!));
+  const secondRemove = $derived(!!sub && !count && (view === 'failed' && !gone || view === 'done' || view === 'cleared' || ((view === 'unsupported' || view === 'offline') && items.some(isReady))));
   const pctV = $derived(sub?.p != null ? Math.round((completing ? 1 : sub.p) * 100) : null);
   const engP = $derived(q.engine?.p ?? 0);
   const est = $derived(!!sub && sub.approx && sub.o != null);
@@ -92,7 +93,7 @@
   // UX-1: a result offers "Another format" (the same file again as a new row); one secondary button, never both
   const again = $derived(!!sub && !count && (view === 'done' || view === 'cleared'));
   const nextUp = $derived(sub && !count && view === 'ready' && !isJob(sub) ? items.find((f) => f !== sub && f.st === 'needs') : null);
-  const sec = $derived(nextUp ? [t.btn.next, () => acts.next(nextUp.id)] as const : again ? [t.btn.again, () => acts.again(sub!.id)] as const : null); // the press announces the file it opens
+  const sec = $derived(nextUp ? [t.btn.next, () => acts.next(nextUp.id)] as const : again ? [t.btn.again, () => acts.again(sub!.id)] as const : gone ? [t.btn.add, acts.choose] as const : null); // the press announces the file it opens; R3: after Remove, the way on is a new copy
   // QA-8: GIF to a still image keeps the first frame only; said before Convert, honestly hedged (the app does not count frames)
   const still = $derived(sub?.f === 'GIF' && !!sub.to && sub.to !== 'GIF'); // a GIF is an image here: every other target is a still (PDF too)
   const kindIsBatch = $derived(!!sub && sub.k === 'image' && items.filter((f) => f.k === sub!.k && (f.st === 'needs' || isReady(f))).length > 1);

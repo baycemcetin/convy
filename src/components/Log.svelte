@@ -5,7 +5,7 @@
   import { ENGINES } from '../engines/load-wasm';
   import { fmt, type F } from '../lib/fmt';
   import { T, d, easeTurn, flip, fly, fade, pin } from '../lib/motion';
-  import { isJob, isReady, outName, stateWord, engWord } from '../lib/view';
+  import { isJob, isReady, outName, stateWord, engWord, dead } from '../lib/view';
   import Icon from './Icon.svelte';
   import Fname from './Fname.svelte';
   import Arrow from './Arrow.svelte';
@@ -87,7 +87,7 @@ const why = $derived([left ? t.batch.zipOnly : '', cleared ? x.plural(cleared, t
               <button class="btn sm" type="button" data-testid={cl ? 'reconvert' : 'save'} aria-label={cl ? fmt(t.a11y.reconvert, { name: it.n }) : fmt(t.a11y.save, { name: outName(it) })} onclick={() => (cl ? acts.reconvert(it.id) : acts.save(it.id))}>{cl ? t.btn.reconvert : t.btn.save}</button>{@render rm(it)}
             {:else if run && !staged && (it.p != null || comp)}{@const v = comp ? 100 : Math.round((it.p ?? 0) * 100)}<span class="pct" role="progressbar" aria-label={it.n} aria-valuemin="0" aria-valuemax="100" aria-valuenow={v} aria-valuetext={fmt(t.sr.pct, { pct: v })}>{x.pct(v / 100)}</span><Arrow p={v / 100} />
             {:else if (it.st === 'ready' || it.st === 'cancelled') && it.to && !it.block && !staged}<label class="sel" aria-label="{t.pick.legend}, {it.to}">{it.to}<select class="ovl" onchange={(e) => acts.pick(it, e.currentTarget.value)}>{#each it.targets as o (o)}<option value={o} selected={o === it.to}>{o}</option>{/each}</select></label>
-            {:else if it.st === 'failed' && !staged}<button class="btn sm" type="button" aria-describedby="nm-{it.id}" onclick={() => acts.retry(it.id)}>{t.btn.tryAgain}</button>{@render rm(it)}
+            {:else if it.st === 'failed' && !staged}{#if !dead(it)}<button class="btn sm" type="button" aria-describedby="nm-{it.id}" onclick={() => acts.retry(it.id)}>{t.btn.tryAgain}</button>{/if}{@render rm(it)}
             {:else if it.block && !staged}<button class="btn sm" type="button" aria-label={fmt(t.a11y.remove, { name: it.n })} onclick={() => acts.remove(it.id)}>{t.btn.remove}</button>{/if}
           </span>
           {#if it.st === 'unsupported' && !it.empty && !staged}<span class="more"><span class="msg">{fmt(t.unsup.h, { ext: it.f })} <a href="#formats">{t.unsup.a}</a></span></span>{/if}

@@ -5,6 +5,8 @@ import { fmt, type F } from './fmt';
 
 export const isReady = (it: Item) => (it.st === 'ready' || it.st === 'cancelled') && !it.block;
 export const isJob = (it: Item) => it.st === 'running' || it.st === 'queued';
+// R3: the file itself has to change (re-export, password off, smaller picture): trying the same file again gives the same error
+export const dead = (it: Item) => /^(unreadable|password|pixels)$/.test(it.error!);
 export const outName = (it: Item) => it.outN ?? oName(it.n, (it.to || '').toLowerCase());
 
 /** engine name in the readout: the PDF scene says "PDF engine", so does the readout */
