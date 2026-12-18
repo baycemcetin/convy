@@ -16,8 +16,8 @@
   import Dim from './Dim.svelte';
   import { FFMPEG_MEMFS_MAX_OUT, IMAGE_MAX_MP } from '../engines/limits';
 
-  type Acts = { choose: () => void; convert: () => void; stop: (id: number) => void; stopAll: () => void; save: (id: number) => void; reconvert: (id: number) => void; share: (id: number) => void; retry: (id: number) => void; remove: (id: number, e?: MouseEvent) => void; pick: (it: Item, label: string) => void; removeEngines: () => void };
-  let { x, sub, count, completing, shown, instant, touch, acts }: { x: F; sub: Item | null; count: boolean; completing: boolean; shown: boolean; instant: boolean; touch: boolean; acts: Acts } = $props();
+  type Acts = { choose: () => void; convert: () => void; stop: (id: number) => void; stopAll: () => void; save: (id: number) => void; again: (id: number) => void; next: (id: number) => void; reconvert: (id: number) => void; share: (id: number) => void; retry: (id: number) => void; remove: (id: number, e?: MouseEvent) => void; pick: (it: Item, label: string) => void; removeEngines: () => void };
+  let { x, sub, count, completing, shown, instant, touch, opening, acts }: { x: F; sub: Item | null; count: boolean; completing: boolean; shown: boolean; instant: boolean; touch: boolean; opening: boolean; acts: Acts } = $props();
   const t = $derived(x.t);
   const items = $derived(q.items);
   const n = $derived(items.length);
@@ -64,7 +64,7 @@
 
   // the slot: one node, label / weight / action follow the state
   type Slot = { label: string; cls: string; dis?: boolean; why?: string; aria?: string; run: (e: MouseEvent) => void };
-  const convertSlot = (why?: string): Slot => ({ label: n > 1 ? x.plural(ready, t.btn.convertOne, t.btn.convertN) : t.btn.convert, cls: 'prim', dis: !ready, why, run: acts.convert });
+  const convertSlot = (why?: string): Slot => ({ label: n > 1 && ready ? x.plural(ready, t.btn.convertOne, t.btn.convertN) : t.btn.convert, cls: 'prim', dis: !ready, why, run: acts.convert });
   const slot = $derived.by((): Slot | null => {
     if (count) return { label: t.btn.stopAll, cls: '', run: acts.stopAll };
     const f = sub; if (!f) return null;
@@ -74,9 +74,9 @@
       case 'ready': return f.st === 'running' || f.st === 'queued' ? stopSlot(f) : convertSlot();
       case 'block': return anyReady ? convertSlot('sg-why') : removeSlot(f); // nothing can start: the way out is Remove (K: no dead "Convert 0 files")
       case 'engine': case 'running': return { ...stopSlot(f), dis: completing };
-      case 'done': return { label: t.btn.save, cls: 'prim', aria: n > 1 ? fmt(t.a11y.save, { name: outName(f) }) : undefined, run: () => acts.save(f.id) };
+      case 'done': return { label: f.saved ? t.btn.saveAgain : t.btn.save, cls: f.saved ? '' : 'prim', aria: n > 1 ? fmt(t.a11y.save, { name: outName(f) }) : undefined, run: () => acts.save(f.id) };
       case 'cleared': return { label: t.btn.reconvert, cls: '', aria: n > 1 ? fmt(t.a11y.reconvert, { name: f.n }) : undefined, run: () => acts.reconvert(f.id) }; // same node as Save; neutral weight: the file is already saved
-      case 'failed': return { label: t.btn.tryAgain, cls: '', run: () => acts.retry(f.id) };
+      case 'failed': return { label: t.btn.tryAgain, cls: '', why: 'sg-err', run: () => acts.retry(f.id) }; // A11-4: the reason is the button's description
       default: return anyReady ? convertSlot() : removeSlot(f);
     }
   });
@@ -88,6 +88,13 @@
   const pctV = $derived(sub?.p != null ? Math.round((completing ? 1 : sub.p) * 100) : null);
   const engP = $derived(q.engine?.p ?? 0);
   const est = $derived(!!sub && sub.approx && sub.o != null);
+  // A11-7: no auto-advance after a format pick; the next file waiting for one is an explicit step (focus + announcement in App)
+  // UX-1: a result offers "Another format" (the same file again as a new row); one secondary button, never both
+  const again = $derived(!!sub && !count && (view === 'done' || view === 'cleared'));
+  const nextUp = $derived(sub && !count && view === 'ready' && !isJob(sub) ? items.find((f) => f !== sub && f.st === 'needs') : null);
+  const sec = $derived(nextUp ? [t.btn.next, () => acts.next(nextUp.id)] as const : again ? [t.btn.again, () => acts.again(sub!.id)] as const : null); // the press announces the file it opens
+  // QA-8: GIF to a still image keeps the first frame only; said before Convert, honestly hedged (the app does not count frames)
+  const still = $derived(sub?.f === 'GIF' && !!sub.to && sub.to !== 'GIF'); // a GIF is an image here: every other target is a still (PDF too)
   const kindIsBatch = $derived(!!sub && sub.k === 'image' && items.filter((f) => f.k === sub!.k && (f.st === 'needs' || isReady(f))).length > 1);
   function onLoad(e: Event) { (e.currentTarget as HTMLElement).classList.add('ok'); }
 </script>
@@ -109,7 +116,7 @@
 {#if !sub && !count}
   <div class="sg-main sg-hero">
     <div><span class="lbl">{t.kick}</span><h1>{#each t.h1.split(/(?<=\.)\s+/) as ln, i}{i ? ' ' : ''}<span class="ln">{ln}</span>{/each}</h1><p class="lead">{t.lead}</p></div>
-    <div class="go-wrap"><div class="go"><button class="btn volt" type="button" data-volt="button" data-testid="choose" onclick={acts.choose}>{t.choose}</button><span class="s fine">{t.dropAny}</span></div><ul class="proof">{#each t.proof as p}<li>{p}</li>{/each}</ul></div>
+    <div class="go-wrap"><div class="go"><button class="btn volt" type="button" data-volt="button" data-testid="choose" onclick={acts.choose}>{opening ? t.stage.opening : t.choose}</button><span class="s fine">{t.dropAny}</span></div><ul class="proof">{#each t.proof as p}<li>{p}</li>{/each}</ul></div>
   </div>
   <!-- pair page: engine (saved or not, live) and the pair are known before a file is chosen; size and result wait for it (E6) -->
   {#snippet pairFmt()}{t.pair!.from} <Ar to={t.sr.to} /> {t.pair!.to}{/snippet}
@@ -119,7 +126,7 @@
     <div class="sg-head"><span class="lbl">{label}</span>{#if pos}<span class="pos"><span aria-hidden="true">{pos[0]} / {pos[1]}</span><span class="sr">{fmt(t.sr.fileOf, { i: pos[0], n: pos[1] })}</span></span>{/if}<span class="sp"></span></div>
 
     {#key k}
-      <div class="sg-name" aria-hidden={count ? 'true' : undefined} in:tin out:tout onoutrostart={pin}>{#if sub && !count}<Fname n={sub.n} />{/if}</div>
+      <div class="sg-name" aria-hidden={count ? 'true' : undefined} in:tin out:tout onoutrostart={pin}>{#if sub && !count}<Fname n={again ? outName(sub) : sub.n} />{/if}</div><!-- UX-3: a result is titled by what you get -->
     {/key}
 
     {#if view === 'cleared' && !count && sub?.pvGone}
@@ -141,7 +148,7 @@
       {#if count}
         <div class="sg-meter" in:tin out:tout onoutrostart={pin}><span role="progressbar" aria-label={fmt(t.stage.batch, { n })} aria-valuemin="0" aria-valuemax={n} aria-valuenow={cd.length} aria-valuetext={fmt(t.sr.count, { d: cd.length, n })}><span class="fig">{cd.length}<span class="u"> {fmt(t.stage.of, { n })}</span></span></span></div>
       {:else if sub && (view === 'failed' || view === 'unsupported' || view === 'offline')}
-        <div class="sg-say" in:tin out:tout onoutrostart={pin}>
+        <div class="sg-say" id="sg-err" in:tin out:tout onoutrostart={pin}>
           {#if view === 'failed'}<Icon n="error" cls="err" />{#if why}<h2 class="long">{why}</h2><p>{t.err.orig}</p>{:else}<h2>{t.err.orig}</h2>{/if}
           {:else if view === 'unsupported' && sub.empty}<Icon n={sub.k} cls="neu" /><h2 class="long">{t.unsup.empty}</h2>
           {:else if view === 'unsupported'}<Icon n={sub.k} cls="neu" /><h2>{fmt(t.unsup.h, { ext: sub.f })}</h2><p><a href="#formats">{t.unsup.a}</a></p>
@@ -156,7 +163,7 @@
           {:else if view === 'running'}
             {#if pctV == null}{@render inFig(sub.i)}<Arrow p={0} cls="xl" />
             {:else}<span role="progressbar" aria-label={sub.n} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pctV} aria-valuetext={fmt(t.sr.pct, { pct: pctV })}>{@render pctFig(pctV / 100)}</span><Arrow p={pctV / 100} cls="xl" />{/if}
-          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}{/if}
+          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}<span class="from">{fmt(t.stage.from, { size: x.size(sub.i) })}</span>{/if}
         </div>
       {/if}
     {/key}
@@ -166,11 +173,11 @@
         {#if count}
           <span class="ruler" style="--n:{n}" aria-hidden="true" in:tin out:tout onoutrostart={pin}>{#each items as f (f.id)}<i class={f.st === 'done' ? 'd' : f.st === 'running' ? 'r' : ''}></i>{/each}</span>
         {:else if sub && (view === 'needs' || (view === 'ready' && !isJob(sub)))}
-          <div in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={kindIsBatch ? t.batch.target : t.pick.legend} more={t.pick.more} kinds={t.panel.kinds} onpick={(l) => acts.pick(sub!, l)} /></div>
+          <div in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={kindIsBatch ? t.batch.target : t.pick.legend} more={t.pick.more} kinds={t.panel.kinds} rare={t.pick.rare} onpick={(l) => acts.pick(sub!, l)} /></div>
         {:else if view === 'engine'}
           <span class="ebar" data-volt="engine" aria-hidden="true" style="--p:{engP}" in:tin out:tout onoutrostart={pin}><i></i></span>
         {:else if view === 'block' && sub}
-          <div class="blk" in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={t.pick.legend} more={t.pick.more} kinds={t.panel.kinds} onpick={(l) => acts.pick(sub!, l)} /></div>
+          <div class="blk" in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={t.pick.legend} more={t.pick.more} rare={t.pick.rare} kinds={t.panel.kinds} onpick={(l) => acts.pick(sub!, l)} /></div>
           <div class="notice bare" id="q-notice" in:tin out:tout onoutrostart={pin}><Icon n="storage" /><span class="h">{t.quota.h}</span><p class="data" style="color:var(--c-ink)"><span class="sg">{fmt(t.quota.canUse, { size: x.size(sub.block!.free) })}</span></p><p>{t.quota.p}</p>{#if Object.values(q.saved).some(Boolean)}<div class="acts"><button class="btn sm quiet" type="button" onclick={acts.removeEngines}>{t.quota.acts[1]}</button></div>{/if}</div>
         {:else if view === 'cleared'}
           <span class="stx cl" in:tin out:tout onoutrostart={pin}><Icon n="storage" s16 cls="neu" />{t.st.cleared}</span>
@@ -188,9 +195,10 @@
         {/if}
         {#key k}
           {#if view === 'done' && sub && touch && sub.out?.type.split('/')[0] !== 'audio' && canShareItem(sub)}<button class="btn full touch" type="button" in:tin out:tout onoutrostart={pin} onclick={() => acts.share(sub!.id)}>{t.btn.share}</button>{/if}
+          {#if sec}<button class="btn" type="button" data-testid="sec" in:tin out:tout onoutrostart={pin} onclick={sec[1]}>{sec[0]}</button>{/if}
           {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{t.btn.remove}</button>{/if}
           {#if view === 'needs'}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{t.pick.reason}</span>
-          {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" in:tin out:tout onoutrostart={pin}>{est ? t.stage.estNote : t.stage.noEst}</span>
+          {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" in:tin out:tout onoutrostart={pin}>{still ? t.stage.firstFrame : est ? t.stage.estNote : t.stage.noEst}</span>
           {:else if view === 'block' && items.some(isReady) && sub}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{fmt(t.stage.leftOut, { name: sub.n })}</span>
           {:else if view === 'running' && pctV == null && sub?.eng === 'doc'}<span class="note" in:tin out:tout onoutrostart={pin}>{t.stage.noPct}</span>{/if}
         {/key}

@@ -3,7 +3,7 @@
   // Stage subject rule (veri.js): oldest running job; else the file that needs attention; else the last result. A row's name button
   // pins a file (T1). The stage keeps a subject ≥ 1200 ms; ≥ 2 completions inside that window switch it to count mode (HAREKET §3.1).
   import { onMount, tick, type Snippet } from 'svelte';
-  import { q, add, setTarget, applyToKind, convert, stop, stopAll, retry, remove, stage, save, share, saveZip, reconvert, refreshDevice, removeEngines, byIdItem, jobs, type Item } from '../lib/queue.svelte';
+  import { q, add, again, setTarget, applyToKind, convert, stop, stopAll, retry, remove, stage, save, share, saveZip, reconvert, refreshDevice, removeEngines, byIdItem, jobs, type Item } from '../lib/queue.svelte';
   import { formatter, fmt } from '../lib/fmt';
   import { announcer } from '../lib/live';
   import { T, d } from '../lib/motion';
@@ -29,6 +29,7 @@
   let menuOpen = $state(false);
   let dragging = $state(false);
   let touch = $state(false);
+  let opening = $state(false);
   const live = typeof window === 'undefined' ? null : announcer();
 
   // ---- subject, dwell, count mode ----
@@ -130,6 +131,18 @@
     const batch = it.k === 'image' && q.items.filter((f) => f.k === it.k && (f.st === 'needs' || isReady(f))).length > 1;
     if (batch) applyToKind(it.k, label); else setTarget(it.id, label);
   }
+  // A11-7 / QA-2: a pick on the stage never moves it on (focus fell to <body>, and an audio file's late swap could take the next pick); "Next file" does
+  function stagePick(it: Item, label: string) { pick(it, label); if (q.items.length > 1) pinned = it.id; }
+  // show a file on the stage at once and focus its format (checked chip, else the first; radios are named to-<id>, so a leaving layer never matches)
+  async function show(id: number | null, say?: string) {
+    if (id == null) return;
+    instant = true; pinned = id; stage(id); await tick();
+    const r = [...document.getElementsByName('to-' + id)] as HTMLInputElement[]; (r.find((e) => e.checked) || r[0] || document.getElementById('sg-act'))?.focus();
+    setTimeout(() => (instant = false), T.swapOut + T.swapIn); if (say) live?.say(say);
+  }
+  const next = (id: number) => { const it = byIdItem(id)!; show(id, `${it.n}, ${fmt(t.sr.fileOf, { i: q.items.indexOf(it) + 1, n: q.items.length })}. ${t.pick.reason}`); };
+  const doAgain = (id: number) => show(again(id)); // UX-1: the new row is announced by the transitions effect ("… added. Choose a format.")
+  function doSave(id: number) { save(id); live?.say(fmt(t.live.saved, { name: outName(byIdItem(id)!) })); } // UX-2
   function doStage(id: number, e: MouseEvent) {
     instant = e.detail === 0; // keyboard: the stage swaps with 0 ms (HAREKET §3.4); focus stays on the name button
     pinned = id; stage(id);
@@ -140,17 +153,19 @@
     stopAll(); await tick();
     if (!document.activeElement || document.activeElement === document.body) document.getElementById('sg-act')?.focus(); // the header button is gone now
   }
-  const stageActs = { choose, convert: doConvert, stop, stopAll: doStopAll, save, share, reconvert, retry: doRetry, remove: doRemove, pick, removeEngines };
-  const logActs = { add: choose, stopAll: doStopAll, saveZip, save, reconvert, retry: doRetry, remove: doRemove, stage: doStage, pick };
+  const stageActs = { choose, convert: doConvert, stop, stopAll: doStopAll, save: doSave, again: doAgain, next, share, reconvert, retry: doRetry, remove: doRemove, pick: stagePick, removeEngines };
+  const logActs = { add: choose, stopAll: doStopAll, saveZip, save: doSave, reconvert, retry: doRetry, remove: doRemove, stage: doStage, pick };
   const delays = new Map<number, number>();
   const delay = (id: number) => delays.get(id); // undefined: the row is not from the latest drop (no entry motion)
   function ingest(files: FileList | File[]) {
-    delays.clear();
+    delays.clear(); pinned = null; // new files that need a format take the stage
+    // UX-17: the first file loads the sniff chunk and reads its header; past 300 ms the hero button says so (and the live region)
+    const slow = setTimeout(() => { opening = true; live?.say(t.live.opening); }, 300);
     add(files, (fresh) => fresh.forEach((it, k) => delays.set(it.id, Math.min(k, 7)))).then(tick).then(() => { // stagger only inside one drop
       // the hero's Choose files is gone or leaving: focus the format (checked chip, else the first) or the slot, never <body> (a11y Y2)
       const a = document.activeElement, s = document.getElementById('stage');
       if (s && (!a || a === document.body || a.matches('[data-testid=choose]'))) (s.querySelector<HTMLElement>('.tpick input:checked') || s.querySelector<HTMLElement>('.tpick input, #sg-act') || s).focus();
-    });
+    }).finally(() => { clearTimeout(slow); opening = false; });
   }
 
   onMount(() => {
@@ -160,6 +175,7 @@
     refreshDevice();
     ((window as any).requestIdleCallback || setTimeout)(() => { dpLoad().catch(() => {}); jobs().catch(() => {}); }); // offline before the shell is cached: the chip press retries
     touch = matchMedia('(pointer: coarse)').matches;
+    addEventListener('beforeunload', (e) => { if (q.items.some(isJob)) e.preventDefault(); }); // QA-5: leaving mid-conversion asks first (the queue itself is not kept)
     document.addEventListener('touchstart', () => {}, { passive: true }); // iOS :active (HAREKET §11.5 b)
     let dragT = 0;
     const over = (e: DragEvent) => { if (!e.dataTransfer?.types.includes('Files')) return; e.preventDefault(); dragging = true; clearTimeout(dragT); dragT = window.setTimeout(() => (dragging = false), 150); };
@@ -198,7 +214,7 @@
   {#if q.items.length}<h1 class="sr">{t.h1}</h1>{/if}
   <section class="panel stage" class:empty={!q.items.length} class:drop={dragging} id="stage" tabindex="-1" aria-label={t.a11y.stage}>
     <input bind:this={input} type="file" multiple hidden data-testid="pick" onchange={picked} />
-    <Stage {x} {sub} {count} completing={!!sub && completing.includes(sub.id)} shown={!!sub && shown.includes(sub.id)} {instant} {touch} acts={stageActs} />
+    <Stage {x} {sub} {count} {opening} completing={!!sub && completing.includes(sub.id)} shown={!!sub && shown.includes(sub.id)} {instant} {touch} acts={stageActs} />
   </section>
   <Log {x} {instant} subId={sub?.id ?? null} {count} {completing} {engOnStage} {delay} acts={logActs} />
   {@render children?.()}
