@@ -17,7 +17,9 @@ export default defineConfig({
   integrations: [svelte()],
   build: { format: 'directory', inlineStylesheets: 'never' },
   vite: {
-    plugins: [{ name: 'convy-headers', configureServer: headers() }],
+    // ADA-BUTCE-ONERI 2026-12-18 · D: no modulepreload map in the client build (Astro overrides build.modulePreload, so it is set per
+    // environment). Lazy chunks (jobs, DevicePanel) are warmed when idle anyway; first-load JS budget −138 B br.
+    plugins: [{ name: 'convy-headers', configureServer: headers() }, { name: 'convy-no-preload', configEnvironment: (name) => (name === 'client' ? { build: { modulePreload: false } } : undefined) }],
     optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
     worker: { format: 'es' },
   },
