@@ -75,7 +75,7 @@ for (const [p, h1, lang] of [[en, 'HEIC to JPG', 'en'], [tr, 'HEIC JPG Dönüşt
   ok(/noindex/.test(p.h) === !published.includes('heic-jpg'), `${p.rel}: noindex only while draft`);
   const ld = tag(p.h, /<script type="application\/ld\+json">([^<]+)<\/script>/g).map((s) => JSON.parse(s));
   const bc = ld.find((x) => x['@type'] === 'BreadcrumbList');
-  ok(bc && bc.itemListElement.length === 4 && bc.itemListElement.every((it, i) => it.position === i + 1 && it.name && it.item.startsWith('https://useconvy.com/')), `${p.rel}: BreadcrumbList 4 items, positions in order`);
+  ok(bc && bc.itemListElement.length === 3 && bc.itemListElement.every((it, i) => it.position === i + 1 && it.name && it.item.startsWith('https://useconvy.com/') && !it.item.includes('#')), `${p.rel}: BreadcrumbList 3 items, positions in order, no #fragment URL`);
   ok(!ld.some((x) => x['@type'] === 'WebApplication' || x['@type'] === 'FAQPage'), `${p.rel}: no WebApplication/FAQPage`);
   const title = tag(p.h, /<title>([^<]*)<\/title>/g)[0]; ok(title.length <= 60, `${p.rel}: title ${title.length} chars`);
 }
