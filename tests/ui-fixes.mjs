@@ -144,6 +144,20 @@ for (const [lang, w] of [['', 1280], ['tr/', 390]]) {
   await p.context().close();
 }
 
+// N3: picking a format (and pressing Convert) leaves the file name still: same node, never faded; the result's own name does cross-fade
+{
+  const p = await open();
+  await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.png'); await p.locator('.stage .tpick').waitFor(); await p.waitForTimeout(500);
+  await p.evaluate(() => { window.__nm = document.querySelector('.sg-name'); window.__lo = 1; const f = () => { const o = +getComputedStyle(window.__nm).opacity; if (o < window.__lo) window.__lo = o; window.__raf = requestAnimationFrame(f); }; f(); });
+  await p.locator('.stage .tpick .chip', { hasText: /^JPG$/ }).click(); await p.waitForTimeout(700);
+  const a = await p.evaluate(() => ({ same: window.__nm.isConnected && document.querySelectorAll('.sg-name').length === 1, lo: window.__lo }));
+  ok('N3 format pick: name not re-rendered, never faded', a.same && a.lo === 1, JSON.stringify(a));
+  await p.locator('#sg-act').click(); await p.locator('#sg-act', { hasText: /^Save$/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(600);
+  const b = await p.evaluate(() => ({ swapped: !window.__nm.isConnected, name: document.querySelector('.sg-name:not([inert])').textContent }));
+  ok('N3 the result name still cross-fades in', b.swapped && /sample\.jpg/.test(b.name), JSON.stringify(b));
+  await p.context().close();
+}
+
 // R2: a result with another file still waiting for a format offers Next file (explicit; the stage does not move on by itself)
 {
   const p = await open();

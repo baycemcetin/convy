@@ -127,7 +127,7 @@
   <div class="sg-main">
     <div class="sg-head"><span class="lbl">{label}</span>{#if pos}<span class="pos"><span aria-hidden="true">{pos[0]} / {pos[1]}</span><span class="sr">{fmt(t.sr.fileOf, { i: pos[0], n: pos[1] })}</span></span>{/if}<span class="sp"></span></div>
 
-    {#key k}
+    {#key !sub || count ? k : sub.id + (again ? '>' : '')}<!-- N3: the name cross-fades only when it changes (another file, or the result's name); a format pick or Convert leaves it still -->
       <div class="sg-name" aria-hidden={count ? 'true' : undefined} in:tin out:tout onoutrostart={pin}>{#if sub && !count}<Fname n={again ? outName(sub) : sub.n} />{/if}</div><!-- UX-3: a result is titled by what you get -->
     {/key}
 
