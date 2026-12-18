@@ -119,7 +119,10 @@ for (const lang of ['', 'tr/']) {
     await p.waitForTimeout(1500);
     const d = await p.locator('#sg-act').getAttribute('aria-describedby'); const say = await live(p);
     ok(`R3/A11-4 ${lang || 'en'} primary is Remove, described by the reason`, d === 'sg-err' && L.why.test(await p.locator('#sg-err').textContent()), d);
-    ok(`R3 ${lang || 'en'} no Try again, Add files offered`, (await p.getByRole('button', { name: L.again }).count()) === 0 && L.add.test(await p.locator('[data-testid=sec]').textContent()));
+    ok(`R3 ${lang || 'en'} no Try again`, (await p.getByRole('button', { name: L.again }).count()) === 0);
+    // N1: one way out on the stage (Remove); Add files only once on the page (the bar under the stage), never twice stacked
+    const adds = await p.getByRole('button', { name: L.add }).evaluateAll((b) => b.filter((e) => e.offsetParent && !e.closest('[inert]')).length);
+    ok(`N1 ${lang || 'en'} no secondary on the error stage, one Add files`, (await p.locator('.stage [data-testid=sec]').count()) === 0 && adds === 1, `adds=${adds}`);
     if (!lang) ok('A11-4/QA-9 reason announced', /couldn’t convert: unreadable file|untouched/.test(say), say);
     await p.locator('#sg-act').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     const f = await focusInfo(p); ok(`R3 ${lang || 'en'} Remove → Choose files focused`, f.tid === 'choose', JSON.stringify(f));
