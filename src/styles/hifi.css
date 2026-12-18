@@ -498,7 +498,7 @@ svg.arw.xl{ width:120px; }
   .log-hd .acts{ width:100%; } .log-hd .acts .btn{ flex:1; }
   .row{ gap:2px var(--s3); }
   .row.staged::before{ left:calc(-1 * var(--s2)); }
-  .row .nm .on{ display:none; }
+  /* N4: the staged row keeps "Shown above" on phones too: after Another format two rows can share a name */
   .row .acts .btn{ flex:1 1 auto; }
   .sum .r{ width:100%; } .sum .r .btn{ flex:1; }
   .howband{ margin-top:var(--s9); }
