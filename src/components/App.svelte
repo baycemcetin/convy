@@ -54,6 +54,7 @@
     const want = pinned != null && byIdItem(pinned) ? pinned : rule();
     if (want === subId) return;
     const cur = byIdItem(subId);
+    if (cur?.st === 'done' && pinned !== want && !'running queued failed'.includes(byIdItem(want)!.st)) return; // a result stays until a job starts (4.1.3: Save never silently becomes Convert)
     const wait = pinned === want || !cur ? 0 : T.dwell - (Date.now() - since);
     clearTimeout(dwellT);
     if (wait > 0) { dwellT = window.setTimeout(() => { subId = want; since = Date.now(); }, wait); return; }

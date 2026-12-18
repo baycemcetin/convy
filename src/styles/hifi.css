@@ -641,6 +641,7 @@ h1{ overflow-wrap:anywhere; hyphens:none; }   /* Firefox TR hyphenated display h
   svg.arw path[stroke]{ stroke:Highlight; }
   .row.staged::before{ background:CanvasText; forced-color-adjust:none; }
   .pill{ border-color:CanvasText; }
+  .chip:has(input:checked){ background:Highlight; color:HighlightText; forced-color-adjust:none; }
 }
 
 /* Y1 · the action slot never moves under the finger (tablet and phone).

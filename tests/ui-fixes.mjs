@@ -115,6 +115,31 @@ const ids = (p) => p.evaluate(() => [...document.querySelectorAll('.stage .tpick
   await p.context().close();
 }
 
+// A11b-1 / QA2-2: a finished result stays on the stage while another file still waits for a format (Save never silently becomes Convert)
+{
+  const p = await open();
+  await p.setInputFiles('[data-testid=pick]', ['tests/fixtures/sample.png', 'tests/fixtures/sample.wav']);
+  await p.locator('.stage .tpick').waitFor();
+  await p.locator('.stage .tpick .chip', { hasText: /^JPG$/ }).click(); await p.click('#sg-act');
+  await p.locator('.stage .pill').waitFor({ timeout: 60000 });
+  const a = (await p.textContent('#sg-act')).trim(); await p.waitForTimeout(4000);
+  const b = (await p.textContent('#sg-act')).trim();
+  ok('A11b-1 result stays pinned', /^Save/.test(a) && a === b, `${a} > ${b}`);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#sg-act')]);
+  ok('QA2-2 Save gives the staged file', /\.jpg$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  await p.context().close();
+}
+
+// A11-3 (2.5.3): the More formats select's name contains its visible text, also once a tail format is chosen
+{
+  const p = await open(); await p.setInputFiles('[data-testid=pick]', 'tests/fixtures/sample.png'); await p.locator('.stage .tpick select').waitFor({ state: 'attached' });
+  const sel = p.locator('.stage .tpick select'); const v0 = await sel.getAttribute('aria-label'); ok('A11-3 name = visible (idle)', v0 === (await sel.locator('xpath=..').locator('span').first().textContent()), v0);
+  const o = await sel.locator('option[value]:not([value=""])').first().getAttribute('value'); await sel.selectOption(o);
+  const vis = (await sel.locator('xpath=..').locator('span').first().textContent()).trim();
+  ok('A11-3 name = visible (chosen)', (await sel.getAttribute('aria-label')) === vis && vis === o, `${await sel.getAttribute('aria-label')} / ${vis} / ${o}`);
+  await p.context().close();
+}
+
 await browser.close();
 const fail = res.filter((r) => !r.pass);
 console.log(JSON.stringify({ browser: name, pass: res.length - fail.length, of: res.length, fail, errs }, null, 1));

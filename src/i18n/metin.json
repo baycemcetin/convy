@@ -369,7 +369,7 @@
       "progress": "{d} of {n} converted.",
       "failedN": "{f} files couldn’t convert: {names}.",
       "removed": "{name} removed.",
-      "panelFail": "Couldn't open the This device panel. Connect to the internet and try again.",
+      "panelFail": "Couldn't open This device. Connect to the internet and try again.",
       "stopped": "{name} stopped.",
       "offlineImage": "{name} needs the image engine, about {size}. Go online once to save it on this device.",
       "offlineDoc": "{name} needs the document engine, about {size}. Go online once to save it on this device.",

@@ -14,6 +14,7 @@
   const chips = $derived(it.targets.slice(0, 3));
   const rest = $derived(it.targets.slice(3));
   const inRest = $derived(!!it.to && rest.includes(it.to));
+  const vis = $derived(inRest ? it.to : more); // the visible text is also the name (WCAG 2.5.3)
   const K: Record<string, number> = { image: 0, audio: 1, video: 2, document: 3, pdf: 3 };
   const groups = $derived(kinds.flatMap((n, k) => {
     const N = n[0].toLocaleUpperCase(L) + n.slice(1), os = rest.filter((o) => K[f(o).kind] === k).sort((a, b) => a.localeCompare(b));
@@ -27,7 +28,7 @@
       <label class="chip"><input type="radio" name="to-{it.id}" value={o} checked={o === it.to} onchange={() => onpick(o)} /><span>{o}</span></label>
     {/each}
     {#if rest.length}
-      <label class="chip more" class:on={inRest}><span>{inRest ? it.to : more}</span><select class="ovl" aria-label={more} onchange={(e) => { const v = e.currentTarget.value; if (v) onpick(v); }}>
+      <label class="chip more" class:on={inRest}><span>{vis}</span><select class="ovl" aria-label={vis} onchange={(e) => { const v = e.currentTarget.value; if (v) onpick(v); }}>
         <option value="" selected={!inRest}>{more}</option>
         {#each groups as g (g.n)}{#if g.os.length}<optgroup label={g.n}>{#each g.os as o (o)}<option value={o} selected={o === it.to}>{f(o).name ?? o}</option>{/each}</optgroup>{/if}{/each}
       </select></label>
