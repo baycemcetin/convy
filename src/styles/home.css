@@ -25,9 +25,12 @@
   .tool .stage.empty :is(.sg-hero > div > .lead, .sg-side > .readout, .sg-hero > div > .proof){ grid-column:9 / -1; }   /* same :is() weight as the base rule */
   /* optical top anchor (Inter): cap top sits 0.137em into a 1.0 line box, 0.337em into a 1.4 one */
   .tool .stage.empty .sg-hero .lead{ grid-row:2; margin-top:calc(var(--s4) + 0.137 * var(--h1) - 0.337 * var(--lead)); }
-  .tool .stage.empty .readout{ grid-row:3; align-self:end; margin-top:var(--s5); }
-  .tool .stage.empty .sg-hero .proof{ grid-row:4; align-self:end; }
+  /* Where is tied to the proof block: its bottom sits one --s4 above the proof's top (proof = --proof-lines lines of --text-sm/1.5 + row gaps) */
+  .tool .stage.empty{ --proof-lines:2; }
+  .tool .stage.empty .readout{ grid-row:3 / 5; align-self:end; margin:0 0 calc(var(--s4) + var(--proof-lines) * 1.5 * var(--text-sm) + (var(--proof-lines) - 1) * var(--s1)); }
+  .tool .stage.empty .sg-hero .proof{ grid-row:4; align-self:end; margin-bottom:0; }   /* base ul margin-bottom would lift it 13px off the button's bottom */
 }
+@media (min-width:1024px) and (max-width:1094px){ .tool .stage.empty{ --proof-lines:3; } }   /* 298px column: the proof wraps to 3 lines */
 @media (max-width:767px){ .tool .stage.empty .sg-hero .proof{ display:none; } }
 /* the one readout row before a file: WHERE · [device] This device */
 .tool .stage.empty .readout{ display:block; border:0; }
