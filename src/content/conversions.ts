@@ -54,4 +54,5 @@ export function aliasRedirects(c: Conversion): [string, string][] {
 
 /** the target label the converter island uses for chips (formats.ts `label`), e.g. "JPG" */
 export const toLabel = (c: Conversion) => byId(c.to)!.label;
-export const linkText = (c: Conversion, l: Lang) => `${fmtName(c.from)} ${l === 'en' ? 'to' : '→'} ${fmtName(c.to)}`;
+// TR: suffix forms ("HEIC'ten JPG'ye"), no visible arrow (KIMLIK: the arrow lives only in the logo and the converting row; Cem 2026-12-21)
+export const linkText = (c: Conversion, l: Lang) => (l === 'en' ? `${fmtName(c.from)} to ${fmtName(c.to)}` : `${c.suffix.from} ${c.suffix.to}`);
