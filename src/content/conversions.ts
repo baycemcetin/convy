@@ -1,7 +1,8 @@
 // The pair list (SEO-SAYFALAR §1.2) and everything derived from it: URLs, alias redirects, Turkish suffixes.
 // A pair is *listed* here; it is *published* only when both language content files exist, are not draft and pass
 // pair-checks + pair-facts (publish.ts). Tier A = launch, B = second batch after indexing is seen (SEO-6).
-import { byId } from '../engines/formats';
+import { byId as coreById } from '../engines/formats';
+import { MORE } from '../engines/formats-more';
 export type Lang = 'en' | 'tr';
 export interface Conversion { from: string; to: string; tier: 'A' | 'B'; slug: Record<Lang, string>; suffix: { from: string; to: string } }
 
@@ -12,8 +13,11 @@ const TR_SUFFIX: Record<string, [string, string]> = {
   gif: ["GIF'ten", "GIF'e"], bmp: ["BMP'den", "BMP'ye"], tiff: ["TIFF'ten", "TIFF'e"], ico: ["ICO'dan", "ICO'ya"], jxl: ["JXL'den", "JXL'ye"], psd: ["PSD'den", "PSD'ye"],
   mp3: ["MP3'ten", "MP3'e"], wav: ["WAV'dan", "WAV'a"], m4a: ["M4A'dan", "M4A'ya"], ogg: ["OGG'dan", "OGG'a"], flac: ["FLAC'tan", "FLAC'a"],
   mp4: ["MP4'ten", "MP4'e"], mov: ["MOV'dan", "MOV'a"], webm: ["WebM'den", "WebM'e"], mkv: ["MKV'den", "MKV'ye"], avi: ["AVI'den", "AVI'ye"],
+  svg: ["SVG'den", "SVG'ye"],
   docx: ["DOCX'ten", "DOCX'e"], md: ["Markdown'dan", "Markdown'a"], html: ["HTML'den", "HTML'ye"], txt: ["TXT'den", "TXT'ye"], pdf: ["PDF'den", "PDF'ye"],
 };
+// build-time lookup over the long tail too (SVG): this file never reaches the island, so formats-more costs it no bytes
+export const byId = (id: string) => coreById(id) ?? MORE.find((f) => f.id === id);
 const NAME: Record<string, string> = { md: 'Markdown', webp: 'WebP', webm: 'WebM' }; // display name where the id's uppercase is wrong
 // K5 (Cem 2026-12-21): DOCX is searched as "Word" (EN pdf to word 201 000 vs pdf to docx 27 100 a month): Word in names and URLs, the docx spellings redirect (aliasRedirects)
 NAME.docx = 'Word'; TR_SUFFIX.docx = ["Word'den", "Word'e"];
@@ -28,6 +32,8 @@ const LIST: [Conversion['tier'], string, string][] = [
     ['webm', 'mp4'], ['avif', 'jpg'], ['avif', 'png'], ['wav', 'mp3'], ['m4a', 'mp3'], ['png', 'webp'], ['jpg', 'webp'], ['jpg', 'pdf'], ['png', 'pdf']].map(([a, b]) => ['A', a, b] as [Conversion['tier'], string, string]),
   ...[['mkv', 'mp4'], ['avi', 'mp4'], ['mp4', 'webm'], ['mov', 'gif'], ['flac', 'mp3'], ['mp3', 'wav'], ['ogg', 'mp3'], ['tiff', 'jpg'], ['tiff', 'png'], ['bmp', 'jpg'], ['ico', 'png'], ['png', 'ico'],
     ['psd', 'png'], ['jxl', 'jpg'], ['gif', 'png'], ['jpg', 'avif'], ['docx', 'md'], ['md', 'docx'], ['docx', 'txt'], ['docx', 'html'], ['html', 'docx'], ['pdf', 'txt']].map(([a, b]) => ['B', a, b] as [Conversion['tier'], string, string]),
+  // Dalga 1 (POPULER-DONUSUMLER-2026-12-21 §6 row 1): engine-ready pairs that were not listed
+  ...[['m4a', 'wav'], ['mov', 'mp3'], ['mp3', 'ogg'], ['svg', 'png'], ['heic', 'pdf']].map(([a, b]) => ['B', a, b] as [Conversion['tier'], string, string]),
   ['A', 'pdf', 'docx'], // PDF → Word, free pdf.js tier (K2 2026-12-21)
 ];
 export const CONVERSIONS: Conversion[] = LIST.map(([tier, from, to]) => ({

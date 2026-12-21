@@ -6,10 +6,10 @@ import Base from '../layouts/Base.astro';
 import App from '../components/App.svelte';
 import Footer from '../components/Footer.astro';
 import { ENGINE_NAME, loadPairs, relatedOf, type Pub } from '../content/publish';
-import { CATEGORIES, fmtName, kindOf, linkText, pairUrl, toLabel } from '../content/conversions';
+import { CATEGORIES, byId, fmtName, kindOf, linkText, pairUrl, toLabel } from '../content/conversions';
 import { HOME, INDEX, CHROME, navHref, both, sub } from '../i18n/site';
 import { islandCopy } from '../i18n';
-import { byId, engineOf } from '../engines/formats';
+import { engineOf } from '../engines/formats';
 import { breadcrumb } from '../lib/ld';
 import { catIds } from '../lib/format-table';
 import { motifSprite } from '../lib/motif';
@@ -45,7 +45,7 @@ const relLinks = [...rel.same.map((x) => [x, sub(ch.rel.same, { a: fmtName(c.fro
       <svg class="cx-mo" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false"><use href={`#mo-${cat}-s`} /></svg>
     </div>
     <section class="cx"><h2>{ch.sum.engine}</h2><div class="b"><dl class="sum">
-      <div><dt>{ch.sum.engine}</dt><dd>{ENGINE_NAME[eng]}</dd></div>
+      <div><dt>{ch.sum.engine}</dt><dd>{((n) => (typeof n === 'string' ? n : n[lang]))(ENGINE_NAME[eng])}</dd></div>
       {dlRow && <div><dt>{ch.sum.dl}</dt><dd>{dlRow}</dd></div>}
       <div><dt>{ch.sum.off}</dt><dd>{ch.sum.offline}</dd></div>
     </dl></div></section>

@@ -5,7 +5,7 @@
 // Download sizes are a 2026-11-07 snapshot; pages read the live numbers from public/engines/*/manifest.json at build (§3.2 field 6).
 export type Status = 'measured' | 'code' | 'unverified';
 export interface Fact { claim: string; status: Status; source: string }
-export type Engine = 'magick' | 'pdfjs' | 'ffmpeg' | 'mediabunny-or-ffmpeg';
+export type Engine = 'magick' | 'pdfjs' | 'ffmpeg' | 'mediabunny-or-ffmpeg' | 'browser';
 export interface PairFacts {
   from: string; to: string; engine: Engine;
   lossy: Fact; quality: Fact; metadata: Fact | null; transparency: Fact | null; animation: Fact | null;
@@ -163,5 +163,67 @@ export const PAIR_FACTS: PairFacts[] = [
       OFFLINE_PDF_FONTS,
       f('Opening in Microsoft Word or LibreOffice not tested; files are checked by ZIP + XML parsing, text read-back and macOS textutil.', 'unverified', PWT)] },
 ];
+
+// ---- Dalga 1 (2026-12-21): engine-ready pairs. Measured with tests/dalga1-pairs.mjs (real UI, Chromium, Firefox, WebKit; fixtures from
+// tests/make-av-fixtures.sh); evidence in DOC 06-qa/dalga1-2026-12-21/. Only what the run showed is 'measured'.
+const D1 = 'tests/dalga1-pairs.mjs; DOC 06-qa/dalga1-2026-12-21/dalga1-*.json';
+const EST = (kbps: number, span: string) => f(`ffmpeg 1 GB estimate ≈ ${span} at the ${kbps} kbps the estimate uses for this target.`, 'code', 'src/engines/index.ts:40 (KBPS); src/engines/jobs.ts:126 (arithmetic 1e9×8/kbps)');
+const WAV_OUT = f('WAV output is uncompressed 16-bit PCM (pcm_s16le): this step adds no loss, but what the source format already discarded does not come back.', 'measured', 'src/engines/ffmpeg.ts:12; ' + D1 + ' (pcm_s16le, 16 bit)');
+const WAV_RATE = (ex: string) => f(`Sample rate and channel count follow the source (${ex}); no setting in the UI.`, 'measured', D1);
+const WAV_SIZE = f('WAV is large: CD-quality stereo is about 10.6 MB per minute (44 100 × 2 bytes × 2 channels × 60 s); the 2 s mono 44.1 kHz sample became 178 308 B.', 'measured', D1 + ' (av-tagged.m4a → 178 308 B); arithmetic');
+const toWav = (from: string, extra: Fact[], metadata: Fact | null): PairFacts => ({
+  from, to: 'wav', engine: 'ffmpeg', lossy: WAV_OUT, quality: extra[0], metadata, transparency: null, animation: null,
+  limits: [FF_LIMIT, FF_TIMEOUT, EST(1411, '1.6 h')], download: AV_DL, path: AUDIO_PATH, offline: OFFLINE, extra: [...extra.slice(1), WAV_SIZE],
+});
+const SAME3 = (what: string) => f(`Converted in Chromium, Firefox and WebKit: ${what}, same output size in all three.`, 'measured', D1);
+const VORBIS = f('OGG output is Vorbis at fixed quality 5 (libvorbis -q:a 5); lossy. No bit-rate setting in the UI.', 'code', 'src/engines/ffmpeg.ts:12');
+const mp4D1 = (from: string, extra: Fact[]): PairFacts => ({ ...mp4From(from, extra, f('Title is kept (MKV title tag → MP4 title, measured); location, camera make and date behave as for MOV → MP4, which was measured with MOV input only: ' + MP4_META_CLAIM, 'measured', D1 + ' (av-h264.mkv); ' + AVP)) });
+
+const D1_FACTS: PairFacts[] = [
+  toWav('m4a', [WAV_RATE('44.1 kHz mono M4A → 44.1 kHz mono WAV'), SAME3('av-tagged.m4a → 178 308 B WAV, duration +0.02 s')],
+    f('Title, artist and album are carried into the WAV (RIFF INFO tags); cover art is not (no picture in WAV). Measured with a tagged M4A.', 'measured', D1 + ' (av-tagged.m4a)')),
+  toWav('mp3', [WAV_RATE('22.05 kHz mono MP3 → 22.05 kHz mono WAV'), SAME3('sample.mp3 → 88 278 B WAV, same duration'),
+    f('Decoding an MP3 does not restore the quality its encoder removed; the WAV is a bigger copy of the MP3 sound.', 'code', 'arithmetic: WAV_OUT')], null),
+  { ...mp3From('mov', [f('Video track dropped (-vn); audio only. The AAC sound of the MOV is re-encoded to MP3.', 'code', 'src/engines/ffmpeg.ts:11'),
+    SAME3('av-h264.mov → 10 821 B MP3, duration +0.02 s')]), limits: [FF_LIMIT, FF_TIMEOUT, MP3_MIN(11.7)],
+    metadata: f('Title and artist of the MOV become ID3 tags; the QuickTime brand tags and an encoder tag are added. Measured with a tagged MOV.', 'measured', D1 + ' (av-h264.mov)') },
+  { from: 'mp3', to: 'ogg', engine: 'ffmpeg', lossy: f('MP3 → OGG is a second lossy step: the MP3 is decoded and encoded again as Vorbis.', 'code', 'src/engines/ffmpeg.ts:11-12'),
+    quality: VORBIS, metadata: null, transparency: null, animation: null, limits: [FF_LIMIT, FF_TIMEOUT, EST(160, '13.9 h')], download: AV_DL, path: AUDIO_PATH, offline: OFFLINE,
+    extra: [SAME3('sample.mp3 → 6 549 B OGG Vorbis, same duration, 22.05 kHz mono kept'), f('Vorbis quality 5 is a target quality, not a bit rate: the 22.05 kHz mono sample came out at about 26 kbps.', 'measured', D1)] },
+  { ...mp3From('ogg', [SAME3('av-tagged.ogg (Vorbis, 44.1 kHz stereo) → 10 137 B MP3, stereo kept, same duration')]),
+    metadata: f('Title and artist stored as Vorbis comments in the OGG were not carried into the MP3 (only an encoder tag); add tags afterwards in a music app.', 'measured', D1 + ' (av-tagged.ogg)') },
+  { ...mp3From('flac', [f('FLAC is lossless, so the MP3 encoder works from the full original sound: one lossy step.', 'code', 'src/engines/ffmpeg.ts:11'), SAME3('av-tagged.flac → 10 543 B MP3, same duration')]),
+    metadata: f('Title and artist of the FLAC become ID3 tags; an encoder tag is added. Measured with a tagged FLAC.', 'measured', D1 + ' (av-tagged.flac)') },
+  mp4D1('mkv', [f('MKV (H.264 + AAC, untagged 320×240) went through ffmpeg in Chromium, Firefox and WebKit (untagged SD rule); output H.264 + AAC, 45 365 B in all three, duration +0.02 s.', 'measured', D1 + ' (av-h264.mkv)')]),
+  { ...mp4D1('avi', []), extra: [f('AVI is not read by Mediabunny, so AVI always goes through ffmpeg. MPEG-4 Part 2 video + MP3 sound → H.264 + AAC, 49 815 B in Chromium, Firefox and WebKit, same duration.', 'measured', D1 + ' (av-mpeg4.avi); src/engines/media.worker.ts:36 (mb.ALL_FORMATS); node_modules/mediabunny/dist/modules/src/input-format.js (ALL_FORMATS has no AVI)')],
+    path: f('Always ffmpeg (the AVI container is not among Mediabunny\'s input formats); measured in Chromium, Firefox, WebKit.', 'measured', D1),
+    metadata: f('The AVI fixture carried no tags, so metadata handling for AVI was not measured.', 'unverified', D1), download: AV_DL,
+    limits: [FF_LIMIT, FF_TIMEOUT, EST(2600, '51 min')] },
+  { ...image('png', 'ico', { metadata: PNG_META }),
+    lossy: f('ICO stores the picture as an uncompressed bitmap: the 256×144 icon was 152 126 B.', 'measured', D1 + ' (sample.png)'),
+    quality: f('One image per ICO, longest side at most 256 px: a larger picture is scaled down with its aspect ratio kept (4080×3072 → 256×193; 1280×720 → 256×144). No multi-size icon (16/32/48) and no size setting.', 'measured', MW + ':46; ' + D1 + ' (photo12mp.png, sample.png)'),
+    transparency: f('Transparency is kept: ICO is not among the outputs that get a white background. Not measured with a transparent PNG.', 'code', MW + ':17,47'),
+    path: SAME3('sample.png → 152 126 B ICO, photo12mp.png → 203 870 B ICO') },
+  { from: 'svg', to: 'png', engine: 'browser', download: f('No engine download: the browser draws the SVG itself and saves it as PNG (no image-engine request in Chromium, Firefox, WebKit).', 'measured', 'src/engines/jobs.ts:84-85; src/engines/svg.ts; ' + D1),
+    lossy: f('PNG is lossless; the SVG is rasterised once, at the size its width/height or viewBox gives (240×160 sample → 240×160 PNG).', 'measured', 'src/engines/svg.ts:14-16; ' + D1),
+    quality: f('No scale or DPI setting: one pixel per SVG unit; a picture above the image pixel ceiling or 16 384 px a side is scaled down.', 'code', 'src/engines/svg.ts:18-20'),
+    metadata: null, transparency: f('Transparent areas stay transparent (drawn on an empty canvas).', 'code', 'src/engines/svg.ts:21-24 (canvas starts transparent)'), animation: null,
+    limits: [f('Fonts, images and styles the SVG loads from elsewhere are not fetched and scripts do not run (SVG drawn as an image); text in system fonts is drawn with the fonts this device has.', 'code', 'src/engines/svg.ts:1-3')],
+    path: f('Each browser draws the SVG with its own renderer, so the PNG bytes differ between browsers (sample.svg: 23 184 B Chromium, 10 715 B Firefox, 27 352 B WebKit); size 240×160 in all three.', 'measured', D1),
+    offline: OFFLINE, extra: [f('SVGZ (gzipped SVG) is unpacked first and goes the same way.', 'code', 'src/engines/svg.ts:5')] },
+  toPdf('heic', {
+    lossy: f('Lossless from the decoded HEIC: 8-bit RGB pixels, Flate-compressed (same path as PNG → PDF). HEIC is itself lossy, so the PDF is a lossless copy of a lossy picture.', 'measured', PW + ' pixelsPdf; ' + D1 + ' (/FlateDecode)'),
+    metadata: f('EXIF incl. GPS removed; the ICC profile goes in as the PDF colour space (meta.heic: ICCBased present, no Exif/GPS strings in the PDF).', 'measured', D1 + ' (meta.heic); ' + SELF),
+    limits: [IMG_LIMIT], path: SAME3('meta.heic → 1 342 B PDF, sample.heic → 157 085 B PDF, one page each'),
+    extra: [ORIENT, f('Page size from the pixels at 150 dpi: the 1280×720 sample became a 614.4×345.6 pt page (≈21.7×12.2 cm), 157 085 B in Chromium, Firefox and WebKit.', 'measured', D1 + ' (sample.heic)')],
+  }),
+  { from: 'pdf', to: 'txt', engine: 'pdfjs', lossy: f('Only the text layer is kept: no images, fonts, colours, tables or page layout.', 'code', 'src/engines/pdf.worker.ts:30-38'),
+    quality: f('UTF-8 plain text; lines follow the PDF\'s own line ends, pages are separated by a blank line. No setting.', 'measured', 'src/engines/pdf.worker.ts:33; ' + D1 + ' (sample.pdf: Turkish ğüşıöçİ kept, 82 B)'),
+    metadata: f('PDF metadata (title, author) is not written into the text file.', 'code', 'src/engines/pdf.worker.ts:30-38'),
+    transparency: null, animation: null,
+    limits: [f('A scanned PDF (pages are pictures) has no text layer: the conversion stops with "No selectable text in this PDF" instead of saving an empty file; there is no OCR.', 'measured', D1 + ' (scanned.pdf)'), PDF_PW],
+    download: PDF_DL, path: SAME3('sample.pdf (2 pages) → 82 B TXT'), offline: OFFLINE, extra: [OFFLINE_PDF_FONTS] },
+];
+PAIR_FACTS.push(...D1_FACTS);
 
 export const pairFacts = (from: string, to: string) => PAIR_FACTS.find((p) => p.from === from && p.to === to);
