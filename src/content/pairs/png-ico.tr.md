@@ -22,4 +22,4 @@ Convy'nin yaptığı ICO tek bir resim taşır. Görsel motoru PNG'yi okur, vars
 
 Oranlar kareye zorlanmaz. 1280'e 720 test PNG'miz 256'ya 144 bir simge, 4080'e 3072 fotoğraf ise 256'ya 193 bir simge oldu. Favicon ya da kısayol simgesi yapacaksan görseli önce kare olarak kırp.
 
-İçerideki resim PNG olarak değil, sıkıştırılmadan saklanır; 256'ya 144 simgenin 152 126 bayt tutmasının sebebi bu. Kod saydamlığı korur, ama bunu saydam bir PNG ile sınamadık. Chromium, Firefox ve WebKit aynı boyutu üretti. Görsel motoru ilk seferde bir kez iner ve bu cihazda saklanır; her tarayıcıda aynı motor çalışır.
+İçerideki resim PNG olarak değil, sıkıştırılmadan saklanır; 256'ya 144 simgenin 152 126 bayt tutmasının sebebi bu. Saydamlık korunur: denememizde yarı saydam ve tamamen saydam pikseller 32 bitlik ICO'ya aynen geçti. Chromium, Firefox ve WebKit aynı boyutu üretti. Görsel motoru ilk seferde bir kez iner ve bu cihazda saklanır; her tarayıcıda aynı motor çalışır.

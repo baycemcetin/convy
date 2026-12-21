@@ -1,18 +1,18 @@
 ---
 draft: false
-intro: "PDF'deki yazıyı değiştirmen mi gerekiyor? PDF'yi seç, Convy onu bu cihazda bir Word dosyasına (DOCX) çevirsin. Paragraflar, başlıklar, listeler, kalın ve italik yazı, görseller gelir. Tablolar ve karmaşık düzen gelmez; onların metni düz paragraf olarak gelir."
-metaHook: "metin, başlık, liste ve görseller gelir; tablolar düz paragraf olur"
+intro: "PDF'deki yazıyı değiştirmen mi gerekiyor? PDF'yi seç, Convy onu bu cihazda bir Word dosyasına (DOCX) çevirsin. Paragraflar, başlıklar, listeler, kalın ve italik yazı, görseller gelir. Tablolar ve karmaşık düzen gelmez; onların metni düz metin olarak gelir."
+metaHook: "metin, başlık, liste ve görseller gelir; tablolar düz metne döner"
 steps:
   - "PDF dosyalarını seç ya da sayfaya bırak."
   - "Hedefte DOCX zaten seçili gelir."
   - "Dönüştür'e bas, ardından DOCX dosyalarını kaydet."
 limits:
-  - "Tablolar, sütunlar ve metin kutuları yeniden kurulmaz; metinleri okuma sırasıyla düz paragraf olarak gelir."
+  - "Tablolar, sütunlar ve metin kutuları yeniden kurulmaz; metinleri okuma sırasıyla düz metin olarak gelir, bir tablo tek paragrafta birleşebilir."
   - "Taranmış PDF'lerde seçilebilir metin olmadığı için iş bir uyarıyla durur; metin tanıma (OCR) yok."
   - "500 sayfadan uzun PDF'ler, tek sayfa okunmadan, dosya açılır açılmaz geri çevrilir. Parolalı PDF'ler parola uyarısıyla durur."
 faq:
   - q: "Tablolarım Word'de yine tablo olur mu?"
-    a: "Olmaz. Bu ücretsiz dönüştürücü her metin parçasının sayfadaki yerini okur ama tablonun ızgarasını okuyamaz. Bu yüzden her hücre kendi kısa paragrafı olarak, sırası ve metni bozulmadan gelir. Tablo önemliyse bu satırlardan Word'de yeniden kur, PDF'yi de yanında tut."
+    a: "Olmaz. Bu ücretsiz dönüştürücü her metin parçasının sayfadaki yerini okur ama tablonun ızgarasını okuyamaz. Hücrelerin metni okuma sırasıyla, eksiksiz gelir; tablo ise gelmez. Denememizde 3'e 3'lük bir tablo tek bir paragraf oldu. Tablo önemliyse onu Word'de yeniden kur, PDF'yi de yanında tut."
   - q: "Neler eksiksiz gelir?"
     a: "Düzenlenebilir paragraflar hâlinde düz metin, yazı boyuna göre dört düzeye kadar başlık, üç düzeye kadar madde ve numaralı liste, kalın ve italik sözcükler ve görseller. Görseller PNG olarak, sayfada durdukları yerde paragrafların arasına konur. ğ, ş, ı ve İ gibi Türkçe harfler olduğu gibi kalır."
   - q: "Taranmış PDF'm neden bir uyarıyla durdu?"
@@ -25,4 +25,4 @@ Convy PDF'yi, burada PDF'leri görsele de çeviren PDF.js'ye verir ve her metin 
 
 Görseller sayfadan alınır, PNG olarak kaydedilir ve sayfada durdukları yerde paragrafların arasına konur. Yazı tipi aileleri kopyalanmaz; belge Arial kullanır ve gövde metninden farklı yazı boylarını korur. PDF'nin başlık ve yazar gibi kendi bilgileri DOCX'e yazılmaz.
 
-Bu yöntemin göremediği şey, yalnızca konumlarla var olan yapıdır: tablolar, sütunlar ve metin kutuları. Bunların metni yine okuma sırasıyla gelir, ama düz paragraf olarak. Taranmış bir PDF bir uyarıyla durur, çünkü içinde metin değil metnin resmi vardır. 500 sayfadan uzun PDF'ler açılır açılmaz geri çevrilir; her dosyanın süre sınırı 120 saniye, artı her megabayt için 2 saniyedir.
+Bu yöntemin göremediği şey, yalnızca konumlarla var olan yapıdır: tablolar, sütunlar ve metin kutuları. Bunların metni yine okuma sırasıyla, düz metin olarak gelir; 3'e 3'lük test tablomuz tek paragrafta birleşti. Taranmış bir PDF bir uyarıyla durur, çünkü içinde metin değil metnin resmi vardır. 500 sayfadan uzun PDF'ler açılır açılmaz geri çevrilir; her dosyanın süre sınırı 120 saniye, artı her megabayt için 2 saniyedir.

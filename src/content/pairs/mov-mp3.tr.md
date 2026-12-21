@@ -18,7 +18,7 @@ faq:
     a: "Testlerimizde gerçek iPhone kayıtları değil, AAC sesli kısa yapay MOV dosyaları kullandık. iPhone videolarındaki ses de normalde AAC'dir, ama birden çok ses izi ya da uzamsal ses taşıyan dosyalar sınanmadı."
 factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2, extra.0, extra.1]
 ---
-Bu işte yalnız ses izi önemlidir. FFmpeg MOV'u okur, video akışını yok sayar (-vn) ve sesi LAME ile değişken bit hızında, 2 kalitesinde kodlar; ortalama 190 kbps civarıdır. MOV'un içindeki AAC ses zaten kayıplı olduğundan bu ikinci bir kayıplı adımdır.
+Bu işte yalnız ses izi önemlidir. FFmpeg MOV'u okur, içindeki video akışını hiç kullanmaz ve sesi LAME ile değişken bit hızında, 2 kalitesinde kodlar; ortalama 190 kbps civarıdır. MOV'un içindeki AAC ses zaten kayıplı olduğundan bu ikinci bir kayıplı adımdır.
 
 Görüntü hiç çözülmediği için iş neredeyse yalnız sestir: iki saniyelik test MOV'umuz 10 821 baytlık, 0,02 saniye daha uzun bir MP3 oldu; Chromium, Firefox ve WebKit'te boyut aynıydı. Boyut tahmini videonun boyutuna değil, yalnız MP3'e dayanır.
 

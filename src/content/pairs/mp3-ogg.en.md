@@ -22,4 +22,4 @@ Both formats here are lossy. FFmpeg first decodes the MP3, then encodes the soun
 
 Vorbis quality is a target, not a bit rate. The encoder spends as many bits as the sound needs at that level, which is why our 22.05 kHz mono sample came out at only about 26 kbps. Sample rate and channel count are carried over unchanged.
 
-The conversion ran in Chromium, Firefox and WebKit on the same FFmpeg engine and gave a 6 549-byte OGG of unchanged length in each. There is no quality control in the interface; the setting is fixed in the code.
+The conversion ran in Chromium, Firefox and WebKit on the same FFmpeg engine and gave a 6 549-byte OGG of unchanged length in each. There is no quality control in the interface; the setting is fixed in the code. Once the engine is saved on this device, the conversion also works without a connection while the page stays open.

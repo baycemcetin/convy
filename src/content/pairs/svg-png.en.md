@@ -22,4 +22,4 @@ This conversion needs no engine. The browser you are using draws the SVG itself,
 
 The PNG size comes from the SVG: its width and height, or the viewBox when absolute sizes are missing, at one pixel per unit. Very large drawings are scaled down to the image pixel ceiling or 16 384 pixels a side. Uncovered areas stay transparent.
 
-Because each browser renders on its own, the result is not byte-identical: our sample was 240 by 160 everywhere but 23 184, 10 715 and 27 352 bytes. The SVG is drawn as an image, so it cannot fetch external files or run scripts. Gzipped SVGZ files are unpacked first and go the same way.
+Because each browser renders on its own, the result is not byte-identical: our sample was 240 by 160 everywhere but 23 184, 10 715 and 27 352 bytes. The SVG is drawn as an image, so it cannot fetch external files or run scripts. Gzipped SVGZ files are unpacked first and go the same way. With no engine to download, the conversion also works without a connection once the page is open.
