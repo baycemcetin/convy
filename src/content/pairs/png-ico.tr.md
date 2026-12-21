@@ -18,8 +18,8 @@ faq:
     a: "Simge ICO'nun içinde sıkıştırılmamış bir bitmap olarak saklanır. Denememizde 256'ya 144 simge 152 126 bayt tuttu. Favicon için 32 ya da 48 piksel gibi küçük, kare bir PNG'den başlarsan dosya küçük kalır."
 factRefs: [lossy, quality, metadata, transparency, path, download, offline, limits.0, extra.0]
 ---
-Burada yapılan bir ICO tam olarak tek bir resim taşır. Görsel motoru PNG'yi okur, varsa döndürmeyi uygular, eXIf, XMP ve metin yorumları gibi metaveriyi siler ve ICO'yu yazar. PNG'nin en uzun kenarı 256 pikselden büyükse oranları korunarak 256'ya küçültülür; daha küçük görseller boyutunda bırakılır.
+Convy'nin yaptığı ICO tek bir resim taşır. Görsel motoru PNG'yi okur, varsa döndürmeyi uygular, eXIf, XMP ve metin yorumları gibi metaveriyi siler ve ICO'yu yazar. PNG'nin en uzun kenarı 256 pikselden büyükse oranları korunarak 256'ya küçültülür; daha küçük görseller boyutunda bırakılır.
 
-Oranlar kareye zorlanmaz. 1280'e 720 test PNG'miz 256'ya 144 bir simge, 4080'e 3072 fotoğraf ise 256'ya 193 bir simge oldu. Kare simgeler her yerde düzgün görünür, bu yüzden önce kırp.
+Oranlar kareye zorlanmaz. 1280'e 720 test PNG'miz 256'ya 144 bir simge, 4080'e 3072 fotoğraf ise 256'ya 193 bir simge oldu. Favicon ya da kısayol simgesi yapacaksan görseli önce kare olarak kırp.
 
-İçerideki resim PNG olarak değil, sıkıştırılmadan saklanır; 256'ya 144 simgenin 152 126 bayt tutmasının sebebi bu. Saydamlık kodda korunur, ama saydam bir PNG ile sınamadık. Chromium, Firefox ve WebKit aynı boyutu üretti. Görsel motoru ilk seferde bir kez iner ve bu cihazda saklanır; her tarayıcıda aynı motor çalışır.
+İçerideki resim PNG olarak değil, sıkıştırılmadan saklanır; 256'ya 144 simgenin 152 126 bayt tutmasının sebebi bu. Kod saydamlığı korur, ama bunu saydam bir PNG ile sınamadık. Chromium, Firefox ve WebKit aynı boyutu üretti. Görsel motoru ilk seferde bir kez iner ve bu cihazda saklanır; her tarayıcıda aynı motor çalışır.

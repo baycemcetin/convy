@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "A lossless FLAC library is too large for a phone, a car USB stick or a running watch. Choose your FLAC files and Convy encodes each one as an MP3 on this device, at a variable bit rate around 190 kbps, with title and artist kept."
+intro: "A lossless FLAC library takes a lot of room on a phone, a car USB stick or a running watch. Choose your FLAC files and Convy encodes each one as an MP3 on this device, at a variable bit rate around 190 kbps, with title and artist kept."
 metaHook: "one lossy step from lossless, about 190 kbps, tags carried"
 steps:
   - "Choose your FLAC files, or drop them on the page."
@@ -15,11 +15,11 @@ faq:
   - q: "Should I delete the FLAC afterwards?"
     a: "Keep it. The MP3 is a reduced copy and cannot be turned back into lossless sound. If you later want a different format or a higher bit rate, you will need the FLAC as the starting point."
   - q: "Can I choose 320 kbps?"
-    a: "No. The encoder runs LAME's variable mode at quality 2, which averages about 190 kbps and gives more bits to dense passages. There is no constant bit-rate option and no quality control in the interface."
+    a: "No. The encoder runs LAME's variable mode at quality 2, which averages about 190 kbps and spends more bits where the sound needs them. There is no constant bit-rate option and no quality control in the interface."
 factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2, extra.0, extra.1]
 ---
 FLAC is the best possible source for an MP3: it holds the full original sound, so the encoder works from everything and the loss happens exactly once. FFmpeg decodes the FLAC and encodes with LAME, variable bit rate, quality 2, averaging around 190 kbps.
 
 Tags come along. Title and artist from our tagged FLAC appeared in the MP3 as ID3 tags in all three browsers, together with an encoder tag. Embedded artwork does not, because the conversion drops picture streams.
 
-The size drop is large. A FLAC is roughly half a WAV, and an MP3 at this rate is a small fraction of the FLAC; our two-second sample became a 10 543-byte MP3 of the same length in Chromium, Firefox and WebKit. Convert a copy for your devices and keep the FLAC archive.
+The file gets much smaller, since an MP3 keeps only part of what the FLAC holds; our two-second sample became a 10 543-byte MP3 of the same length in Chromium, Firefox and WebKit. Convert a copy for your devices and keep the FLAC archive.

@@ -18,8 +18,8 @@ faq:
     a: "Our tests used short synthetic MOV files with AAC sound, not real iPhone recordings. The audio in iPhone videos is normally AAC too, but files with several audio tracks or spatial audio were not tested."
 factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2, extra.0, extra.1]
 ---
-For this job only the sound track matters. FFmpeg reads the MOV, ignores the video stream (-vn) and encodes the audio with LAME at variable bit rate, quality 2, around 190 kbps on average. The AAC sound inside a MOV is already lossy, so this is a second lossy step, a mild one at that rate.
+For this job only the sound track matters. FFmpeg reads the MOV, ignores the video stream (-vn) and encodes the audio with LAME at variable bit rate, quality 2, around 190 kbps on average. The AAC sound inside a MOV is already lossy, so this is a second lossy step.
 
 Because the picture is not decoded at all, the work is mostly audio: our two-second test MOV turned into a 10 821-byte MP3, 0.02 seconds longer, the same size in Chromium, Firefox and WebKit. The size estimate is based on the MP3 alone, not on the size of the video.
 
-Tags travel: the title and artist of our tagged MOV became ID3 tags. The MP3 also picks up QuickTime brand tags and an encoder tag, which music apps simply ignore.
+Tags travel: the title and artist of our tagged MOV became ID3 tags. The MP3 also picks up QuickTime brand tags and an encoder tag from the conversion. Cover art and the picture itself stay behind.

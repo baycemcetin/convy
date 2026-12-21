@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "MKV olarak kaydedilmiş bir OBS kaydı ya da indirilmiş bir video bilgisayarda oynar ama telefonlar, televizyonlar, kurgu ve paylaşım uygulamaları çoğu zaman reddeder. MKV dosyalarını seç, Convy bu cihazda her birini H.264 ve AAC'li bir MP4 olarak yeniden kodlasın."
+intro: "MKV olarak kaydedilmiş bir OBS kaydı ya da indirilmiş bir video bilgisayarda oynar; ama her telefon, televizyon, kurgu ya da paylaşım uygulaması MKV kabul etmez. MKV dosyalarını seç, Convy bu cihazda her birini H.264 ve AAC'li bir MP4 olarak yeniden kodlasın."
 metaHook: "H.264 + AAC olarak yeniden kodlanır, başlık korunur, WebCodecs ya da FFmpeg ile"
 steps:
   - "MKV videolarını seç ya da sayfaya bırak."

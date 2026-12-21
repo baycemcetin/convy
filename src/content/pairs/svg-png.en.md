@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "A logo or icon exported as SVG is perfect on the web, but slides, social posts, messaging apps and office documents often want a PNG. Choose your SVG files and your browser draws each one and saves it as a PNG, with no engine download."
+intro: "A logo or icon exported as SVG works well on the web, but slides, social posts, messaging apps and office documents often want a PNG. Choose your SVG files and your browser draws each one and saves it as a PNG, with no engine download."
 metaHook: "drawn by your browser at the SVG's own size, transparency kept"
 steps:
   - "Choose your SVG files, or drop them on the page."
@@ -15,7 +15,7 @@ faq:
   - q: "Is the background transparent?"
     a: "Yes, where the SVG draws nothing. The picture is painted onto an empty canvas, so uncovered areas stay transparent in the PNG. If you need a white background, add a white rectangle behind the artwork in the SVG first."
   - q: "Why do the PNG files differ between browsers?"
-    a: "Each browser draws SVG with its own renderer and compresses PNG its own way. Our sample gave 23 184 bytes in Chromium, 10 715 in Firefox and 27 352 in WebKit, all 240 by 160. Edges and text can differ by a few pixels."
+    a: "Each browser draws SVG with its own renderer and compresses PNG its own way. Our sample gave 23 184 bytes in Chromium, 10 715 in Firefox and 27 352 in WebKit, all 240 by 160. So compare the result if the same PNG has to come out of every browser."
 factRefs: [lossy, quality, transparency, path, download, offline, limits.0, extra.0]
 ---
 This conversion needs no engine. The browser you are using draws the SVG itself, the same way it shows one on a web page, onto a canvas, and saves the canvas as PNG. In our runs no image engine was requested in Chromium, Firefox or WebKit.

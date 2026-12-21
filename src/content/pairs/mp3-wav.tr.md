@@ -11,15 +11,15 @@ limits:
   - "İlk dönüşümde ses ve video motoru bir kez iner (yaklaşık 10 MB) ve bu cihazda saklanır."
 faq:
   - q: "MP3'ü WAV'a çevirmek kaliteyi artırır mı?"
-    a: "Hayır. MP3 yapılırken kodlayıcı sesin bir kısmını attı; açmak bunu geri getirmez. WAV aynı sesin sıkıştırılmadan saklanmış hâlidir: daha büyük, bazı programlar için okuması daha kolay ve tam olarak MP3 kadar iyi."
+    a: "Hayır. MP3 yapılırken kodlayıcı sesin bir kısmını attı; çözmek bunu geri getirmez. WAV aynı sesin sıkıştırılmadan saklanmış hâlidir: daha büyük, bazı programlar için okuması daha kolay ve tam olarak MP3 kadar iyi."
   - q: "WAV hangi örnekleme hızını alır?"
     a: "MP3'ünkini. Test MP3'ümüz 22,05 kHz monoydu; WAV da 22,05 kHz mono ve örnek başına 16 bit çıktı. Arayüzde 44,1 ya da 48 kHz'e çevirme seçeneği yok."
   - q: "Süre değişiyor mu?"
-    a: "Denememizde değişmedi. İki saniyelik MP3; Chromium, Firefox ve WebKit'te tam olarak aynı süreli bir WAV oldu. Her dönüşüm 120 saniye ve MP3'ün her MB'ı için 2 saniye dolunca durdurulur, sıradan bir şarkı bu sınıra yaklaşmaz."
+    a: "Denememizde değişmedi. İki saniyelik MP3; Chromium, Firefox ve WebKit'te tam olarak aynı süreli bir WAV oldu. Her dönüşümün süre sınırı 120 saniye, artı MP3'ün her MB'ı için 2 saniyedir; bu süreyi aşan iş durdurulur."
 factRefs: [lossy, quality, path, download, offline, limits.0, limits.1, limits.2, extra.0, extra.1, extra.2]
 ---
-MP3'ten WAV'a dönüşüm, çoğu ses dönüşümünün tersine gider: küçük ve kayıplı bir dosyadan büyük ve sıkıştırılmamış bir dosyaya. FFmpeg MP3'ü açar ve düz 16 bit PCM yazar. Bu adım yeni bir kayıp eklemez ama MP3 kodlayıcısının attığını da geri getiremez; WAV tam olarak MP3 gibi duyulur.
+MP3'ten WAV'a dönüşüm, çoğu ses dönüşümünün tersine gider: küçük ve kayıplı bir dosyadan büyük ve sıkıştırılmamış bir dosyaya. FFmpeg MP3'ü çözer ve sade 16 bit PCM yazar. Bu adım yeni bir kayıp eklemez ama MP3 kodlayıcısının attığını da geri getiremez; WAV tam olarak MP3 gibi duyulur.
 
 Örnekleme hızı ve kanal sayısı değiştirilmez, kopyalanır. Denememizde 22,05 kHz mono bir MP3, 88 278 baytlık ve süresi aynı 22,05 kHz mono bir WAV oldu; Chromium, Firefox ve WebKit'te boyut aynıydı.
 
-Asıl hesaba katılacak şey boyut artışı. CD kalitesinde stereo WAV dakikada yaklaşık 10,6 MB ister, sıradan bir MP3'ün kat kat fazlası. Yalnızca karşı tarafın gerçekten WAV istediği dosyaları çevir, küçük kopya olarak MP3'ü sakla. Dönüşüm her tarayıcıda aynı FFmpeg motoruyla, tarayıcının kendi ses araçları kullanılmadan yapılır. Motor ilk seferde bir kez iner ve bu cihazda saklanır.
+Asıl hesaba katılacak şey boyut artışı. CD kalitesinde stereo WAV dakikada yaklaşık 10,6 MB ister, sıradan bir MP3'ün kat kat fazlası. Yalnızca karşı tarafın gerçekten WAV istediği dosyaları çevir, küçük kopya olarak MP3'ü sakla. Dönüşüm her tarayıcıda aynı FFmpeg motoruyla yapılır, tarayıcının kendi ses araçları devreye girmez. Motor ilk seferde bir kez iner ve bu cihazda saklanır.

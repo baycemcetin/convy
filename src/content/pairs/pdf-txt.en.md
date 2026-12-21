@@ -22,4 +22,4 @@ PDF to TXT keeps only the words. PDF.js reads each page's text layer and joins t
 
 The result is UTF-8 plain text. Our two-page test PDF, which includes the Turkish letters ğüşıöçİ, became an 82-byte text file with every letter intact, the same in Chromium, Firefox and WebKit.
 
-It only works when the PDF has a text layer. A scanned document is a stack of pictures: in our test such a file stopped with a clear message rather than giving an empty TXT, because Convy does not do text recognition. Password-protected PDFs stop with a password message.
+It only works when the PDF has a text layer. A scanned document is a stack of pictures: in our test such a file stopped with a message rather than giving an empty TXT, because Convy does not do text recognition. Password-protected PDFs stop with a password message.

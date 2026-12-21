@@ -22,4 +22,4 @@ This conversion goes from a compressed format to an uncompressed one, so it adds
 
 The sample rate and the number of channels are copied from the source: a 44.1 kHz mono voice memo stays 44.1 kHz mono. There is no setting to resample or to change the bit depth.
 
-Tags travel. Title, artist and album from a tagged M4A ended up in the WAV as INFO tags in all three browsers we tested; the cover picture is left behind. The same engine runs in every browser, and our sample came out at the same size everywhere, 178 308 bytes for a two-second clip. Expect large files: a long recording in WAV can be ten times its M4A.
+Tags travel. Title, artist and album from a tagged M4A ended up in the WAV as INFO tags in all three browsers we tested; the cover picture is left behind. The same engine runs in every browser, and our sample came out at the same size everywhere, 178 308 bytes for a two-second clip. Plan for the space: in WAV, a long recording takes several times the room of its M4A.

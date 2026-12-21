@@ -11,15 +11,15 @@ limits:
   - "İlk dönüşümde ses ve video motoru bir kez iner (yaklaşık 10 MB) ve bu cihazda saklanır."
 faq:
   - q: "WAV, M4A'dan daha iyi mi duyulur?"
-    a: "Hayır. M4A çoğunlukla kayıplı bir kodek olan AAC taşır; dosya yapılırken AAC'nin attığı kısım geri gelmez. WAV, açılmış sesi ek kayıp olmadan saklar, kurgu ve mastering araçlarının beklediği de budur, ama kalitenin tavanı M4A'nınki olarak kalır."
+    a: "Hayır. M4A çoğunlukla kayıplı bir kodek olan AAC taşır; dosya yapılırken AAC'nin attığı kısım geri gelmez. WAV, çözülmüş sesi yeni bir kayıp olmadan saklar; kurgu ve mastering araçları da bunu bekler. Ama kalitenin tavanı M4A'nınki olarak kalır."
   - q: "WAV neden bu kadar büyük?"
     a: "Çünkü artık hiçbir şey sıkıştırılmıyor. CD kalitesinde stereo WAV dakikada yaklaşık 10,6 MB tutar. Denememizde 44,1 kHz'lik iki saniyelik mono bir kayıt 178 308 baytlık bir WAV oldu, geldiği M4A'nın birkaç katı."
   - q: "Başlık ve sanatçı korunuyor mu?"
     a: "Denememizde korundu. Etiketli bir M4A; Chromium, Firefox ve WebKit'te başlığı, sanatçıyı ve albümü RIFF INFO etiketi olarak taşıyan bir WAV verdi. Kapak resmi aktarılmaz, çünkü WAV'da resim için yer yoktur."
 factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2, extra.0, extra.1]
 ---
-Bu dönüşüm sıkıştırılmış bir formattan sıkıştırılmamış bir formata gider, yani kendi başına kayıp eklemez. FFmpeg, M4A'nın içindeki AAC sesini açar ve neredeyse her ses programının okuduğu düz örnek biçimi olan 16 bit PCM olarak yazar.
+Bu dönüşüm sıkıştırılmış bir formattan sıkıştırılmamış bir formata gider, yani kendi başına kayıp eklemez. FFmpeg, M4A'nın içindeki AAC sesini çözer ve 16 bit PCM olarak yazar; neredeyse her ses programı bu sade biçimi okur.
 
 Örnekleme hızı ve kanal sayısı kaynaktan kopyalanır: 44,1 kHz mono bir ses notu 44,1 kHz mono kalır. Hızı değiştirmek ya da bit derinliğini seçmek için bir ayar yok.
 
-Etiketler de gelir. Etiketli bir M4A'daki başlık, sanatçı ve albüm denediğimiz üç tarayıcıda da WAV'a INFO etiketi olarak geçti; kapak resmi geride kalır. Her tarayıcıda aynı motor çalışır; örneğimiz her yerde aynı boyutta çıktı, iki saniyelik klip için 178 308 bayt. Büyük dosyalara hazır ol: uzun bir kayıt WAV'da M4A'sının on katına çıkabilir. Kalite ayarı da yok; her dönüşüm aynı sabit yoldan geçer.
+Etiketler de gelir. Etiketli bir M4A'daki başlık, sanatçı ve albüm denediğimiz üç tarayıcıda da WAV'a INFO etiketi olarak geçti; kapak resmi geride kalır. Her tarayıcıda aynı motor çalışır; örneğimiz her yerde aynı boyutta çıktı, iki saniyelik klip için 178 308 bayt. Yer ayır: uzun bir kayıt WAV'da M4A hâlinin birkaç katı yer kaplar. Kalite ayarı da yok; her dönüşüm aynı sabit yoldan geçer.

@@ -20,6 +20,6 @@ factRefs: [lossy, quality, metadata, transparency, path, download, offline, limi
 ---
 An ICO made here contains exactly one picture. The image engine reads the PNG, applies any rotation, removes metadata such as eXIf, XMP and text comments, and writes the ICO. If the PNG is larger than 256 pixels on its longest side, it is scaled down to 256 with its proportions kept; smaller images are left at their size.
 
-The proportions are not forced to a square. Our 1280 by 720 test PNG became a 256 by 144 icon, and the 4080 by 3072 photo a 256 by 193 icon. Square icons look right everywhere, so crop first.
+The proportions are not forced to a square. Our 1280 by 720 test PNG became a 256 by 144 icon, and the 4080 by 3072 photo a 256 by 193 icon. For an icon, crop the picture to a square first.
 
 The picture inside is stored uncompressed, not as PNG, which is why the 256 by 144 icon weighs 152 126 bytes. Transparency is kept by the code, though we did not test it with a transparent PNG. Chromium, Firefox and WebKit produced the same size.

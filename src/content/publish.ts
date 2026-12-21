@@ -15,7 +15,7 @@ const RELEASE = process.env.CONVY_RELEASE === '1';
 const LANGS: Lang[] = ['en', 'tr'];
 const ENGINE_DIR: Record<PairFacts['engine'], string | null> = { magick: 'magick-', pdfjs: 'pdfjs-', ffmpeg: 'ffmpeg-st-', 'mediabunny-or-ffmpeg': 'ffmpeg-st-', browser: null };
 export const ENGINE_NAME: Record<PairFacts['engine'], string | Record<Lang, string>> = { magick: 'ImageMagick (WebAssembly)', pdfjs: 'PDF.js', ffmpeg: 'FFmpeg (WebAssembly)', 'mediabunny-or-ffmpeg': 'WebCodecs, FFmpeg as fallback',
-  browser: { en: 'Your browser draws it (no engine)', tr: 'Tarayıcının kendisi çizer (motor yok)' } };
+  browser: { en: 'The browser itself, nothing to download', tr: 'Tarayıcının kendisi, indirme yok' } };
 
 export interface Pub {
   c: Conversion; facts: PairFacts; entry: Record<Lang, CollectionEntry<'pairs'>>; about: Record<Lang, [CollectionEntry<'formats'>, CollectionEntry<'formats'>]>;

@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "Old camcorder clips, DivX films and family videos from the 2000s are often AVI files that today's phones and browsers won't open. Choose your AVI files and Convy re-encodes each one as an H.264 and AAC MP4 on this device."
+intro: "Old camcorder clips, DivX films and family videos from the 2000s are often AVI files, and many phones and browsers today do not open them. Choose your AVI files and Convy re-encodes each one as an H.264 and AAC MP4 on this device."
 metaHook: "old DivX and Xvid clips re-encoded to H.264 + AAC with FFmpeg"
 steps:
   - "Choose your AVI videos, or drop them on the page."
@@ -11,7 +11,7 @@ limits:
   - "Each conversion stops after 120 seconds plus 2 seconds per MB of the AVI."
 faq:
   - q: "Why does AVI always use FFmpeg?"
-    a: "The faster in-browser path (Mediabunny with WebCodecs) does not read the AVI container at all, so every AVI goes to FFmpeg in WebAssembly, in every browser. The audio and video engine is downloaded once, about 10 MB, and kept on this device."
+    a: "The in-browser path (Mediabunny with WebCodecs) does not read the AVI container at all, so every AVI goes to FFmpeg in WebAssembly, in every browser. The audio and video engine is downloaded once, about 10 MB, and kept on this device."
   - q: "Will an old Xvid video play afterwards?"
     a: "Our test AVI held MPEG-4 Part 2 video, the codec of DivX and Xvid, with MP3 sound. It became an H.264 and AAC MP4 of the same length in Chromium, Firefox and WebKit. Other old codecs inside AVI were not tested."
   - q: "Are dates and tags kept?"

@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "Eski kamera klipleri, DivX filmler ve 2000'lerden aile videoları çoğu zaman bugünün telefonlarının ve tarayıcılarının açmadığı AVI dosyalarıdır. AVI dosyalarını seç, Convy bu cihazda her birini H.264 ve AAC'li bir MP4 olarak yeniden kodlasın."
+intro: "Eski kamera klipleri, DivX filmler ve 2000'lerden aile videoları çoğu zaman AVI dosyasıdır; bugün birçok telefon ve tarayıcı bunları açmaz. AVI dosyalarını seç, Convy bu cihazda her birini H.264 ve AAC'li bir MP4 olarak yeniden kodlasın."
 metaHook: "eski DivX ve Xvid klipleri FFmpeg ile H.264 + AAC'ye yeniden kodlanır"
 steps:
   - "AVI videolarını seç ya da sayfaya bırak."
@@ -11,7 +11,7 @@ limits:
   - "Her dönüşüm 120 saniye ve AVI'nin her MB'ı için 2 saniye dolunca durur."
 faq:
   - q: "AVI neden hep FFmpeg kullanıyor?"
-    a: "Tarayıcı içindeki hızlı yol (WebCodecs ile Mediabunny) AVI kapsayıcısını hiç okumaz; bu yüzden her AVI, her tarayıcıda WebAssembly'deki FFmpeg'e gider. Ses ve video motoru bir kez iner, yaklaşık 10 MB, ve bu cihazda saklanır."
+    a: "Tarayıcının kendi yolu (WebCodecs ile Mediabunny) AVI kapsayıcısını hiç okumaz; bu yüzden her AVI, her tarayıcıda WebAssembly'deki FFmpeg'e gider. Ses ve video motoru bir kez iner, yaklaşık 10 MB, ve bu cihazda saklanır."
   - q: "Eski bir Xvid video sonra oynar mı?"
     a: "Test AVI'miz DivX ve Xvid'in kodeği olan MPEG-4 Part 2 video ve MP3 ses taşıyordu. Chromium, Firefox ve WebKit'te aynı uzunlukta H.264 ve AAC'li bir MP4 oldu. AVI içindeki başka eski kodekler sınanmadı."
   - q: "Tarihler ve etiketler korunuyor mu?"

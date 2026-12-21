@@ -173,7 +173,7 @@
     "unsup": {
       "h": "Convy can’t open .{ext} files yet.",
       "a": "See the formats it can convert",
-      "pair": "PDF → {to} isn’t available. Convy turns PDFs into Word, PNG, JPG or text.",
+      "pair": "PDF to {to} isn’t available. Convy turns PDFs into Word, PNG, JPG or text.",
       "empty": "This file is 0 bytes, so there is nothing to convert. If it’s in a cloud folder, download it to this device first, then choose it again."
     },
     "off": {

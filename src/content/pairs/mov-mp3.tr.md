@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "Bir konserin iPhone videosu, kamerayla kaydedilmiş bir konuşma ya da Mac'ten bir ekran kaydı MOV'dur; bazen yalnız ses önemlidir. MOV dosyalarını seç, Convy bu cihazda ses izini MP3 olarak saklasın, görüntüyü bıraksın."
+intro: "Bir konserin iPhone videosu, kamerayla kaydedilmiş bir konuşma ya da Mac'ten bir ekran kaydı MOV'dur; bazen yalnız ses önemlidir. MOV dosyalarını seç, Convy bu cihazda yalnız ses izini MP3 olarak alsın, görüntüyü dışarıda bıraksın."
 metaHook: "yalnız ses izi, 190 kbps civarı, başlık ve sanatçı ID3 etiketinde"
 steps:
   - "MOV videolarını seç ya da sayfaya bırak."
@@ -18,8 +18,8 @@ faq:
     a: "Testlerimizde gerçek iPhone kayıtları değil, AAC sesli kısa yapay MOV dosyaları kullandık. iPhone videolarındaki ses de normalde AAC'dir, ama birden çok ses izi ya da uzamsal ses taşıyan dosyalar sınanmadı."
 factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2, extra.0, extra.1]
 ---
-Bu işte yalnız ses izi önemlidir. FFmpeg MOV'u okur, video akışını yok sayar (-vn) ve sesi LAME ile değişken bit hızında, 2 kalitesinde kodlar; ortalama 190 kbps civarıdır. MOV'un içindeki AAC ses zaten kayıplı olduğundan bu ikinci bir kayıplı adımdır, bu hızda hafif bir adım.
+Bu işte yalnız ses izi önemlidir. FFmpeg MOV'u okur, video akışını yok sayar (-vn) ve sesi LAME ile değişken bit hızında, 2 kalitesinde kodlar; ortalama 190 kbps civarıdır. MOV'un içindeki AAC ses zaten kayıplı olduğundan bu ikinci bir kayıplı adımdır.
 
-Görüntü hiç açılmadığı için iş büyük ölçüde sestir: iki saniyelik test MOV'umuz 10 821 baytlık, 0,02 saniye daha uzun bir MP3 oldu; Chromium, Firefox ve WebKit'te boyut aynıydı. Boyut tahmini videonun boyutuna değil, yalnız MP3'e dayanır.
+Görüntü hiç çözülmediği için iş neredeyse yalnız sestir: iki saniyelik test MOV'umuz 10 821 baytlık, 0,02 saniye daha uzun bir MP3 oldu; Chromium, Firefox ve WebKit'te boyut aynıydı. Boyut tahmini videonun boyutuna değil, yalnız MP3'e dayanır.
 
-Etiketler de gelir: etiketli MOV'umuzun başlığı ve sanatçısı ID3 etiketi oldu. MP3 ayrıca QuickTime marka etiketleri ve bir kodlayıcı etiketi alır; müzik uygulamaları bunları görmezden gelir. Ses ve video motoru ilk dönüşümde bir kez iner, yaklaşık 10 MB, ve bu cihazda saklanır; sayfa açık kaldıkça bağlantı olmadan da çalışır.
+Etiketler de gelir: etiketli MOV'umuzun başlığı ve sanatçısı ID3 etiketi oldu. MP3 ayrıca QuickTime marka etiketleri ve bir kodlayıcı etiketi alır. Ses ve video motoru ilk dönüşümde bir kez iner, yaklaşık 10 MB, ve bu cihazda saklanır; sayfa açık kaldıkça bağlantı olmadan da çalışır.

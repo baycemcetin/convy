@@ -15,7 +15,7 @@ faq:
   - q: "Which sample rate does the WAV get?"
     a: "The MP3's own. Our test MP3 was 22.05 kHz mono and the WAV came out 22.05 kHz mono, 16 bits per sample. There is no option to resample to 44.1 or 48 kHz in the interface."
   - q: "Does the length change?"
-    a: "Not in our test. The two-second MP3 became a WAV of exactly the same duration in Chromium, Firefox and WebKit. Each conversion is stopped after 120 seconds plus two seconds per MB of the MP3, which a normal song does not come near."
+    a: "Not in our test. The two-second MP3 became a WAV of exactly the same duration in Chromium, Firefox and WebKit. Each conversion has a time limit of 120 seconds plus two seconds per MB of the MP3; a job that runs past it is stopped."
 factRefs: [lossy, quality, path, download, offline, limits.0, limits.1, limits.2, extra.0, extra.1, extra.2]
 ---
 MP3 to WAV runs in the opposite direction to most audio conversions: from a small lossy file to a large uncompressed one. FFmpeg decodes the MP3 and writes plain 16-bit PCM. That step loses nothing more, but it cannot bring back what the MP3 encoder removed, so the WAV sounds exactly like the MP3.

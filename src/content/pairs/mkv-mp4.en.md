@@ -1,6 +1,6 @@
 ---
 draft: false
-intro: "An OBS recording or a downloaded video in MKV plays on a computer but is often refused by phones, TVs and editing or sharing apps. Choose your MKV files and Convy re-encodes each one as an H.264 and AAC MP4 on this device."
+intro: "An OBS recording or a downloaded video in MKV plays on a computer, but not every phone, TV, editor or sharing app accepts MKV. Choose your MKV files and Convy re-encodes each one as an H.264 and AAC MP4 on this device."
 metaHook: "re-encoded to H.264 + AAC, title kept, on WebCodecs or FFmpeg"
 steps:
   - "Choose your MKV videos, or drop them on the page."
