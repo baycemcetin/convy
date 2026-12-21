@@ -1,0 +1,83 @@
+/* cx.css · category layer (DS draft 03-concepts/ana-sayfa-2026-12-18/ds, look = yon-2.html, Cem 2026-12-19/21).
+   Additive over tokens-volt.css / type-scale.css / hifi.css: new names only (--cx-*, .cx-*), no new colour value (every --cx colour is a
+   --c-* alias). Static: no island JS. First user: the home scene (HomeCats.astro); pair pages and the hub reuse it in later phases. */
+:root{
+  --cx-motif-field: var(--c-line-strong);  /* motif area: 3.37 / 3.17:1 on --c-raised (graphic >= 3); --c-line never draws */
+  --cx-motif-sig: var(--c-ink-2);          /* motif signal: 7.22 / 8.03:1 on --c-raised */
+  --cx-well: var(--c-raised);              /* sunken surface: scene band, category rail */
+  --cx-r-well: calc(var(--r-panel) - var(--s2));   /* 32 */
+  --cx-r-tab: calc(var(--cx-r-well) - var(--s1));  /* 28: concentric with the rail */
+  --cx-h-stage: 240px;
+}
+@media (max-width:1023px){ :root{ --cx-h-stage: 300px; } }
+
+/* motif: one definition per category (<symbol> in motif.svg), every use a <use>; the custom properties inherit into the shadow tree */
+.cx-mo{ display:block; width:100%; height:100%; --mo-field:var(--cx-motif-field); --mo-sig:var(--cx-motif-sig); }
+
+/* category banner, L = scene band (centred illustration) */
+.cx-banner{ display:grid; min-width:0; background:var(--cx-well); overflow:hidden; }
+.cx-banner--l{ height:var(--cx-h-stage); border-radius:var(--cx-r-well); }
+@media (max-width:767px){ .cx-banner--l{ height:auto; aspect-ratio:5 / 3; border-radius:28px; } }
+
+/* figure pair (dl): --h2 at every width (32 px at 390) */
+.cx-figs{ display:flex; gap:var(--s7); margin:0; }
+.cx-figs > div{ display:grid; gap:var(--s2); align-content:start; }
+.cx-figs dt{ margin:0; }
+.cx-figs dd{ margin:0; font:var(--w-medium) var(--h2)/1 var(--font-ui); letter-spacing:var(--tracking-heading); color:var(--c-ink); font-feature-settings:"tnum" 1,"ss02" 1; }
+@media (max-width:767px){ .cx-figs{ gap:var(--s6); } }
+
+/* category picker: a real radio group in a fieldset (no JS); the checked tab carries fill + edge, never colour alone */
+.cx-rail{ margin:0; border:0; padding:var(--s1); min-width:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--s1); background:var(--cx-well); border-radius:var(--cx-r-well); }
+.cx-tab{ position:relative; display:flex; align-items:center; gap:var(--s3); min-height:56px; padding:0 var(--s5); border:1px solid transparent; border-radius:var(--cx-r-tab); color:var(--c-ink-2); cursor:pointer;
+  transition:background-color var(--d-press) var(--ease-turn), border-color var(--d-press) var(--ease-turn), color var(--d-press) var(--ease-turn); }
+.cx-tab input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+.cx-tab .ic{ flex:none; }
+.cx-tab .nm{ font:var(--w-medium) var(--text-md)/1.2 var(--font-ui); white-space:nowrap; }
+.cx-tab .lbl{ margin-left:auto; }
+.cx-tab:has(:checked){ background:var(--c-surface); border-color:var(--c-line-strong); color:var(--c-ink); }
+.cx-tab:has(:focus-visible){ outline:2px solid var(--c-focus); outline-offset:2px; }
+@media (hover:hover) and (pointer:fine){ .cx-tab:hover{ color:var(--c-ink); } }
+@media (max-width:1023px){ .cx-tab{ padding:0 var(--s3); } .cx-tab .lbl{ display:none; } }
+@media (max-width:767px){
+  .cx-rail{ border-radius:28px; padding:2px; gap:2px; }
+  .cx-tab{ flex-direction:column; justify-content:center; gap:6px; min-height:64px; padding:var(--s2) 0; border-radius:26px; }
+  .cx-tab .nm{ font-size:var(--text-xs); }
+}
+@media (max-width:359px){ .cx-rail{ gap:0; } .cx-tab .nm{ font-size:var(--text-2xs); letter-spacing:-0.01em; } }
+
+/* scene: the checked category's band + reading. One surface (the band); the reading sits on the page.
+   Entry fade only when the user picks (focus is in the picker), never on load, never under reduced motion. */
+.cx-scene{ display:none; grid-template-columns:minmax(0,1fr); row-gap:var(--s2); margin-top:var(--s2); transition:opacity var(--d-enter) var(--ease-turn), transform var(--d-enter) var(--ease-turn); }
+@media (prefers-reduced-motion:no-preference){ @starting-style{ .cx-sec:focus-within .cx-scene{ opacity:0; transform:translateY(8px); } } }
+.cx-sec:has([value="image"]:checked) [data-k="image"], .cx-sec:has([value="audio"]:checked) [data-k="audio"], .cx-sec:has([value="video"]:checked) [data-k="video"],
+.cx-sec:has([value="document"]:checked) [data-k="document"], .cx-sec:has([value="pdf"]:checked) [data-k="pdf"]{ display:grid; }
+@supports not selector(:has(*)){ .cx-scene{ display:grid; } .cx-tab{ pointer-events:none; } }   /* no :has: all five scenes, nothing lost */
+.cx-scene-c{ padding:var(--s5) 0 var(--s2); display:flex; flex-direction:column; gap:var(--s5); min-width:0; }
+.cx-scene-c h3{ display:flex; align-items:center; flex-wrap:wrap; gap:var(--s3); }
+.cx-scene-c .cx-link{ margin-top:auto; align-self:flex-start; }
+.cx-scene-c > .small a{ color:var(--c-ink); text-underline-offset:3px; }
+@media (min-width:1024px){
+  .cx-scene-c{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); column-gap:var(--col-gap); row-gap:var(--s4); align-items:start; }
+  .cx-scene-c > h3, .cx-scene-c > .cx-figs{ grid-column:1; } .cx-scene-c > h3{ grid-row:1; } .cx-scene-c > .cx-figs{ grid-row:2 / span 3; }
+  .cx-scene-c > :not(h3):not(.cx-figs){ grid-column:2; } .cx-scene-c > .cx-fmt{ grid-row:1; align-self:end; }
+}
+@media (max-width:767px){ .cx-scene-c{ gap:var(--s4); } }
+
+/* format line (+N tail) and link chips (same values as content.css ul.links) */
+.cx-fmt{ font:var(--w-medium) var(--text-base)/var(--leading-data) var(--font-ui); font-feature-settings:var(--data-features); font-variant-ligatures:none; color:var(--c-ink); }
+.cx-fmt a{ color:var(--c-ink); text-underline-offset:3px; padding:var(--s2) 0; }
+.cx-chips{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:var(--s2); }
+.cx-chips a{ display:inline-flex; align-items:center; min-height:var(--tap); padding:0 var(--s3); border:1px solid var(--c-line); border-radius:var(--r-ctl); text-decoration:none; color:var(--c-ink); font-weight:500; white-space:nowrap;
+  transition:border-color var(--d-press) var(--ease-turn), background-color var(--d-press) var(--ease-turn); }
+@media (hover:hover) and (pointer:fine){ .cx-chips a:hover{ border-color:var(--c-line-strong); background:var(--c-raised); } }
+
+/* text link: underline, no arrow (KIMLIK: the arrow lives only in the logo and the converting row) */
+.cx-link{ display:inline-flex; align-items:center; min-height:var(--tap); font-weight:500; color:var(--c-ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
+@media (hover:hover) and (pointer:fine){ .cx-link:hover{ text-decoration-thickness:2px; } }
+
+@media (forced-colors:active){
+  .cx-mo{ --mo-field:GrayText; --mo-sig:CanvasText; }
+  .cx-banner, .cx-rail{ border:1px solid CanvasText; }
+  .cx-tab:has(:checked){ border-color:Highlight; background:Canvas; color:CanvasText; forced-color-adjust:none; }
+}
+@media (prefers-reduced-motion:reduce){ .cx-tab, .cx-scene, .cx-chips a{ transition:none; } }
