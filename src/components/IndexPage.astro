@@ -16,5 +16,5 @@ const { Content: Intro } = await render(e);
   <script type="application/ld+json" slot="head" set:html={breadcrumb([[c.home, lang === 'en' ? '/' : '/tr/'], [c.convert, INDEX[lang]]])} />
   <header class="panel dhero"><h1>{e.data.h1}</h1><div class="lead"><Intro /></div></header>
   {e.data.draft && <p class="draftnote">{c.draftNote}</p>}
-  <Formats lang={lang} index />
+  <Formats lang={lang} />
 </Content>
