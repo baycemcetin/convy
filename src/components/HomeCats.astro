@@ -42,7 +42,7 @@ const pages = sub(fx.p, { p: pubs.length });
         <h3 id={`cx-${k}`}>{c.cat[k]}<span class="lbl">{sub(fx.count, { n })}</span></h3>
         <dl class="cx-figs"><div><dt class="lbl">{fx.from}</dt><dd>{nFrom}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{nTo}</dd></div></dl>
         <p class="cx-fmt">{first.join(' · ')}{n > first.length && <> <a href={`${INDEX[lang]}#${k}`} aria-label={sub(fx.more, { m: n - first.length, n, k: word })}>+{n - first.length}</a></>}</p>
-        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul> : <p class="small"><a href="#main">{fx.open}</a></p>}
+        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{lang === 'tr' ? `${p.c.suffix.from} ${p.c.suffix.to}` : linkText(p.c, lang)}</a></li>)}</ul> : <p class="small"><a href="#main">{fx.open}</a></p>}
         <a class="cx-link" href={`${INDEX[lang]}#${k}`}>{sub(c.rel.all, { k: word })}</a>
       </div>
     </div>
