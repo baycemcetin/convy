@@ -1,6 +1,6 @@
 // QA build-tur2 shared helpers. Usage from qa2-*.mjs. Serve dist on :4321 first (npm run preview).
 import { chromium, firefox, webkit } from 'playwright-core';
-export const BASE = 'http://127.0.0.1:4321/';
+export const BASE = process.env.URL0 || 'http://127.0.0.1:4321/'; // URL0: another port when 4321 is taken
 export const launch = (n) => ({ chromium, firefox, webkit })[n || 'chromium'].launch();
 export async function open(ctx, lang = 'en') {
   const p = await ctx.newPage(); p.errs = [];
