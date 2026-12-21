@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 const BASE = (process.env.URL0 || 'http://127.0.0.1:4321/').replace(/\/$/, ''), OUT = process.env.OUT || 'shots', AXE = readFileSync(process.env.AXE, 'utf8');
 mkdirSync(OUT, { recursive: true });
 const dist = new URL('../dist/', import.meta.url);
-const K = ['image', 'audio', 'video', 'document', 'pdf'], N = { image: 29, audio: 17, video: 18, document: 20, pdf: 4 };
+const K = ['image', 'audio', 'video', 'document', 'pdf'], N = { image: 29, audio: 17, video: 18, document: 20, pdf: 5 }; // pdf 5: DOCX output (PDF → Word, 2026-12-21)
 const W = [320, 360, 375, 390, 414, 480, 600, 768, 900, 1024, 1280, 1366, 1440];
 const HUB = { en: '/convert/', tr: '/tr/donustur/' }, HOME = { en: '/', tr: '/tr/' };
 const b = await chromium.launch(); const bad = [], log = [];

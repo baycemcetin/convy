@@ -15,6 +15,10 @@ const TR_SUFFIX: Record<string, [string, string]> = {
   docx: ["DOCX'ten", "DOCX'e"], md: ["Markdown'dan", "Markdown'a"], html: ["HTML'den", "HTML'ye"], txt: ["TXT'den", "TXT'ye"], pdf: ["PDF'den", "PDF'ye"],
 };
 const NAME: Record<string, string> = { md: 'Markdown', webp: 'WebP', webm: 'WebM' }; // display name where the id's uppercase is wrong
+// K5 (Cem 2026-12-21): DOCX is searched as "Word" (EN pdf to word 201 000 vs pdf to docx 27 100 a month): Word in names and URLs, the docx spellings redirect (aliasRedirects)
+NAME.docx = 'Word'; TR_SUFFIX.docx = ["Word'den", "Word'e"];
+const SLUG: Record<string, string> = { docx: 'word' };
+const part = (id: string) => SLUG[id] ?? id;
 export const fmtName = (id: string) => NAME[id] ?? byId(id)!.label;
 export const kindOf = (id: string) => byId(id)!.kind;
 
@@ -24,9 +28,10 @@ const LIST: [Conversion['tier'], string, string][] = [
     ['webm', 'mp4'], ['avif', 'jpg'], ['avif', 'png'], ['wav', 'mp3'], ['m4a', 'mp3'], ['png', 'webp'], ['jpg', 'webp'], ['jpg', 'pdf'], ['png', 'pdf']].map(([a, b]) => ['A', a, b] as [Conversion['tier'], string, string]),
   ...[['mkv', 'mp4'], ['avi', 'mp4'], ['mp4', 'webm'], ['mov', 'gif'], ['flac', 'mp3'], ['mp3', 'wav'], ['ogg', 'mp3'], ['tiff', 'jpg'], ['tiff', 'png'], ['bmp', 'jpg'], ['ico', 'png'], ['png', 'ico'],
     ['psd', 'png'], ['jxl', 'jpg'], ['gif', 'png'], ['jpg', 'avif'], ['docx', 'md'], ['md', 'docx'], ['docx', 'txt'], ['docx', 'html'], ['html', 'docx'], ['pdf', 'txt']].map(([a, b]) => ['B', a, b] as [Conversion['tier'], string, string]),
+  ['A', 'pdf', 'docx'], // PDF → Word, free pdf.js tier (K2 2026-12-21)
 ];
 export const CONVERSIONS: Conversion[] = LIST.map(([tier, from, to]) => ({
-  from, to, tier, slug: { en: `${from}-to-${to}`, tr: `${from}-${to}` },
+  from, to, tier, slug: { en: `${part(from)}-to-${part(to)}`, tr: `${part(from)}-${part(to)}` },
   suffix: { from: TR_SUFFIX[from]?.[0] ?? `${fmtName(from)}'den`, to: TR_SUFFIX[to]?.[1] ?? `${fmtName(to)}'e` },
 }));
 
@@ -44,8 +49,8 @@ export function aliasRedirects(c: Conversion): [string, string][] {
   for (const l of ['en', 'tr'] as const) {
     const froms = [c.from, ...aliasesOf(c.from)], tos = [c.to, ...aliasesOf(c.to)];
     for (const f of froms) for (const t of tos) {
-      if (f === c.from && t === c.to) continue;
       const slug = l === 'en' ? `${f}-to-${t}` : `${f}-${t}`;
+      if (slug === c.slug[l]) continue;
       out.push([`${BASE[l]}${slug}`, pairUrl(c, l)], [`${BASE[l]}${slug}/`, pairUrl(c, l)]);
     }
   }

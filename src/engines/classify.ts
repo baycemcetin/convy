@@ -4,6 +4,7 @@ import type { ErrCode } from './index';
 export function classify(name = '', msg = ''): ErrCode {
   const s = `${name} ${msg}`;
   if (/PasswordException|password/i.test(s)) return 'password';
+  if (/TooManyPages/.test(s)) return 'pages'; // PDF → Word page ceiling (pdf.worker.ts)
   if (/QuotaExceededError/.test(s)) return 'quota';
   if (/CacheResourcesExhausted|resource limit/i.test(s)) return 'pixels';
   if (/undecodable_source_codec|unknown_source_codec|no_encodable_target_codec/.test(s)) return 'codec';

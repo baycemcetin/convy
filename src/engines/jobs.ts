@@ -104,7 +104,7 @@ export async function run(file: File, from: Format, to: string, outName: string,
     const w = pdfW(), kill = () => { w.terminate(); pdf = null; };
     signal.addEventListener('abort', kill, { once: true });
     const r = await deadline(call(w, { file, to }, hooks, signal), JOB_TIMEOUT_MS(file.size), kill);
-    if (to === 'txt' && !new TextDecoder().decode(r.pages[0]).trim()) throw new EngineError('noText'); // scanned PDF: pages are pictures, there is no OCR
+    if (r.noText || (to === 'txt' && !new TextDecoder().decode(r.pages[0]).trim())) throw new EngineError('noText'); // scanned PDF: pages are pictures, there is no OCR
     if (r.pages.length === 1) return { blob: new Blob([r.pages[0]], { type: mime(to) }), w: r.w || null, h: r.h || null, engine: 'pdfjs' };
     // one image per page → a ZIP of pages (stored: PNG/JPG are already compressed)
     const { zipSync } = await import('fflate');

@@ -100,6 +100,10 @@ const pdfTo = (to: 'jpg' | 'png'): PairFacts => ({
   offline: OFFLINE, extra: [PDF_RENDER, OFFLINE_PDF_FONTS],
 });
 
+// ---- PDF → Word
+const PD = 'src/engines/pdf-docx.ts', PWT = 'tests/pdf-word.mjs (DOC 06-qa/pdf-word-2026-12-21)';
+const PDF_DOCX_PATH = f('Same engine and method in Chromium, Firefox and WebKit (pictures re-encoded by each browser, so DOCX bytes may differ slightly): tests/pdf-word.mjs passed in all three.', 'measured', PWT);
+
 export const PAIR_FACTS: PairFacts[] = [
   image('heic', 'jpg', { srcAlpha: false, path: IMG_PATH, metadata: f('EXIF incl. GPS removed, ICC kept (tests/fixtures/meta.heic, made by macOS sips with EXIF+GPS+Display P3), in Chromium, Firefox, WebKit.', 'measured', IMGPDF + '; ' + SELF),
     extra: [f('Sample: 1280×720 HEIC 39 KB → JPG 51 KB.', 'measured', 'test-results/t2/inputs-*.json'), f('HEIC image sequences/Live Photo motion: only the still image.', 'unverified', '-')] }),
@@ -142,7 +146,22 @@ export const PAIR_FACTS: PairFacts[] = [
     limits: [IMG_LIMIT],
     extra: [ORIENT, f('Output ≈ PNG size: sample.png 96 453 B → PDF 105 947 B.', 'measured', IMGPDF)],
   }),
-  image('jpg', 'webp', { srcAlpha: false, extra: [f('Browser timing: 15 MP JPG → WebP 7.0–8.2 s, output 6.6 MB.', 'measured', 'test-results/t2/inputs-*.json (big15mp.jpg)')] }),
+  image('jpg', 'webp', { srcAlpha: false, extra: [f('Browser timing: 15 MP JPG → WebP 7.0–8.2 s, output 6.6 MB.', 'measured', 'test-results/t2/inputs-*.json (big15mp.jpg)')] }),  // PDF → Word, free pdf.js tier (DECISIONS 2026-12-21 K2; spike 06-qa/pdf-docx-spike engine A). The layout engine (tables) is Pro, not here.
+  { from: 'pdf', to: 'docx', engine: 'pdfjs',
+    lossy: f('Text comes across as editable text; the page layout is rebuilt as flowing paragraphs, not reproduced (no columns, positions or text boxes).', 'code', PD + ' toModel'),
+    quality: f('One fixed method, no settings: headings from type size (up to 4 levels), bullet and numbered lists from their markers (up to 3 levels), bold and italic from font names; running headers, footers and page numbers are dropped.', 'code', PD + ' toModel'),
+    metadata: f('PDF metadata (title, author) is not written into the DOCX.', 'code', PD + ' toDocx (no docProps part)'),
+    transparency: null, animation: null,
+    limits: [f('Stopped after 120 s + 2 s per input MB.', 'code', 'src/engines/limits.ts:10; src/engines/jobs.ts:106'), PDF_PW,
+      f('PDFs over 500 pages are refused as soon as the document opens, before any page is read, with a page-count message.', 'measured', PWT + ' (501-page PDF)'),
+      f('Tables are not rebuilt: their cells come as plain paragraphs, text kept.', 'measured', PWT + ' (word.pdf: 3×3 bordered table → no w:tbl, cell text present)'),
+      f('A PDF with no selectable text (scanned pages) stops with a "no selectable text" message instead of an empty file; there is no OCR.', 'measured', PWT + ' (scanned.pdf)')],
+    download: PDF_DL, path: PDF_DOCX_PATH, offline: OFFLINE,
+    extra: [f('Pictures are kept as PNG, placed between the paragraphs where they stood on the page.', 'measured', PWT + ' (word.pdf: image1.png)'),
+      f('Font families are not kept: text is set in Arial; sizes are kept where they differ from the body text.', 'code', PD + ' toDocx'),
+      f('Turkish letters (ğ ü ş ı ö ç, İ Ğ Ü Ş Ö Ç, â) come across unchanged.', 'measured', PWT + ' (word.pdf)'),
+      OFFLINE_PDF_FONTS,
+      f('Opening in Microsoft Word or LibreOffice not tested; files are checked by ZIP + XML parsing, text read-back and macOS textutil.', 'unverified', PWT)] },
 ];
 
 export const pairFacts = (from: string, to: string) => PAIR_FACTS.find((p) => p.from === from && p.to === to);

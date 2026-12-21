@@ -4,7 +4,7 @@ import { byId } from './formats';
 
 export interface RunResult { blob: Blob; w?: number | null; h?: number | null; duration?: number | null; engine: 'magick' | 'mediabunny' | 'ffmpeg' | 'pandoc' | 'pdfjs'; name?: string; }
 export interface RunHooks { engine?: (p: number) => void; progress?: (p: number | null) => void; }
-export type ErrCode = 'tooBig' | 'unsupported' | 'failed' | 'timeout' | 'noText' | 'pixels' | 'password' | 'unreadable' | 'codec' | 'memory' | 'quota' | 'storage' | 'engine';
+export type ErrCode = 'tooBig' | 'unsupported' | 'failed' | 'timeout' | 'noText' | 'pixels' | 'password' | 'unreadable' | 'codec' | 'memory' | 'quota' | 'storage' | 'engine' | 'pages';
 // wname: the worker's error name (PasswordException, QuotaExceededError…); with code 'failed' the reason is read lazily by classify.ts
 export class EngineError extends Error { constructor(public code: ErrCode, msg: string = code, public wname = '') { super(msg); } }
 

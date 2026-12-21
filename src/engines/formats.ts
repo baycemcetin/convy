@@ -32,7 +32,7 @@ export const OUT: Record<Kind, string[]> = {
   audio: ['mp3', 'm4a', 'flac', 'wav', 'ogg', 'opus'],
   video: ['mp4', 'webm', 'gif', 'mp3', 'm4a'],
   document: ['docx', 'md', 'epub', 'odt', 'html', 'txt'],
-  pdf: ['png', 'jpg', 'txt'],
+  pdf: ['docx', 'png', 'jpg', 'txt'], // DOCX first: PDF to Word is the most searched PDF conversion (POPULER-DONUSUMLER §2)
 };
 export const targets = (f: Format) => OUT[f.kind].filter((t) => t !== f.id || f.kind === 'video');
 export const engineOf = (f: Format): EngineKey => (f.kind === 'image' ? 'image' : f.kind === 'document' ? 'doc' : f.kind === 'pdf' ? 'pdf' : 'av');
