@@ -71,7 +71,7 @@
     const anyReady = items.some(isReady);
     switch (view) {
       case 'needs': return convertSlot('sg-why');
-      case 'ready': return f.st === 'running' || f.st === 'queued' ? stopSlot(f) : convertSlot();
+      case 'ready': return f.st === 'running' || f.st === 'queued' ? stopSlot(f) : convertSlot('sg-why'); // the ready note (size estimate, GIF first frame, PDF → Word limits) describes Convert
       case 'block': return anyReady ? convertSlot('sg-why') : removeSlot(f); // nothing can start: the way out is Remove (K: no dead "Convert 0 files")
       case 'engine': case 'running': return { ...stopSlot(f), dis: completing };
       case 'done': return { label: f.saved ? t.btn.saveAgain : t.btn.save, cls: f.saved ? '' : 'prim', aria: n > 1 ? fmt(t.a11y.save, { name: outName(f) }) : undefined, run: () => acts.save(f.id) };
@@ -200,7 +200,7 @@
           {#if sec}<button class="btn" type="button" data-testid="sec" in:tin out:tout onoutrostart={pin} onclick={sec[1]}>{sec[0]}</button>{/if}
           {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{t.btn.remove}</button>{/if}
           {#if view === 'needs'}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{t.pick.reason}</span>
-          {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" in:tin out:tout onoutrostart={pin}>{still ? t.stage.firstFrame : sub.eng === 'pdf' && sub.to === 'DOCX' ? t.stage.flat : est ? t.stage.estNote : t.stage.noEst}</span>
+          {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{still ? t.stage.firstFrame : sub.eng === 'pdf' && sub.to === 'DOCX' ? t.stage.flat : est ? t.stage.estNote : t.stage.noEst}</span>
           {:else if view === 'block' && items.some(isReady) && sub}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{fmt(t.stage.leftOut, { name: sub.n })}</span>
           {:else if view === 'running' && pctV == null && sub?.eng === 'doc'}<span class="note" in:tin out:tout onoutrostart={pin}>{t.stage.noPct}</span>{/if}
         {/key}

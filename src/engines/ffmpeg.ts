@@ -33,7 +33,9 @@ export async function ffmpegConvert(file: File, to: string, outName: string, on:
     await ff.mount('WORKERFS' as any, { files: [file] }, '/in');
     ff.on('progress', ({ progress }) => on.progress?.(Math.max(0, Math.min(1, progress))));
     const timeout = new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), JOB_TIMEOUT_MS(file.size)));
-    const code = await Promise.race([ff.exec(['-hide_banner', '-loglevel', 'error', '-i', `/in/${file.name}`, ...ARGS[to], '-y', outName]), timeout]);
+    // Ogg keeps Vorbis/Opus comments (title, artist…) on the audio stream, not the container: copy them to the output's global tags (ID3 for MP3)
+    const meta = /\.(ogg|oga|opus)$/i.test(file.name) ? ['-map_metadata', '0:s:a:0'] : [];
+    const code = await Promise.race([ff.exec(['-hide_banner', '-loglevel', 'error', '-i', `/in/${file.name}`, ...meta, ...ARGS[to], '-y', outName]), timeout]);
     if (code !== 0) throw new Error(`ffmpeg exit ${code}`);
     return (await ff.readFile(outName)) as Uint8Array;
   } catch (e) {

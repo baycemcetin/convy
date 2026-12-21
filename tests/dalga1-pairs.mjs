@@ -34,6 +34,8 @@ function check(kind, buf, file, r) {
   const vs = o.streams.filter((x) => x.codec_type === 'video' && !x.disposition?.attached_pic), as = o.streams.filter((x) => x.codec_type === 'audio');
   r.in = { dur: d(i), v: i.streams.filter((x) => x.codec_type === 'video').map((x) => x.codec_name), a: i.streams.filter((x) => x.codec_type === 'audio').map((x) => `${x.codec_name}/${x.sample_rate}/${x.channels}ch`), tags: { ...i.format.tags, ...i.streams.find((x) => x.codec_type === 'audio')?.tags } };
   r.out = { bytes: buf.length, dur: d(o), dDur: +(d(o) - d(i)).toFixed(3), v: vs.map((x) => `${x.codec_name}/${x.pix_fmt}/${x.width}x${x.height}`), a: as.map((x) => `${x.codec_name}/${x.sample_rate}/${x.channels}ch/${x.bits_per_sample || ''}`), br: Number(o.format.bit_rate), tags: { ...o.format.tags, ...as[0]?.tags } };
+  // Ogg input: Vorbis comments (title, artist) must reach the output's global tags (ffmpeg.ts -map_metadata 0:s:a:0)
+  if (/\.ogg$/.test(file) && kind.a === 'mp3') { r.out.tags = o.format.tags; if (o.format.tags?.title !== 'Convy OGG' || o.format.tags?.artist !== 'Convy QA') return false; }
   return !!vs.length === !!kind.v && (!kind.v || vs[0].codec_name === kind.v) && as.length > 0 && as[0].codec_name === kind.a && Math.abs(r.out.dDur) <= 0.1;
 }
 const b = await launch(name); const res = [];

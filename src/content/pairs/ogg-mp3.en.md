@@ -8,10 +8,10 @@ steps:
   - "Press Convert, then save the MP3 files."
 limits:
   - "The output is estimated before starting; above 1 GB (500 MB on iPhone and iPad) the file is refused, about 11.7 hours of MP3."
-  - "Title and artist stored inside the OGG are not copied to the MP3."
+  - "The first conversion downloads the audio and video engine once, about 10 MB, and keeps it on this device."
 faq:
   - q: "Are the song title and artist kept?"
-    a: "Not from OGG, in our test. The title and artist written as Vorbis comments in the OGG did not appear in the MP3, which only received an encoder tag. Add the tags again in a music app or tag editor after converting."
+    a: "Title and artist were, in our test: an OGG with both written as Vorbis comments gave an MP3 with the same two fields as ID3 tags in Chromium, Firefox and WebKit, plus an encoder tag. Other comment fields were not tested, so check them in a music app if you rely on them."
   - q: "Is it a second lossy step?"
     a: "Yes. OGG Vorbis is already lossy, and MP3 removes detail again while encoding. If you still have a lossless original such as WAV or FLAC, convert that instead, so the sound goes through only one lossy encoder."
   - q: "Does it keep stereo?"
@@ -20,6 +20,6 @@ factRefs: [lossy, quality, metadata, path, download, offline, limits.0, limits.2
 ---
 OGG to MP3 trades the open Vorbis codec for the format nearly every device plays. FFmpeg decodes the Vorbis sound and encodes it with LAME at variable bit rate, quality 2, which averages around 190 kbps. Since both codecs are lossy, this is a second generation of loss.
 
-One difference from other sources matters: tags. Our OGG carried a title and an artist as Vorbis comments, and neither reached the MP3; it only got an encoder tag. With FLAC, M4A or MOV input the same fields do come across, so this is specific to OGG.
+Tags need one extra step with OGG. Vorbis comments sit on the audio stream rather than on the file as a whole, so Convy copies them from the stream into the MP3's ID3 tags. Our tagged OGG kept its title and artist this way, the same as FLAC, M4A or MOV input.
 
 Everything else stayed as it was in our run: two channels and the same duration, with a 10 137-byte MP3 in Chromium, Firefox and WebKit alike. The interface has no bit-rate or quality setting for this conversion.
