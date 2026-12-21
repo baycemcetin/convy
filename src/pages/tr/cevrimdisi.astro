@@ -1,0 +1,9 @@
+---
+// Service-worker yedeği (scripts/sw.mjs): bu cihazda henüz kayıtlı olmayan bir sayfa çevrimdışı açılınca gösterilir. Önbellekte, noindex, sitemap'te yok.
+import Content from '../../layouts/Content.astro';
+import { HOME, both } from '../../i18n/site';
+---
+<Content lang="tr" title="Çevrimdışı | Convy" alt={both((l) => HOME[l])} noindex hreflang={false}>
+  <header class="panel dhero"><h1>Çevrimdışısın</h1><p class="lead">Bu sayfa bu cihazda henüz kayıtlı değil. Dönüştürücü ve daha önce açtığın sayfalar çevrimdışı da çalışır.</p></header>
+  <section class="cx"><div class="b"><ul class="links"><li><a href={HOME.tr}>Dönüştürücüyü aç</a></li></ul></div></section>
+</Content>

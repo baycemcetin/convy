@@ -2,6 +2,8 @@
 // Precache = EN/TR tool pages, every /_astro file (island, CSS, workers), fonts, icons, engine manifests.
 // Version = hash of every precached file, so any change gives a new sw.js -> install -> skipWaiting -> old shell cache deleted.
 // Navigation is network-first (online always gets the fresh page; the cache is the offline fallback), assets cache-first.
+// Offline (PF-2/QA-4, 2026-12-17): core pages are precached, every page opened online is kept in the same versioned cache (dropped with
+// the version, so old HTML never points at deleted /_astro files), and an unsaved page gets /offline/ or /tr/cevrimdisi/.
 // Engine files stay in load-wasm's own cache (convy-engines-v1): the SW only reads engine JS from it, and activate drops entries of
 // engine versions no longer built.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -15,7 +17,9 @@ const files = [
   ...ls('').filter((f) => /\.(png|ico|svg|webmanifest)$/.test(f)).map((f) => `/${f}`),
   ...engines.map((e) => `/engines/${e}/manifest.json`),
 ];
-const pages = ['/', '/tr/'];
+const OFF = ['/offline/', '/tr/cevrimdisi/'];
+const pages = ['/', '/tr/', '/faq/', '/how-it-works/', '/about/', '/privacy/', '/tr/sss/', '/tr/nasil-calisir/', '/tr/hakkinda/', '/tr/gizlilik/', ...OFF];
+for (const p of pages) if (!existsSync(`${DIST}${p}index.html`)) throw new Error(`sw.mjs: precached page ${p} is not in ${DIST}`);
 const h = createHash('sha256');
 for (const p of [...pages.map((p) => `${p}index.html`), ...files]) h.update(p).update(readFileSync(DIST + p));
 const V = h.digest('hex').slice(0, 10);
@@ -35,7 +39,10 @@ self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (r.mode === 'navigate')
-    e.respondWith(fetch(r).catch((err) => (P.includes(u.pathname) ? caches.match(u.pathname, { cacheName: V }) : Promise.reject(err))));
+    e.respondWith(fetch(r).then((res) => {
+      if (res.ok && !res.redirected) { const k = res.clone(); e.waitUntil(caches.open(V).then((c) => c.put(u.pathname, k)).catch(() => {})); }
+      return res;
+    }, () => caches.match(u.pathname, { cacheName: V }).then((c) => c || caches.match(u.pathname.startsWith('/tr/') ? '${OFF[1]}' : '${OFF[0]}', { cacheName: V }))));
   else if (all.has(u.pathname)) e.respondWith(caches.match(u.pathname, { cacheName: V }).then((c) => c || fetch(r)));
   // engine JS loaded by URL (pdf.js modules, ffmpeg-core.js) comes from load-wasm's cache when saved; WebKit offline has no HTTP-cache fallback.
   // wasm parts are left alone: load-wasm reads them from the cache itself, and big downloads stay out of the worker.

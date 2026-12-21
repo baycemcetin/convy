@@ -1,10 +1,10 @@
 // Engine files: manifest + split wasm parts (scripts/prep-engines.mjs). Cache-first in Cache Storage under
 // versioned paths, so a cached engine is never stale. Progress = raw bytes received / manifest.size.
 export interface Manifest { engine: string; version: string; size: number; transfer: number; parts: { name: string; size: number }[]; side: { name: string; size: number }[]; }
-export const ENGINES = { av: 'ffmpeg-st@0.12.10', image: 'magick@0.0.46', doc: 'pandoc@1.1.0', pdf: 'pdfjs@6.5.438' } as const;
+export const ENGINES = { av: 'ffmpeg-st-0.12.10', image: 'magick-0.0.46', doc: 'pandoc-1.1.0', pdf: 'pdfjs-6.5.438' } as const;
 export type EngineId = keyof typeof ENGINES;
-const CACHE = 'convy-engines-v1';
-const base = (id: EngineId) => new URL(`/engines/${ENGINES[id]}/`, self.location.origin).href;
+export const CACHE = 'convy-engines-v1';
+export const base = (id: EngineId) => new URL(`/engines/${ENGINES[id]}/`, self.location.origin).href;
 
 const manifests: Partial<Record<EngineId, Promise<Manifest>>> = {};
 export const manifest = (id: EngineId) => (manifests[id] ??= fetch(base(id) + 'manifest.json').then((r) => {

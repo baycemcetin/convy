@@ -75,8 +75,9 @@ for (const [p, h1, lang] of [[en, 'HEIC to JPG', 'en'], [tr, 'HEIC JPG Dönüşt
   ok(/noindex/.test(p.h) === !published.includes('heic-jpg'), `${p.rel}: noindex only while draft`);
   const ld = tag(p.h, /<script type="application\/ld\+json">([^<]+)<\/script>/g).map((s) => JSON.parse(s));
   const bc = ld.find((x) => x['@type'] === 'BreadcrumbList');
-  ok(bc && bc.itemListElement.length === 4 && bc.itemListElement.every((it, i) => it.position === i + 1 && it.name && it.item.startsWith('https://useconvy.com/')), `${p.rel}: BreadcrumbList 4 items, positions in order`);
+  ok(bc && bc.itemListElement.length === 3 && bc.itemListElement.every((it, i) => it.position === i + 1 && it.name && it.item.startsWith('https://useconvy.com/') && !it.item.includes('#')), `${p.rel}: BreadcrumbList 3 items, positions in order, no #fragment URL`);
   ok(!ld.some((x) => x['@type'] === 'WebApplication' || x['@type'] === 'FAQPage'), `${p.rel}: no WebApplication/FAQPage`);
+  const ro = (p.h.match(/<dl class="readout">[\s\S]*?<\/dl>/) || [''])[0]; ok(ro && !/not known yet|henüz belli değil|, sonuç|>to</.test(ro) && /HEIC <span class="ar" aria-hidden="true">→<\/span>[\s\S]*? JPG/.test(ro), `${p.rel}: SE-4 static readout has no placeholder text ("not known yet", ", sonuç"), the format reads HEIC → JPG`);
   const title = tag(p.h, /<title>([^<]*)<\/title>/g)[0]; ok(title.length <= 60, `${p.rel}: title ${title.length} chars`);
 }
 ok(published.every((id) => locs.includes(`https://useconvy.com/convert/${enSlug(id)}/`) && locs.includes(`https://useconvy.com/tr/donustur/${id}/`)), 'published pairs are in the production sitemap');

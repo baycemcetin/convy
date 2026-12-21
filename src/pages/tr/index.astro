@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import App from '../../components/App.svelte';
 import HowBand from '../../components/HowBand.astro';
-import Formats from '../../components/Formats.astro';
+import HomeCats from '../../components/HomeCats.astro';
 import Footer from '../../components/Footer.astro';
 import { islandCopy, copy } from '../../i18n';
 import { webApp } from '../../lib/ld';
@@ -11,6 +11,6 @@ import wm from '../../assets/convy-wordmark.svg?raw';
 ---
 <Base lang="tr" {...HOME_META.tr} alt={both((l) => HOME[l])}>
   <script type="application/ld+json" slot="head" set:html={webApp("tr", HOME.tr, copy("tr").lead)} />
-  <App lang="tr" t={islandCopy("tr")} hrefs={navHref("tr")} alt={HOME.en} client:load><Fragment slot="wm" set:html={wm} /><Formats lang="tr" /><HowBand lang="tr" /></App>
+  <App lang="tr" t={islandCopy("tr")} hrefs={navHref("tr")} alt={HOME.en} client:load><Fragment slot="wm" set:html={wm} /><HomeCats lang="tr" /><HowBand lang="tr" /></App>
   <Footer lang="tr" />
 </Base>

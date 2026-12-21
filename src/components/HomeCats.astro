@@ -1,0 +1,52 @@
+---
+// Home, Yön 2 "Sahne" (DECISIONS 2026-12-19/21): choose a category, then see it. A real radio group (no JS; CSS :has shows the scene),
+// one wide band with the category's scene (motif.svg = ds/motif-v2.svg, <use> per scene), then the reading in two columns: name, the
+// From / To figures, the first six formats + the rest as a link, published pair pages, the category on the hub. Every number comes from
+// the converter's own format lists (format-table.ts) and the published pairs, so it can't drift. Static, inside <main> like HowBand.
+import { loadPairs } from '../content/publish';
+import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
+import { catIds, name } from '../lib/format-table';
+import { INDEX, CHROME, sub } from '../i18n/site';
+import type { Lang } from '../i18n';
+import motif from '../assets/motif.svg?raw';
+import '../styles/content.css'; // not used here; keeps the one shared stylesheet that every other page loads (no extra CSS request there)
+import cx from '../styles/cx.css?inline';
+import home from '../styles/home.css?inline'; // home-only CSS inlined (~2 KB br): no extra render-blocking request; hashed into the CSP
+const { lang } = Astro.props as { lang: Lang };
+const c = CHROME[lang], fx = c.fx;
+const { pubs } = await loadPairs();
+// image has 12 pages: the most-asked source, one of each other source family, one cross-category (to PDF). Other categories: first 4.
+const PICK = ['heic-jpg', 'webp-png', 'png-jpg', 'jpg-pdf'];
+const cats = CATEGORIES.map((k) => {
+  const { from, to } = catIds(k), all = [...new Set([...from, ...to])];
+  let ps = pubs.filter((p) => kindOf(p.c.from) === k);
+  if (k === 'image') ps = PICK.flatMap((id) => ps.filter((p) => `${p.c.from}-${p.c.to}` === id));
+  const word = k === 'pdf' ? 'PDF' : c.cat[k].toLocaleLowerCase(lang);
+  return { k, ps: ps.slice(0, 4), nFrom: from.length, nTo: to.length, n: all.length, first: all.slice(0, 6).map((id) => name(id, lang)), word };
+});
+const total = new Set(CATEGORIES.flatMap((k) => { const { from, to } = catIds(k); return [...from, ...to]; })).size;
+const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in more than one category: say so under the counts
+const pages = sub(fx.p, { p: pubs.length });
+---
+<style is:inline set:html={cx + home}></style>
+<section class="cx-sec cx-home" aria-labelledby="cx-h">
+  <Fragment set:html={motif} />
+  <div class="cx-hd"><h2 id="cx-h">{sub(fx.h, { n: total, c: cats.length })}</h2><div class="cx-hd-r"><p class="small">{pages}</p><a class="btn" href={INDEX[lang]}>{fx.all}</a></div></div>
+  <fieldset class="cx-rail"><legend class="sr">{fx.cat}</legend>
+    {cats.map(({ k, n }, i) => <label class="cx-tab"><input type="radio" name="cx-cat" value={k} checked={i === 0} /><svg class="ic" aria-hidden="true"><use href={`#i-${k}`} /></svg><span class="nm">{c.cat[k]}</span><span class="lbl" aria-hidden="true">{n}</span></label>)}
+  </fieldset>
+  {cats.map(({ k, ps, nFrom, nTo, n, first, word }) => (
+    <div class="cx-scene" data-k={k} role="region" aria-labelledby={`cx-${k}`}>
+      <div class="cx-banner cx-banner--l"><svg class="cx-mo" viewBox="0 0 560 336" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><use href={`#mo-${k}-l`} /></svg></div>
+      <div class="cx-scene-c">
+        <h3 id={`cx-${k}`}>{c.cat[k]}<span class="lbl">{sub(fx.count, { n })}</span></h3>
+        <dl class="cx-figs"><div><dt class="lbl">{fx.from}</dt><dd>{nFrom}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{nTo}</dd></div></dl>
+        <p class="cx-fmt">{first.join(' · ')}{n > first.length && <> <a href={`${INDEX[lang]}#${k}`} aria-label={sub(fx.more, { m: n - first.length, n, k: word })}>+{n - first.length}</a></>}</p>
+        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul> : <p class="small"><a href="#main">{fx.open}</a></p>}
+        <a class="cx-link" href={`${INDEX[lang]}#${k}`}>{sub(c.rel.all, { k: word })}</a>
+      </div>
+    </div>
+  ))}
+  <div class="cx-more"><p class="small">{pages}</p><a class="btn" href={INDEX[lang]}>{fx.all}</a></div>
+  <p class="small cx-ft">{fx.rest}{shared && <> {sub(fx.note, { u: total })}</>}</p>
+</section>

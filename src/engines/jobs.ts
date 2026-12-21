@@ -2,6 +2,7 @@
 // WebCodecs can decode+encode the tracks, otherwise ffmpeg ST (HEVC MOV, GIF, MP3, old containers, no WebCodecs).
 import { FFMPEG_MEMFS_MAX_OUT, PREVIEW_DOWNSCALE_MP, JOB_TIMEOUT_MS, OPFS_OUT_MIN, IMAGE_MAX_MP } from './limits';
 import { byId, type Format } from './formats';
+import { warm as warmEngines, joinWarm } from './warm';
 import { EngineError, SID, opfsName, lockSession, estimateOut, mime, type RunHooks, type RunResult, type Preview } from './index';
 
 let seq = 0;
@@ -48,8 +49,34 @@ function deadline<T>(p: Promise<T>, ms: number, kill: () => void) {
 /** Cheap pre-check for audio/video: which engine will run (ok = Mediabunny; audio in/out never, media.worker.ts) and what we know about the input. */
 export async function probeAV(file: File, to: string) {
   const s = new AbortController().signal;
-  try { return await call(mediaW(), { op: 'probe', file, to }, {}, s); }
+  let r;
+  try { r = await call(mediaW(), { op: 'probe', file, to }, {}, s); }
   catch { return { ok: false, duration: null, w: null, h: null }; }
+  if (!r.ok) warmEngines(['av']); // PF-3: WebCodecs can't take this pair (HEVC MOV, GIF, MP3…): ffmpeg is next, fetch it while the person looks at the page
+  return r;
+}
+
+/** PF-3: files were just added (kind known) → warm each one's engine in the background. Mediabunny has no download: its worker spawn is the warm-up.
+ *  SVG is drawn by the browser (PNG out needs no engine), so it warms nothing. `after`: refresh the device panel's "saved" state. */
+export function warm(items: { id: number; st: string; eng: string | null; fmt: Format | null }[], after?: () => void, target?: (it: { id: number }) => string | null | undefined) {
+  const ids = new Set<'image' | 'doc' | 'pdf'>(), late: typeof items = [];
+  for (const it of items) {
+    if (it.st === 'unsupported') continue; // not 'needs' only: a pair page preselects the target in the same tick
+    if (it.eng === 'av') mediaW();
+    else if (it.eng === 'image' && it.fmt?.mime !== 'image/svg+xml') late.push(it);
+    else if (it.eng === 'doc' || it.eng === 'pdf') ids.add(it.eng);
+  }
+  warmEngines(ids, after);
+  // image engine: a PDF target never needs it (JPG/PNG/WEBP are embedded as they are; DECISIONS 2026-11-08), so wait for the target, 1.5 s at most
+  if (!late.length) return;
+  let n = 0;
+  const t = setInterval(() => {
+    const to = late.map((it) => target?.(it)); // null/undefined: not chosen yet
+    if (to.some((x) => x && x !== 'PDF') || ++n >= 6) warmEngines(['image'], after); // a non-PDF target, or the wait is over
+    else if (!to.some((x) => !x)) return clearInterval(t); // all chosen, all PDF: nothing to fetch
+    else return;
+    clearInterval(t);
+  }, 250);
 }
 
 export async function run(file: File, from: Format, to: string, outName: string, hooks: RunHooks, signal: AbortSignal): Promise<RunResult> {
@@ -59,18 +86,21 @@ export async function run(file: File, from: Format, to: string, outName: string,
       if (to === 'png') return r;
       file = r.file; from = byId('png')!;
     }
+    if (!(to === 'pdf' && from.id === 'jpg')) await joinWarm('image', hooks.engine); // JPG → PDF embeds the JPEG as is: no engine to wait for
     const w = magickW();
     signal.addEventListener('abort', () => { w.terminate(); magick = null; }, { once: true }); // only reliable stop
     const r = await call(w, { file, from: from.id, to }, hooks, signal);
     return { blob: new Blob([r.out], { type: mime(to) }), w: r.w, h: r.h, engine: 'magick' };
   }
   if (from.kind === 'document') {
+    await joinWarm('doc', hooks.engine);
     const w = pandocW(), kill = () => { w.terminate(); pandoc = null; };
     signal.addEventListener('abort', kill, { once: true });
     const r = await deadline(call(w, { file, from: from.id, to, title: outName.replace(/\.[^.]+$/, '') }, hooks, signal), JOB_TIMEOUT_MS(file.size), kill);
     return { blob: new Blob([r.out], { type: mime(to) }), engine: 'pandoc' };
   }
   if (from.kind === 'pdf') {
+    await joinWarm('pdf', hooks.engine);
     const w = pdfW(), kill = () => { w.terminate(); pdf = null; };
     signal.addEventListener('abort', kill, { once: true });
     const r = await deadline(call(w, { file, to }, hooks, signal), JOB_TIMEOUT_MS(file.size), kill);
@@ -95,6 +125,7 @@ export async function run(file: File, from: Format, to: string, outName: string,
   const est = estimateOut(file.size, to, pr.duration);
   if (est > FFMPEG_MEMFS_MAX_OUT) throw new EngineError('tooBig');
   hooks.progress?.(0);
+  await joinWarm('av', hooks.engine);
   const { ffmpegConvert } = await import('./ffmpeg'); // fallback engine: keep @ffmpeg/ffmpeg out of the island chunk
   const out = await ffmpegConvert(file, to, outName, { engine: hooks.engine, progress: hooks.progress }, signal)
     .catch((e) => { throw e.name === 'AbortError' ? e : new EngineError(e.message === 'timeout' ? 'timeout' : 'failed', e.message, e.name); });

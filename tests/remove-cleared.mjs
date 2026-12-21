@@ -62,10 +62,12 @@ async function shot(p, tag) {
   await p.waitForTimeout(1500);
   check('A0 three done, two OPFS files', (await ls(p)).length === 2, await ls(p));
 
+  await row(p, 2).locator('.nm-b').click(); await p.waitForTimeout(400); // a finished result stays where it is (A11b-1): stage the last row so rows 0-1 carry ×
   // criterion 1: × on every finished, non-staged row; name = "Remove {input name}"; hit area >= 44 x 44 on a phone
   const rm0 = row(p, 0).locator('[data-testid=rm]');
   check('1 × visible, labelled', (await rm0.count()) === 1 && (await rm0.getAttribute('aria-label')) === fm(T.a11y.remove, { name: 'big.mp4' }), await rm0.getAttribute('aria-label'));
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200);
+  await rm0.scrollIntoViewIfNeeded(); // the 390 px layout stacks the stage above the queue: the row may sit below the fold, where elementFromPoint is null
   const hit = await rm0.evaluate((e) => { const b = e.getBoundingClientRect(), cx = b.x + b.width / 2, cy = b.y + b.height / 2; const ok = (x, y) => { const t = document.elementFromPoint(x, y); return t === e || e.contains(t); }; return { w: b.width, ok: [[-21, -21], [21, -21], [-21, 21], [21, 21]].map(([dx, dy]) => ok(cx + dx, cy + dy)) }; });
   check('1 hit area 44x44 at 390', hit.w >= 44 && hit.ok.every(Boolean), hit);
   await p.setViewportSize({ width: 1280, height: 800 });

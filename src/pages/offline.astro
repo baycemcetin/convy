@@ -1,0 +1,9 @@
+---
+// Service-worker fallback (scripts/sw.mjs): shown offline for a page this device has not saved yet. Precached, noindex, not in the sitemap.
+import Content from '../layouts/Content.astro';
+import { HOME, both } from '../i18n/site';
+---
+<Content lang="en" title="Offline | Convy" alt={both((l) => HOME[l])} noindex hreflang={false}>
+  <header class="panel dhero"><h1>You're offline</h1><p class="lead">This page isn't saved on this device yet. The converter and the pages you've opened before still work offline.</p></header>
+  <section class="cx"><div class="b"><ul class="links"><li><a href={HOME.en}>Open the converter</a></li></ul></div></section>
+</Content>

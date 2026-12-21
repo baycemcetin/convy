@@ -41,7 +41,7 @@ try {
     await p2.evaluate(() => { window.__live = []; const r = document.getElementById('live'); new MutationObserver(() => r.textContent && window.__live.push(r.textContent)).observe(r, { childList: true, characterData: true, subtree: true }); });
     await p2.focus('.chip-dev'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(1500);
     const lv = await p2.evaluate(() => window.__live.join('|')), a = await act(p2);
-    ck('E7 panel chunk fails: announced, focus on the chip', /panel didn't load/.test(lv) && a.startsWith('BUTTON'), { lv, a });
+    ck('E7 panel chunk fails: announced, focus on the chip', /Couldn.t open This device/.test(lv) && a.startsWith('BUTTON'), { lv, a });
     await c2.close(); }
   // ---- E8 Y2: first rows enter (0 -> 3), 1 -> 2 only the new row moves
   { const p = await page();

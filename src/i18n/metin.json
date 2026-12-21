@@ -41,14 +41,16 @@
     },
     "whereVal": "This device",
     "engVal": {
-      "imageSaved": "Image engine · saved",
-      "avFetching": "Audio & video engine · {pct}",
-      "avNotSaved": "Audio & video engine · not saved",
-      "avReady": "Audio & video engine · saved"
+      "imageSaved": "Image engine · ready\u00a0offline",
+      "avFetching": "{Engine} · {pct}",
+      "avNotSaved": "{Engine} · downloads on first use",
+      "avReady": "{Engine} · ready\u00a0offline",
+      "on": "ready\u00a0offline",
+      "off": "downloads on first use"
     },
     "engLine": "Getting the {engine} ready · about {size}, saved for next time",
     "engName": {
-      "video": "video engine",
+      "video": "audio & video engine",
       "image": "image engine",
       "doc": "document engine",
       "pdf": "PDF engine"
@@ -72,7 +74,10 @@
       "noEst": "The output size is known when it’s done.",
       "cleared": "No preview.",
       "leftOut": "This file is left out: not enough room.",
-      "empty": "Empty file"
+      "empty": "Empty file",
+      "from": "from {size}",
+      "firstFrame": "If this GIF is animated, only its first frame is kept.",
+      "opening": "Opening…"
     },
     "st": {
       "done": "Converted",
@@ -88,7 +93,7 @@
       "warned": "Ready · not tested at this size",
       "offline": "Engine not saved",
       "runningNoPct": "Converting",
-      "needs": "Choose a format",
+      "needs": "Waiting for a format",
       "failedWhy": "Couldn’t convert · {why}",
       "empty": "Empty file · 0 bytes"
     },
@@ -107,7 +112,10 @@
       "convertOne": "Convert 1 file",
       "convertN": "Convert {n} files",
       "stopThis": "Stop this file",
-      "saveDone": "Save {d} finished (ZIP)"
+      "saveDone": "Save {d} finished (ZIP)",
+      "again": "Another format",
+      "next": "Next file",
+      "saveAgain": "Save again"
     },
     "sig": "Converted here.",
     "quota": {
@@ -139,7 +147,7 @@
       "tooBig": "The result would be over {size}, more than this engine can hold in memory. Try a shorter file or a format that makes smaller files.",
       "pixels": "On this device Convy opens images up to {mp} megapixels, and this one is larger. Make it smaller in another app first.",
       "unreadable": "Convy can’t read this file; it may be damaged or incomplete. If you can, export or download it again.",
-      "password": "This PDF is password-protected. Remove the password in a PDF app, then try again.",
+      "password": "This PDF is password-protected. Remove the password in a PDF app, then add the file again.",
       "memory": "The browser ran out of memory on this file. Close other tabs and try again, or choose a smaller file.",
       "quota": "The browser ran out of room while writing the result. Remove saved engines or choose a smaller file.",
       "storage": "This browser didn’t let Convy write a result this large. In a private window, try a normal one.",
@@ -346,10 +354,10 @@
     },
     "live": {
       "added": "{name} added, {size}.",
-      "engine": "Video engine ready.",
+      "engine": "{Engine} ready.",
       "start": "Converting.",
       "done": "{name} ready. {in} to {out}.",
-      "failed": "{name} couldn’t convert.",
+      "failed": "{name} couldn’t convert. Your original file is untouched.",
       "batch": "{n} files converted. {in} to {out}.",
       "needs": "{name} added, {size}. Choose a format.",
       "blocked": "{name} added, {size}. Not started: not enough room in this browser.",
@@ -361,20 +369,23 @@
       "progress": "{d} of {n} converted.",
       "failedN": "{f} files couldn’t convert: {names}.",
       "removed": "{name} removed.",
-      "panelFail": "Couldn't open the This device panel. Connect to the internet and try again.",
+      "panelFail": "Couldn't open This device. Connect to the internet and try again.",
       "stopped": "{name} stopped.",
       "offlineImage": "{name} needs the image engine, about {size}. Go online once to save it on this device.",
       "offlineDoc": "{name} needs the document engine, about {size}. Go online once to save it on this device.",
       "offlinePdf": "{name} needs the PDF engine, about {size}. Go online once to save it on this device.",
       "failedWhy": "{name} couldn’t convert: {why}.",
-      "empty": "{name} added. The file is empty, 0 bytes."
+      "empty": "{name} added. The file is empty, 0 bytes.",
+      "saved": "{name} saved.",
+      "opening": "Opening files…"
     },
     "written": "{w} written · ≈ {t}",
     "onGauge": "Shown above",
     "pick": {
       "legend": "Convert to",
       "more": "More formats",
-      "reason": "Choose a format to start."
+      "reason": "Choose a format to start.",
+      "rare": "{kind} · special-purpose"
     },
     "a11y": {
       "save": "Save {name}",
@@ -442,14 +453,16 @@
     },
     "whereVal": "Bu cihaz",
     "engVal": {
-      "imageSaved": "Görsel motoru · saklı",
-      "avFetching": "Ses ve video motoru · {pct}",
-      "avNotSaved": "Ses ve video motoru · saklı değil",
-      "avReady": "Ses ve video motoru · saklı"
+      "imageSaved": "Görsel motoru · çevrimdışı\u00a0hazır",
+      "avFetching": "{Engine} · {pct}",
+      "avNotSaved": "{Engine} · ilk kullanımda iner",
+      "avReady": "{Engine} · çevrimdışı\u00a0hazır",
+      "on": "çevrimdışı\u00a0hazır",
+      "off": "ilk kullanımda iner"
     },
     "engLine": "{engine} hazırlanıyor · yaklaşık {size}, sonraki sefer için saklanıyor",
     "engName": {
-      "video": "Video motoru",
+      "video": "Ses ve video motoru",
       "image": "Görsel motoru",
       "doc": "Belge motoru",
       "pdf": "PDF motoru"
@@ -473,7 +486,10 @@
       "noEst": "Çıktı boyutu iş bitince belli olur.",
       "cleared": "Önizleme yok.",
       "leftOut": "Bu dosya dahil değil: yer yetmiyor.",
-      "empty": "Boş dosya"
+      "empty": "Boş dosya",
+      "from": "kaynak {size}",
+      "firstFrame": "Bu GIF hareketliyse yalnız ilk karesi kalır.",
+      "opening": "Açılıyor…"
     },
     "st": {
       "done": "Dönüştü",
@@ -489,7 +505,7 @@
       "warned": "Hazır · bu boyutta test edilmedi",
       "offline": "Motor saklı değil",
       "runningNoPct": "Dönüşüyor",
-      "needs": "Format seç",
+      "needs": "Format bekliyor",
       "failedWhy": "Dönüştürülemedi · {why}",
       "empty": "Boş dosya · 0 bayt"
     },
@@ -508,7 +524,10 @@
       "convertOne": "1 dosyayı dönüştür",
       "convertN": "{n} dosyayı dönüştür",
       "stopThis": "Bu dosyayı durdur",
-      "saveDone": "Biten {d} dosyayı kaydet (ZIP)"
+      "saveDone": "Biten {d} dosyayı kaydet (ZIP)",
+      "again": "Başka formata çevir",
+      "next": "Sonraki dosya",
+      "saveAgain": "Yeniden kaydet"
     },
     "sig": "Burada dönüştü.",
     "quota": {
@@ -540,7 +559,7 @@
       "tooBig": "Sonuç {size} sınırını aşacaktı; bu motor bu kadarını bellekte tutamıyor. Daha kısa bir dosya ya da daha küçük dosya üreten bir format dene.",
       "pixels": "Convy bu cihazda en fazla {mp} megapiksel görsel açıyor; bu görsel daha büyük. Önce başka bir uygulamada küçült.",
       "unreadable": "Convy bu dosyayı okuyamıyor; dosya bozuk ya da eksik olabilir. Mümkünse yeniden dışa aktar ya da indir.",
-      "password": "Bu PDF parolayla korunuyor. Parolayı bir PDF uygulamasında kaldır, sonra yeniden dene.",
+      "password": "Bu PDF parolayla korunuyor. Parolayı bir PDF uygulamasında kaldır, sonra dosyayı yeniden ekle.",
       "memory": "Tarayıcının belleği bu dosyaya yetmedi. Diğer sekmeleri kapatıp yeniden dene ya da daha küçük bir dosya seç.",
       "quota": "Sonuç yazılırken tarayıcıda yer kalmadı. Saklanan motorları sil ya da daha küçük bir dosya seç.",
       "storage": "Bu tarayıcı, Convy’nin bu büyüklükte bir sonuç yazmasına izin vermedi. Gizli penceredeysen normal bir pencerede dene.",
@@ -563,7 +582,7 @@
     "unsup": {
       "h": "Convy henüz .{ext} dosyalarını açamıyor.",
       "a": "Dönüştürebildiği formatlara bak",
-      "pair": "PDF → {to} dönüşümü yok. Convy PDF’leri PNG, JPG ya da metne çevirir.",
+      "pair": "PDF’den {to} biçimine dönüşüm yok. Convy PDF’leri PNG, JPG ya da metne çevirir.",
       "empty": "Bu dosya 0 bayt, dönüştürülecek bir şey yok. Bulut klasöründeyse önce bu cihaza indir, sonra yeniden seç."
     },
     "off": {
@@ -579,7 +598,7 @@
       "doneOf": "{d}/{n} bitti",
       "failedSum": "{d} bitti · {f} dönüştürülemedi",
       "zip": "ZIP ≈ {size}",
-      "target": "Görselleri çevir",
+      "target": "Görsellerin çıktı formatı",
       "running": "{n} dönüşüyor",
       "fileOne": "{n} dosya",
       "skipped": "{n} dosya ZIP’e girmedi: Convy kopyalarını daha önce sildi.",
@@ -747,10 +766,10 @@
     },
     "live": {
       "added": "{name} eklendi, {size}.",
-      "engine": "Video motoru hazır.",
+      "engine": "{Engine} hazır.",
       "start": "Dönüşüyor.",
       "done": "{name} hazır. {in}tan {out}a.",
-      "failed": "{name} dönüştürülemedi.",
+      "failed": "{name} dönüştürülemedi. Orijinal dosyan olduğu gibi duruyor.",
       "batch": "{n} dosya dönüştü. {in}tan {out}a.",
       "needs": "{name} eklendi, {size}. Format seç.",
       "blocked": "{name} eklendi, {size}. Başlamadı: tarayıcıda yer yetmiyor.",
@@ -768,14 +787,17 @@
       "offlineDoc": "{name} için belge motoru gerekiyor, yaklaşık {size}. Bu cihaza saklamak için bir kez internete bağlan.",
       "offlinePdf": "{name} için PDF motoru gerekiyor, yaklaşık {size}. Bu cihaza saklamak için bir kez internete bağlan.",
       "failedWhy": "{name} dönüştürülemedi: {why}.",
-      "empty": "{name} eklendi. Dosya boş, 0 bayt."
+      "empty": "{name} eklendi. Dosya boş, 0 bayt.",
+      "saved": "{name} kaydedildi.",
+      "opening": "Dosyalar açılıyor…"
     },
     "written": "{w} yazıldı · ≈ {t}",
     "onGauge": "Yukarıda",
     "pick": {
       "legend": "Çıktı formatı",
       "more": "Diğer formatlar",
-      "reason": "Başlamak için bir format seç."
+      "reason": "Başlamak için bir format seç.",
+      "rare": "{kind} · özel amaçlı"
     },
     "a11y": {
       "save": "Kaydet, {name}",

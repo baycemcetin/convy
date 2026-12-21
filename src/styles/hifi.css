@@ -112,6 +112,7 @@ svg.ic.s16{ width:16px; height:16px; }
 .menu-btn i{ display:block; width:18px; height:2px; background:var(--c-ink); box-shadow:0 6px 0 var(--c-ink); transform:translateY(-3px); }
 @media (max-width:767px){ .chip-dev .t{ display:none; } .chip-dev{ width:var(--tap); height:var(--tap); padding:0; justify-content:center; } .tag-off .t2{ display:none; } }
 @media (min-width:768px){ .bar nav{ display:flex; } .menu-btn{ display:none; } }
+@media (max-width:359px){ .menu-btn{ margin-right:0; } } /* A11-9: at 320 px the -10 px bleed made the page scroll sideways */
 @media (max-width:767px){ .bar .wrap{ gap:var(--s3); } .bar .tools{ gap:var(--s1); } .bar .lang{ padding:10px var(--s2); min-height:var(--tap); display:flex; align-items:center; } }   /* Y2: language reachable at 390 */
 
 /* ---------- buttons ---------- */
@@ -219,7 +220,10 @@ svg.ic.s16{ width:16px; height:16px; }
 .sg-side .pv{ flex:1; aspect-ratio:auto; min-height:280px; }
 /* K1 result tile: left column, top-right, top edge on the readout's top rule; out of flow, so name / figure / slot keep their rows */
 .pv.tile{ position:absolute; top:0; right:0; width:min(42%, 320px); aspect-ratio:4/3; }
-.sg-main:has(> .pv.tile) > .sg-name{ max-width:calc(58% - var(--s5)); }
+.sg-main:has(> .pv.tile) > :is(.sg-name, .sg-meter){ max-width:calc(58% - var(--s5)); }
+.sg-main:has(> .pv.tile) > .sg-meter{ flex-wrap:wrap; column-gap:var(--s3); } /* R1: the result figure never runs under the preview; "from …" drops below the figure when it can't fit */
+.sg-main:has(> .pv.tile) > .sg-meter .from{ margin-left:0; }
+@media (min-width:768px){ .sg-main:has(> .pv.tile){ container-type:inline-size; } .sg-main:has(> .pv.tile) > .sg-meter .fig{ font-size:min(var(--h1), 12cqi); } } /* R1: a long figure (999.9 MB) still fits beside the preview */
 
 /* arrow indicator (logo arrow = progress) */
 svg.arw{ display:block; width:44px; height:auto; flex:none; overflow:visible; }
@@ -242,6 +246,7 @@ svg.arw.xl{ width:120px; }
 .row > svg.ic{ color:var(--c-ink-2); align-self:start; margin-top:1px; }
 .row .nm{ display:flex; align-items:baseline; gap:var(--s3); min-width:0; }
 .row .nm > b, .row .nm > .nm-b{ font-weight:500; color:var(--c-ink); display:flex; min-width:0; overflow:hidden; }
+.row .nm > .nm-b{ min-height:24px; align-items:center; } /* A11-8: WCAG 2.5.8 target ≥ 24 px */
 .row .nm .on{ flex:none; }
 .row .dt{ grid-column:2; min-width:0; }
 .row .st{ grid-column:3; grid-row:1 / span 2; display:flex; align-items:center; gap:var(--s3); }
@@ -473,7 +478,7 @@ svg.arw.xl{ width:120px; }
   .sg-meter .arw.xl{ width:88px; margin-bottom:4px; }
   :root{ --fig-gap:var(--s5); --meter-h:max(var(--h1), 52px); }
   .pv.tile{ position:relative; width:100%; margin-top:var(--s4); }
-  .sg-main:has(> .pv.tile) > .sg-name{ max-width:none; }
+  .sg-main:has(> .pv.tile) > :is(.sg-name, .sg-meter){ max-width:none; }
   .sg-meter .from{ font-size:var(--text-md); margin-bottom:6px; margin-left:calc(var(--s3) - var(--s4)); } /* gap is s4 here: keep the 12 px figure→label gap (was -4 px overlap) */
   .sg-say h2{ font-size:var(--text-lg); line-height:1.35; letter-spacing:-.02em; }
   .sg-say .ic{ width:24px; height:24px; margin-top:2px; }
@@ -493,7 +498,7 @@ svg.arw.xl{ width:120px; }
   .log-hd .acts{ width:100%; } .log-hd .acts .btn{ flex:1; }
   .row{ gap:2px var(--s3); }
   .row.staged::before{ left:calc(-1 * var(--s2)); }
-  .row .nm .on{ display:none; }
+  /* N4: the staged row keeps "Shown above" on phones too: after Another format two rows can share a name */
   .row .acts .btn{ flex:1 1 auto; }
   .sum .r{ width:100%; } .sum .r .btn{ flex:1; }
   .howband{ margin-top:var(--s9); }
@@ -639,6 +644,7 @@ h1{ overflow-wrap:anywhere; hyphens:none; }   /* Firefox TR hyphenated display h
   svg.arw path[stroke]{ stroke:Highlight; }
   .row.staged::before{ background:CanvasText; forced-color-adjust:none; }
   .pill{ border-color:CanvasText; }
+  .chip:has(input:checked){ background:Highlight; color:HighlightText; forced-color-adjust:none; }
 }
 
 /* Y1 · the action slot never moves under the finger (tablet and phone).
@@ -655,6 +661,7 @@ h1{ overflow-wrap:anywhere; hyphens:none; }   /* Firefox TR hyphenated display h
   .sg-main:not(.sg-hero){ min-height:var(--main-h); }
   .sg-main > .sg-foot{ padding-top:var(--s5); }
   .sg-foot .acts .note{ order:-1; }
+  .sg-foot .acts .btn.quiet{ border-color:var(--c-line); } /* UX-18: Remove reads as a button, not a stray word above Save (Save stays on the floor, Y1) */
   .chip{ min-width:56px; padding:0 var(--s3); }
   :root{ --main-h:352px; }   /* ready / needs / engine at 390 (334-345 px) */
 }

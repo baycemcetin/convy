@@ -86,6 +86,7 @@ export async function add(files: FileList | File[], before?: (items: Item[]) => 
     };
   });
   before?.(fresh);
+  jobs().then((J) => J.warm(fresh, refreshDevice, (it) => byIdItem(it.id)?.to), () => {}); // PF-3: engine download starts now, not at Convert
   for (const it of fresh) { q.items.push(it); if (q.staged == null) q.staged = it.id; }
   // batch target: a new file of a kind already targeted in this batch inherits that target (one choice per kind)
   const pre = document.documentElement.dataset.to; // pair page (<html data-to>): the page's own target is preselected when the file can go there
@@ -164,6 +165,7 @@ async function exec(it: Item) {
     else if (!navigator.onLine && !q.saved[ekey]) it.st = 'offline'; // engine never saved + no connection (copy per engine: off.needs*)
     else { let c: ErrCode = e instanceof EngineError ? e.code : 'failed';
       if (c === 'failed' || c === 'unsupported') c = await import('../engines/classify').then((m) => m.classify(e?.wname || e?.name, e?.message), () => 'failed');
+      if (c === 'failed' && it.eng === 'image') c = 'unreadable'; // QA-9 / A11-4: a picture the image engine can't decode is, for the person, an unreadable file
       it.error = c; it.st = 'failed'; console.warn('[convy]', it.n, e); }
   } finally { ctrls.delete(it.id); }
 }
@@ -190,6 +192,12 @@ export async function reconvert(id: number) {
   if (it.st !== 'cleared') return; // a second click while checking
   it.saved = false; it.pvGone = false; it.error = null; it.p = null;
   if (it.block) it.st = 'ready'; else { it.st = 'queued'; pump(it.eng!); }
+}
+/** "Another format" (UX-1): the same file again as a new row right below; the result stays where it is. Returns the new id. */
+export function again(id: number) {
+  const it = byIdItem(id); if (!it) return null;
+  const n = <Item>{ ...it, id: nextId++, to: null, st: 'needs', o: null, approx: false, p: null, out: null, pv: null, outN: null, block: null, error: null, saved: false, pvGone: false, warn: false, targets: [...it.targets.filter((l) => l !== it.to), it.to!] }; // R4: the format just made goes last (into More formats)
+  q.items.splice(q.items.indexOf(it) + 1, 0, n); return n.id;
 }
 export function stage(id: number) { q.staged = id; }
 

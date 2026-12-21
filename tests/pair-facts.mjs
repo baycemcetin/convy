@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { initializeImageMagick, ImageMagick, MagickImage, MagickImageCollection, MagickFormat as F, MagickColor, AlphaAction } from '@imagemagick/magick-wasm';
 
-await initializeImageMagick(readFileSync(new URL('../public/engines/magick@0.0.46/magick.0.wasm', import.meta.url)));
+await initializeImageMagick(readFileSync(new URL('../public/engines/magick-0.0.46/magick.0.wasm', import.meta.url)));
 const FMT = { jpg: F.Jpeg, png: F.Png, webp: F.WebP, avif: F.Avif, heic: F.Heic, gif: F.Gif, bmp: F.Bmp, tiff: F.Tiff, ico: F.Ico, jxl: F.Jxl };
 const { jpegPdf, pixelsPdf } = await import('../src/engines/pdf-write.ts');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');

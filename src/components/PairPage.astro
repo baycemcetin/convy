@@ -11,6 +11,9 @@ import { HOME, INDEX, CHROME, navHref, both, sub } from '../i18n/site';
 import { islandCopy } from '../i18n';
 import { byId, engineOf } from '../engines/formats';
 import { breadcrumb } from '../lib/ld';
+import { catIds } from '../lib/format-table';
+import { motifSprite } from '../lib/motif';
+import cx from '../styles/cx.css?inline'; // pair-page CSS of the strip (~1 KB br), inlined like the home page's: no extra request; hashed into the CSP
 import wm from '../assets/convy-wordmark.svg?raw';
 import '../styles/content.css';
 import type { Lang } from '../i18n';
@@ -22,16 +25,25 @@ const { Content: Note } = await render(pub.entry[lang]);
 const [FromText, ToText] = await Promise.all(pub.about[lang].map(async (x) => (await render(x)).Content));
 const cat = kindOf(c.from), catName = ch.cat[cat];
 const catWord = cat === 'pdf' ? 'PDF' : catName.toLocaleLowerCase(lang);
-const crumbs: [string, string][] = [[ch.convert, INDEX[lang]], [catName, `${INDEX[lang]}#${cat}`], [lang === 'en' ? tx.h1 : `${fmtName(c.from)} ${fmtName(c.to)}`, pairUrl(c, lang)]];
+// S strip: the source format's category, counted from the converter's own format lists (same numbers as the home scene)
+const ids = catIds(cat), nAll = new Set([...ids.from, ...ids.to]).size;
+const crumbs: [string, string][] = [[ch.convert, INDEX[lang]], [lang === 'en' ? tx.h1 : `${fmtName(c.from)} ${fmtName(c.to)}`, pairUrl(c, lang)]];
 const mb = pub.mb, eng = pub.facts.engine;
 const dlRow = eng === 'mediabunny-or-ffmpeg' ? (mb ? sub(ch.sum.fallback, { mb }) : ch.sum.noEngine) : mb ? sub(ch.sum.size, { mb }) : null;
 const relLinks = [...rel.same.map((x) => [x, sub(ch.rel.same, { a: fmtName(c.from) })]), ...rel.target.map((x) => [x, sub(ch.rel.target, { b: fmtName(c.to) })]), ...(rel.reverse ? [[rel.reverse, ch.rel.reverse]] : []), ...rel.near.map((x) => [x, ch.rel.near])] as const;
 ---
 <Base lang={lang} title={tx.title} description={tx.description} alt={both((l) => pairUrl(c, l))} to={toLabel(c)} noindex={pub.draft}>
   <script type="application/ld+json" slot="head" set:html={breadcrumb([[ch.home, HOME[lang]], ...crumbs])} />
+  <style is:inline slot="head" set:html={cx}></style>
   <App lang={lang} t={{ ...islandCopy(lang), h1: tx.h1, lead: d.intro, pair: { from: byId(c.from)!.label, to: toLabel(c), eng: engineOf(byId(c.from)!) } }} hrefs={navHref(lang)} alt={pairUrl(c, lang === 'en' ? 'tr' : 'en')} client:idle>
     <Fragment slot="wm" set:html={wm} />
     {pub.draft && <p class="draftnote">{ch.draftNote}</p>}
+    <Fragment set:html={motifSprite(cat, 's')} />
+    <div class="cx-banner cx-banner--s">
+      <a class="cx-bn-id" href={`${INDEX[lang]}#${cat}`}><svg class="ic" aria-hidden="true"><use href={`#i-${cat}`} /></svg><span class="cx-bn-nm"><b>{catName}</b><span class="lbl">{sub(ch.fx.count, { n: nAll })}</span></span></a>
+      <dl class="cx-figs cx-figs--s"><div><dt class="lbl">{ch.fx.from}</dt><dd>{ids.from.length}</dd></div><div><dt class="lbl">{ch.fx.to}</dt><dd>{ids.to.length}</dd></div></dl>
+      <svg class="cx-mo" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false"><use href={`#mo-${cat}-s`} /></svg>
+    </div>
     <section class="cx"><h2>{ch.sum.engine}</h2><div class="b"><dl class="sum">
       <div><dt>{ch.sum.engine}</dt><dd>{ENGINE_NAME[eng]}</dd></div>
       {dlRow && <div><dt>{ch.sum.dl}</dt><dd>{dlRow}</dd></div>}
@@ -48,7 +60,7 @@ const relLinks = [...rel.same.map((x) => [x, sub(ch.rel.same, { a: fmtName(c.fro
       <li><a href={`${INDEX[lang]}#${cat}`}>{sub(ch.rel.all, { k: catWord })}</a></li>
     </ul></div></section>
     <nav class="crumb cx" aria-label={ch.crumb}><div class="b"><ol>
-      <li><a href={INDEX[lang]}>{crumbs[0][0]}</a></li><li><a href={crumbs[1][1]}>{crumbs[1][0]}</a></li><li aria-current="page">{crumbs[2][0]}</li>
+      <li><a href={INDEX[lang]}>{crumbs[0][0]}</a></li><li aria-current="page">{crumbs[1][0]}</li>
     </ol></div></nav>
   </App>
   <Footer lang={lang} />

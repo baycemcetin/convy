@@ -11,6 +11,8 @@ const { lang } = Astro.props as { lang: Lang };
 const t = copy(lang), hrefs = footHref(lang), col = CHROME[lang].fcol;
 const [madeA, madeB] = t.made.split('{logo}');
 const links = t.foot.map((x, i) => [x, hrefs[i]] as const);
+// © founding year – current year, from the clock at build time; the inline script keeps it right if the page outlives the year (studio rule)
+const Y0 = 2026, y = new Date().getFullYear(), years = y > Y0 ? `${Y0} – ${y}` : `${Y0}`;
 ---
 <footer class="foot"><div class="wrap"><div class="fv">
   <div class="fv-l">
@@ -18,7 +20,7 @@ const links = t.foot.map((x, i) => [x, hrefs[i]] as const);
     <p class="fv-say">{t.h1}</p>
     <div class="fv-b">
       <ul class="fv-proof">{t.proof.map((p) => <li>{p}</li>)}</ul>
-      <p class="fv-meta">© 2026 Convy. <a class="fv-by" href={DOC.about[lang]}>{madeA}<span class="fv-zw" aria-hidden="true" set:html={zw} /><span class="sr">Zeze Workshop</span>{madeB}</a></p>
+      <p class="fv-meta">© <span class="fv-yr">{years}</span> Convy. <a class="fv-by" href={DOC.about[lang]}>{madeA}<span class="fv-zw" aria-hidden="true" set:html={zw} /><span class="sr">Zeze Workshop</span>{madeB}</a></p>
     </div>
   </div>
   <div class="fv-r">
@@ -28,3 +30,4 @@ const links = t.foot.map((x, i) => [x, hrefs[i]] as const);
   </div>
   <svg class="fv-arw" viewBox="36.74 7.44 56.03 30.78" aria-hidden="true"><defs><clipPath id="fv-ok"><path d={OK_D} /></clipPath></defs><path class="tr" d={OK_D} /><path class="fill" d={ORTA_D} pathLength="100" fill="none" stroke-width="32" stroke-dasharray="100" clip-path="url(#fv-ok)" /></svg>
 </div></div></footer>
+<script is:inline>(function(){var y=new Date().getFullYear(),e=document.querySelector('.fv-yr');if(e&&y>2026)e.textContent='2026 – '+y})()</script>
