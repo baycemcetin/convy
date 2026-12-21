@@ -25,11 +25,13 @@
 .cx-io dt, .cx-io dd{ margin:0; } .cx-io dd{ color:var(--c-ink-2); font-feature-settings:var(--data-features); }
 /* open: the summary is only the close label ("Show fewer"); the first six sit in the full lists, never twice */
 .cx-all[open] .cx-shut, .cx-all:not([open]) .cx-open{ display:none; }
-/* sixth cell: link card to the converter (DS .cx-card--link: the whole card is the link, name = the heading), with the unique-format note */
+/* sixth cell: link card to the converter (DS .cx-card--link: the whole card is the link, name = the heading) */
 .cx-card--link{ position:relative; }
 .cx-card--link h2 a{ color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
 .cx-card--link h2 a::after{ content:""; position:absolute; inset:0; border-radius:inherit; }
 @supports selector(:has(*)){ .cx-card--link:has(a:focus-visible){ outline:2px solid var(--c-focus); outline-offset:2px; } .cx-card--link h2 a:focus-visible{ outline:0; } }
 @media (hover:hover) and (pointer:fine){ .cx-card--link:hover{ border-color:var(--c-line-strong); } .cx-card--link:hover h2 a{ text-decoration-thickness:2px; } }
-.cx-ft{ margin-top:auto; }
+.cx-bn-dev{ grid-template-columns:minmax(0,1fr); place-items:center; }   /* no category, no motif: the device icon (this device = the converter) */
+.cx-bn-dev .ic{ width:64px; height:64px; color:var(--cx-motif-sig); }
+.cx-ft{ grid-column:1 / -1; }
 @media (max-width:767px){ .cx-banner--m{ padding:var(--s3) var(--s4); } .cx-banner--m .cx-mo{ height:calc(var(--cx-h-card) - 2 * var(--s3)); } .cx-card-b{ padding:var(--s4) var(--s4) var(--s3); } }

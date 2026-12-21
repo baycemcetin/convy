@@ -4,6 +4,7 @@
 // built page; "+N" opens the full From / To lists (names = figures) and is a 44 px target; TR static text has no visible "→"; Volt <= 3 per
 // screen; overflow 0 at 13 widths 320-1440 (closed and open); 1280/390 x EN/TR x light/dark x closed/open: screenshot + axe on the whole
 // document. Review r6: open "+N" = close label only (first six not twice); heading name "Image, 29 formats"; sixth cell = link card to #main.
+// Review r7: N1 link card banner M (= the PDF card's, device icon); N2 note under the grid, full width, outside the link's hit area.
 // Usage: OUT=<dir> AXE=<path to axe.min.js> URL0=http://127.0.0.1:4321/ node tests/hub-kartlari.mjs   Exit 1 on any failed check.
 import { chromium } from 'playwright-core';
 import { readFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -37,7 +38,12 @@ for (const l of ['en', 'tr']) {
       groups: [...document.querySelectorAll('svg defs g[id^="mo-"]')].map((g) => g.id), syms: [...document.querySelectorAll('symbol[id^="mo-"]')].map((s) => s.id),
       note: document.querySelector('.cx-ft')?.textContent || '', arrow: txt(document.body).includes('→'),
       // accessible names: heading name keeps a separator between name and count ("Image, 29 formats")
-      names: cards.map((c) => c.querySelector('h2').textContent), last: document.querySelector('.cx-hub').lastElementChild === lk,
+      names: cards.map((c) => c.querySelector('h2').textContent), last: [...document.querySelectorAll('.cx-hub > .cx-card')].at(-1) === lk,
+      // review r7: N1 the link card has the same banner M well (device icon); N2 the note is under the grid, full width, outside the link
+      n1: lk && (() => { const bn = lk.querySelector('.cx-banner--m'), ref = document.querySelector('#pdf .cx-banner--m'); return { bn: bn && Math.round(bn.getBoundingClientRect().height), ref: Math.round(ref.getBoundingClientRect().height), icon: bn?.querySelector('use')?.getAttribute('href') }; })(),
+      n2: (() => { const f = document.querySelector('.cx-ft'), g = document.querySelector('.cx-hub'); if (!f) return null; lk.scrollIntoView({ block: 'center' }); const r = f.getBoundingClientRect(), gr = g.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + 4, r.top + r.height / 2); const lr = lk.getBoundingClientRect(), mid = document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2);
+        return { inLink: !!f.closest('a, .cx-card'), last: g.lastElementChild === f, full: getComputedStyle(f).gridColumnEnd === '-1' && Math.abs(r.left - gr.left) < 1, /* spans the grid (its text keeps the page measure) */ below: r.top >= lr.bottom, hitLink: !!hit?.closest('a'), cardHit: mid?.closest('a') === lk.querySelector('h2 a') }; })(),
       link: lk && { n: lk.querySelectorAll('a').length, href: new URL(lk.querySelector('h2 a').href).pathname + new URL(lk.querySelector('h2 a').href).hash, figs: lk.querySelectorAll('.cx-figs, dl').length, h: lk.querySelector('h2')?.textContent.trim() },
     };
   }, HUB[l]);
@@ -61,6 +67,9 @@ for (const l of ['en', 'tr']) {
   for (const [i, t] of m.names.entries()) if (!/^\S.*, \d+ /.test(t)) fail(`${l} ${K[i]} heading name "${t}" (no separator)`);
   // sixth cell: one link card, last, to the converter (#main), no figures, no lists
   if (!m.link || !m.last || m.link.n !== 1 || m.link.href !== HOME[l] + '#main' || m.link.figs) fail(`${l} link card ${JSON.stringify(m.link)} last=${m.last}`);
+  if (!m.n1 || m.n1.bn !== m.n1.ref || m.n1.icon !== '#i-device') fail(`${l} N1 link card banner ${JSON.stringify(m.n1)}`);
+  if (!m.n2 || m.n2.inLink || !m.n2.last || !m.n2.full || !m.n2.below || m.n2.hitLink || !m.n2.cardHit) fail(`${l} N2 note ${JSON.stringify(m.n2)}`);
+  log.push(`${HUB[l]} N1 ${JSON.stringify(m.n1)} N2 ${JSON.stringify(m.n2)}`);
   log.push(`${HUB[l]} names ${m.names.join(' | ')} · link card ${JSON.stringify(m.link)}`);
   if ((await p.evaluate(() => document.querySelectorAll('.cx-hub > .cx-card').length)) % 2) fail(`${l} odd cell count`);
   // "+N" opens the full lists in place: From / To names = the figures

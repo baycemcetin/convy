@@ -5,7 +5,8 @@
 // without pages gets one sentence plus a link to the converter (no thin pages, no hand-written list). Static, 0 B island JS.
 // Card id = category (the #image … anchors pair pages and the home scene link to); no link back to itself: on this page "+N" opens the full
 // From / To lists in place (<details>, no JS, the names stay in the DOM); open, the summary is only "Show fewer" (the first six are in the lists).
-// Sixth cell: a link card to the converter for any other format (keeps the two-column grid even), with the unique-format note. The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
+// Sixth cell: a link card to the converter for any other format (keeps the two-column grid even; banner M well with the device icon,
+// the island's own sprite, no new drawing). The unique-format note sits under the grid, full width, outside any link. The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
 import { loadPairs } from '../content/publish';
 import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
 import { catIds, name } from '../lib/format-table';
@@ -44,8 +45,9 @@ const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in
       </div>
     </article>
   ))}
-  <article class="cx-card cx-card--link" aria-labelledby="fx-other"><div class="cx-card-b">
-    <h2 id="fx-other"><a href={`${HOME[lang]}#main`}>{fx.other}</a></h2><p class="small">{fx.otherP}</p>
-    {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
-  </div></article>
+  <article class="cx-card cx-card--link" aria-labelledby="fx-other">
+    <div class="cx-banner cx-banner--m cx-bn-dev"><svg class="ic" aria-hidden="true"><use href="#i-device" /></svg></div>
+    <div class="cx-card-b"><h2 id="fx-other"><a href={`${HOME[lang]}#main`}>{fx.other}</a></h2><p class="small">{fx.otherP}</p></div>
+  </article>
+  {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
 </section>
