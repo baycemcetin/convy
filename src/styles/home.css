@@ -22,7 +22,7 @@
   .tool .stage.empty :is(.sg-hero > div > .lbl, .sg-hero h1, .sg-hero .go){ grid-column:1 / span 8; }
   .tool .stage.empty .sg-hero h1{ grid-row:2 / 4; }
   .tool .stage.empty .sg-hero .go{ grid-row:4; align-self:end; }
-  .tool .stage.empty :is(.sg-hero .lead, .readout, .sg-hero .proof){ grid-column:9 / -1; }
+  .tool .stage.empty :is(.sg-hero > div > .lead, .sg-side > .readout, .sg-hero > div > .proof){ grid-column:9 / -1; }   /* same :is() weight as the base rule */
   /* optical top anchor (Inter): cap top sits 0.137em into a 1.0 line box, 0.337em into a 1.4 one */
   .tool .stage.empty .sg-hero .lead{ grid-row:2; margin-top:calc(var(--s4) + 0.137 * var(--h1) - 0.337 * var(--lead)); }
   .tool .stage.empty .readout{ grid-row:3; align-self:end; margin-top:var(--s5); }
@@ -46,11 +46,11 @@
 .cx-hd-r{ display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap; }
 .cx-home > .cx-rail{ margin-top:var(--s5); }
 .cx-more{ display:none; }
-.cx-ft{ margin-top:var(--s4); }
+.cx-ft{ margin-top:var(--s4); max-width:none; }
 @media (max-width:767px){
   .cx-hd-r{ display:none; }   /* phones: "N conversions have a page" + All conversions move under the scene (.cx-more): DOM order = visual order */
   .cx-more{ display:grid; justify-items:start; gap:var(--s3); margin-top:var(--s5); }
 }
 
 /* how it works: label column + one statement, no rule above (the section rhythm does the separating) */
-.howband{ border-top:0; padding-top:0; }
+.howband{ margin-top:var(--s10); border-top:0; padding-top:0; }   /* 96 at every width (yon-2 .how2) */
