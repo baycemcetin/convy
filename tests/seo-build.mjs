@@ -18,7 +18,8 @@ const pairFiles = readdirSync('src/content/pairs').filter((f) => f.endsWith('.md
 const isDraft = (f) => /^draft:\s*true/m.test(readFileSync(join('src/content/pairs', f), 'utf8'));
 const pairIds = [...new Set(pairFiles.map((f) => f.replace(/\.(en|tr)\.md$/, '')))];
 const published = pairIds.filter((id) => ['en', 'tr'].every((l) => pairFiles.includes(`${id}.${l}.md`) && !isDraft(`${id}.${l}.md`)));
-const enSlug = (id) => id.replace('-', '-to-');
+const trSlug = (id) => id.replace(/\bdocx\b/g, 'word'); // K5: DOCX pages are named and addressed as Word (conversions.ts SLUG)
+const enSlug = (id) => trSlug(id).replace('-', '-to-');
 const urlPath = (rel) => (rel === '/404.html' || rel === '/tr/404.html' ? rel : rel.replace(/index\.html$/, ''));
 
 // ---------- unit: the thin-content gate rejects thin pages
@@ -36,7 +37,7 @@ console.log('building dist ...'); run({ CONVY_DRAFTS: '', CONVY_RELEASE: '' }, [
 const prod = pages('dist');
 const dirs = (d) => (existsSync(d) ? readdirSync(d).filter((f) => f !== 'index.html').sort() : []);
 ok(dirs('dist/convert').join() === published.map(enSlug).sort().join(), `production: /convert/ holds exactly the ${published.length} published pairs (no pair page without content)`);
-ok(dirs('dist/tr/donustur').join() === [...published].sort().join(), 'production: /tr/donustur/ holds exactly the published pairs');
+ok(dirs('dist/tr/donustur').join() === published.map(trSlug).sort().join(), 'production: /tr/donustur/ holds exactly the published pairs');
 checkDir('dist', prod);
 const sm = readFileSync('dist/sitemap-0.xml', 'utf8'), locs = tag(sm, /<loc>([^<]+)<\/loc>/g);
 ok(locs.length >= 2 && locs.every((l) => l.startsWith('https://useconvy.com/') && l.endsWith('/')), `sitemap: ${locs.length} loc, https apex, trailing slash`);
@@ -80,10 +81,10 @@ for (const [p, h1, lang] of [[en, 'HEIC to JPG', 'en'], [tr, 'HEIC JPG Dönüşt
   const ro = (p.h.match(/<dl class="readout">[\s\S]*?<\/dl>/) || [''])[0]; ok(ro && !/not known yet|henüz belli değil|, sonuç|>to</.test(ro) && /HEIC <span class="ar" aria-hidden="true">→<\/span>[\s\S]*? JPG/.test(ro), `${p.rel}: SE-4 static readout has no placeholder text ("not known yet", ", sonuç"), the format reads HEIC → JPG`);
   const title = tag(p.h, /<title>([^<]*)<\/title>/g)[0]; ok(title.length <= 60, `${p.rel}: title ${title.length} chars`);
 }
-ok(published.every((id) => locs.includes(`https://useconvy.com/convert/${enSlug(id)}/`) && locs.includes(`https://useconvy.com/tr/donustur/${id}/`)), 'published pairs are in the production sitemap');
+ok(published.every((id) => locs.includes(`https://useconvy.com/convert/${enSlug(id)}/`) && locs.includes(`https://useconvy.com/tr/donustur/${trSlug(id)}/`)), 'published pairs are in the production sitemap');
 ok(!locsOf('.draft-dist').some((l) => pairIds.filter((id) => !published.includes(id)).some((id) => l.includes(`/${enSlug(id)}/`) || l.includes(`/donustur/${id}/`))), 'draft pairs are not in the sitemap');
 const rd = readFileSync('.draft-dist/_redirects', 'utf8');
-for (const r of ['/convert/heif-to-jpg /convert/heic-to-jpg/ 301', '/convert/heic-to-jpeg/ /convert/heic-to-jpg/ 301', '/convert/heif-to-jpeg /convert/heic-to-jpg/ 301', '/tr/donustur/heif-jpg/ /tr/donustur/heic-jpg/ 301']) ok(rd.includes(r), `_redirects has ${r.trim()}`);
+for (const r of ['/convert/heif-to-jpg /convert/heic-to-jpg/ 301', '/convert/heic-to-jpeg/ /convert/heic-to-jpg/ 301', '/convert/heif-to-jpeg /convert/heic-to-jpg/ 301', '/tr/donustur/heif-jpg/ /tr/donustur/heic-jpg/ 301', '/convert/pdf-to-docx/ /convert/pdf-to-word/ 301', '/tr/donustur/pdf-docx /tr/donustur/pdf-word/ 301']) ok(rd.includes(r), `_redirects has ${r.trim()}`);
 redirectsOk('.draft-dist');
 checkDir('.draft-dist', dr);
 
@@ -99,6 +100,7 @@ try {
   ok((await pg.locator('a.lang').getAttribute('href')) === '/tr/donustur/heic-jpg/', 'language link goes to the same pair in TR');
   const r = await pg.goto('http://127.0.0.1:4323/convert/tiff-to-png/'); ok(r.status() === 404, 'unpublished pair URL answers 404');
   const t = await pg.locator('#nf').innerText(); ok(/TIFF to PNG has no page/.test(t), '404 names the missing pair'); // aliases (heif-to-png) 301 in production via _redirects; the local server does not apply them
+  await pg.goto('http://127.0.0.1:4323/convert/word-to-png/'); ok(/Word to PNG has no page/.test(await pg.locator('#nf').innerText()), '404 reads the word spelling (SLUG docx → word)');
   const r2 = await pg.goto('http://127.0.0.1:4323/tr/donustur/tiff-jpg/'); ok(r2.status() === 404 && /TIFF → JPG için ayrı bir sayfa yok/.test(await pg.locator('#nf').innerText()), 'TR 404 + suggestion');
   const r3 = await pg.goto('http://127.0.0.1:4323/nothing/here/'); ok(r3.status() === 404 && (await pg.locator('#nf').isHidden()), 'plain 404 keeps the static links only');
 } finally { await b.close(); srv.kill(); }

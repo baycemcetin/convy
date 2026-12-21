@@ -4,7 +4,7 @@
 // Only published pairs go in (they are the only suggestions that exist). The script is hashed into the CSP by scripts/headers.mjs.
 import Content from '../layouts/Content.astro';
 import { loadPairs } from '../content/publish';
-import { CONVERSIONS, aliasesOf, fmtName, pairUrl } from '../content/conversions';
+import { CONVERSIONS, SLUG, aliasesOf, fmtName, pairUrl } from '../content/conversions';
 import { HOME, INDEX, CHROME, both } from '../i18n/site';
 import type { Lang } from '../i18n';
 interface Props { lang: Lang }
@@ -14,7 +14,7 @@ const { pubs } = await loadPairs();
 const ids = [...new Set(CONVERSIONS.flatMap((x) => [x.from, x.to]))];
 const data = {
   lang, pre: lang === 'en' ? '/convert/' : '/tr/donustur/', t: { pair: c.pair, from: c.from, to: c.to },
-  name: Object.fromEntries(ids.map((i) => [i, fmtName(i)])), alias: Object.fromEntries(ids.flatMap((i) => aliasesOf(i).map((a) => [a, i]))),
+  name: Object.fromEntries(ids.map((i) => [i, fmtName(i)])), alias: Object.fromEntries([...ids.flatMap((i) => aliasesOf(i).map((a) => [a, i])), ...Object.entries(SLUG).map(([i, s]) => [s, i])]), // word-to-png → docx
   pairs: pubs.map((p) => [p.c.from, p.c.to, pairUrl(p.c, lang)]),
 };
 ---

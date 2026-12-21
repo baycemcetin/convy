@@ -3,6 +3,7 @@
 // MIMARI §14: isEvalSupported false. Fonts are drawn as glyph paths (disableFontFace): a worker has no document.fonts.
 import { loadEngine, ENGINES } from './load-wasm';
 
+const DOCX_MAX_PAGES = 500; // PDF → Word page ceiling (err.pages copy states the number; tests/pdf-word.mjs checks both)
 const base = new URL(`/engines/${ENGINES.pdf}/`, self.location.origin).href;
 let lib: Promise<any> | null = null;
 // pdf.js creates canvases through ownerDocument.createElement('canvas'); a worker has OffscreenCanvas instead
@@ -21,12 +22,20 @@ self.onmessage = async ({ data: { id, file, to, scale = 2, quality = 0.9 } }) =>
     const pdfjs = await lib.catch((e) => { lib = null; throw e; });
     task = pdfjs.getDocument({
       data: new Uint8Array(await (file as Blob).arrayBuffer()), isEvalSupported: false, disableFontFace: true, useSystemFonts: false,
-      useWorkerFetch: true, ownerDocument: offDoc, disableWorkerRendering: true,
+      useWorkerFetch: true, ownerDocument: offDoc, disableWorkerRendering: true, fontExtraProperties: to === 'docx', // font names: bold/italic for Word
       verbosity: pdfjs.VerbosityLevel.ERRORS, // the in-worker parser is pdf.js' "fake worker", which warns on first use by design
       wasmUrl: base + 'wasm/', cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', iccUrl: base + 'iccs/',
     });
     const doc = await task.promise;
     const n = doc.numPages;
+    if (to === 'docx') {
+      // checked as soon as the document opens, before any page is read: say it now rather than run out of memory or time later
+      if (n > DOCX_MAX_PAGES) throw Object.assign(new Error(`${n} pages`), { name: 'TooManyPages' });
+      const r = await (await import('./pdf-docx')).pdfToDocx(pdfjs, doc, (p) => self.postMessage({ id, type: 'progress', p }));
+      const pages = r.buf ? [r.buf] : [];
+      self.postMessage({ id, type: 'done', pages, n, noText: !r.buf }, pages);
+      return;
+    }
     if (to === 'txt') {
       let s = '';
       for (let i = 1; i <= n; i++) {

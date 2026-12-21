@@ -32,10 +32,9 @@ export const CHROME = {
     draftNote: 'Draft content. Not for production.',
     fcol: ['Convy', 'Trust'],
     fx: { h: '{n} formats in {c} categories.', p: '{p} conversions have a page of their own.', all: 'All conversions', count: '{n} formats', from: 'From', to: 'To', pages: 'Conversions with their own page', rest: 'Any source here converts to any target here.', open: 'Open the converter',
-      // home scene (Yön 2): placeholder copy from the design model, waiting for the copywriter
-      cat: 'Category', note: '{u} unique formats; some sit in more than one category.', more: '+{m}, all {n} {k} formats',
-      // hub (Aşama 4, DS review r6): placeholder copy, waiting for the copywriter
-      nF: 'Formats', nP: 'Conversion pages', shared: 'Some formats sit in more than one category.', fewer: 'Show fewer', other: 'Another format?', otherP: "Drop it on the converter: if Convy can't convert it, it says so before the job starts." },
+      // home scene + hub copy: copywriter pass 2026-12-21
+      cat: 'Category', note: '{u} different formats in all; some appear in more than one category.', more: '{m} more, all {n} {k} formats',
+      nF: 'Formats', nP: 'Conversion pages', shared: 'Some formats appear in more than one category.', fewer: 'Show fewer', other: 'Another format?', otherP: "Drop it on the converter. If Convy can't open that format, it tells you right away." },
     nf: { h1: "This conversion isn't here", p: 'There is no page for this address.', pair: '{a} to {b} has no page of its own.', from: 'What {a} can become here', to: 'What can become {b}', all: 'All conversions', home: 'Open the converter' },
     menu: 'Menu', toc: 'On this page',
   },
@@ -48,8 +47,8 @@ export const CHROME = {
     draftNote: 'Taslak içerik. Üretime girmez.',
     fcol: ['Convy', 'Güven'],
     fx: { h: '{c} kategoride {n} format.', p: '{p} dönüşümün kendi sayfası var.', all: 'Tüm dönüşümler', count: '{n} format', from: 'Kaynak', to: 'Hedef', pages: 'Kendi sayfası olan dönüşümler', rest: 'Buradaki her kaynak, buradaki her hedefe dönüşür.', open: 'Dönüştürücüyü aç',
-      cat: 'Kategori', note: '{u} benzersiz format; bazıları birden çok kategoride.', more: '+{m}, {n} {k} formatının tamamı',
-      nF: 'Format', nP: 'Dönüşüm sayfası', shared: 'Bazı formatlar birden çok kategoride.', fewer: 'Daha az göster', other: 'Başka bir format mı?', otherP: 'Dönüştürücüye bırak: Convy dönüştüremiyorsa bunu iş başlamadan söyler.' },
+      cat: 'Kategori', note: 'Toplam {u} farklı format; bazıları birden çok kategoride yer alır.', more: '{m} format daha, {n} {k} formatının hepsi',
+      nF: 'Format', nP: 'Dönüşüm sayfası', shared: 'Bazı formatlar birden çok kategoride yer alır.', fewer: 'Daha az göster', other: 'Başka bir format mı?', otherP: 'Dönüştürücüye bırak; Convy açamadığı bir formatı hemen söyler.' },
     nf: { h1: 'Bu dönüşüm burada yok', p: 'Bu adreste bir sayfa yok.', pair: '{a} → {b} için ayrı bir sayfa yok.', from: '{a} burada neye dönüşebilir', to: 'Burada neler {b} olabilir', all: 'Tüm dönüşümler', home: 'Dönüştürücüyü aç' },
     menu: 'Menü', toc: 'Bu sayfada',
   },

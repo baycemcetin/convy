@@ -103,3 +103,5 @@
 
 /* how it works: label column + one statement, no rule above (the section rhythm does the separating) */
 .howband{ margin-top:var(--s10); border-top:0; padding-top:0; }   /* 96 at every width (yon-2 .how2) */
+/* narrow screens: the card's ≤4 pair chips sit in an even 2-column grid (wrapping gave 3+1 / 1+1+2 rows); a long name wraps inside its chip */
+@media (max-width:639px){ .cx-home .cx-chips{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); } .cx-home .cx-chips a{ display:flex; justify-content:center; text-align:center; white-space:normal; padding:var(--s1, 4px) var(--s2); } }

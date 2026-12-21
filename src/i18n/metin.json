@@ -77,6 +77,7 @@
       "empty": "Empty file",
       "from": "from {size}",
       "firstFrame": "If this GIF is animated, only its first frame is kept.",
+      "flat": "Text, headings, lists and pictures carry over; tables and complex layouts don’t.",
       "opening": "Opening…"
     },
     "st": {
@@ -139,6 +140,7 @@
       "track": "The audio track in this file can’t be read.",
       "orig": "Your original file is untouched.",
       "noText": "No selectable text in this PDF. If its pages are scans, convert it to PNG or JPG instead.",
+      "pages": "Convy turns PDFs of up to 500 pages into Word, and this one is longer. Split it in a PDF app, then add the parts.",
       "acts": [
         "Convert without sound",
         "Choose another format"
@@ -164,13 +166,14 @@
         "storage": "storage blocked",
         "engine": "engine not ready",
         "codec": "codec not supported",
-        "noText": "no selectable text"
+        "noText": "no selectable text",
+        "pages": "too many pages"
       }
     },
     "unsup": {
       "h": "Convy can’t open .{ext} files yet.",
       "a": "See the formats it can convert",
-      "pair": "PDF → {to} isn’t available. Convy turns PDFs into PNG, JPG or text.",
+      "pair": "PDF to {to} isn’t available. Convy turns PDFs into Word, PNG, JPG or text.",
       "empty": "This file is 0 bytes, so there is nothing to convert. If it’s in a cloud folder, download it to this device first, then choose it again."
     },
     "off": {
@@ -489,6 +492,7 @@
       "empty": "Boş dosya",
       "from": "kaynak {size}",
       "firstFrame": "Bu GIF hareketliyse yalnız ilk karesi kalır.",
+      "flat": "Metin, başlık, liste ve görseller gelir; tablo ve karmaşık düzen korunmaz.",
       "opening": "Açılıyor…"
     },
     "st": {
@@ -551,6 +555,7 @@
       "track": "Bu dosyadaki ses izi okunamıyor.",
       "orig": "Orijinal dosyan olduğu gibi duruyor.",
       "noText": "Bu PDF’de seçilebilir metin yok. Sayfalar taranmışsa PNG ya da JPG’ye çevir.",
+      "pages": "Convy en çok 500 sayfalık PDF’leri Word’e çevirir, bu belge daha uzun. Bir PDF uygulamasında bölüp parçaları ekle.",
       "acts": [
         "Ses olmadan dönüştür",
         "Başka format seç"
@@ -576,13 +581,14 @@
         "storage": "depolama engellendi",
         "engine": "motor hazırlanamadı",
         "codec": "kodek desteklenmiyor",
-        "noText": "seçilebilir metin yok"
+        "noText": "seçilebilir metin yok",
+        "pages": "sayfa sayısı fazla"
       }
     },
     "unsup": {
       "h": "Convy henüz .{ext} dosyalarını açamıyor.",
       "a": "Dönüştürebildiği formatlara bak",
-      "pair": "PDF’den {to} biçimine dönüşüm yok. Convy PDF’leri PNG, JPG ya da metne çevirir.",
+      "pair": "PDF’den {to} biçimine dönüşüm yok. Convy PDF’leri Word’e, PNG’ye, JPG’ye ya da metne çevirir.",
       "empty": "Bu dosya 0 bayt, dönüştürülecek bir şey yok. Bulut klasöründeyse önce bu cihaza indir, sonra yeniden seç."
     },
     "off": {
