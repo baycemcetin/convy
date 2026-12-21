@@ -4,6 +4,7 @@
 // built page; "+N" opens the full From / To lists (names = figures) and is a 44 px target; TR static text has no visible "→"; Volt <= 3 per
 // screen; overflow 0 at 13 widths 320-1440 (closed and open); 1280/390 x EN/TR x light/dark x closed/open: screenshot + axe on the whole
 // document. Review r6: open "+N" = close label only (first six not twice); heading name "Image, 29 formats"; sixth cell = link card to #main.
+// Aşama 4d: head band figures = 80 unique names in the cards / 20 chips (= pair pages), one H1, #i-device on the page, note without the total.
 // Review r7: N1 link card banner M (= the PDF card's, device icon); N2 note under the grid, full width, outside the link's hit area.
 // Usage: OUT=<dir> AXE=<path to axe.min.js> URL0=http://127.0.0.1:4321/ node tests/hub-kartlari.mjs   Exit 1 on any failed check.
 import { chromium } from 'playwright-core';
@@ -36,6 +37,11 @@ for (const l of ['en', 'tr']) {
         sum: c.querySelector('.cx-all > summary') ? Math.round(c.querySelector('.cx-all > summary').getBoundingClientRect().height) : null,
         lists: [...c.querySelectorAll('.cx-io dd')].map((d) => d.textContent.split(' · ').length).join('/') })),
       groups: [...document.querySelectorAll('svg defs g[id^="mo-"]')].map((g) => g.id), syms: [...document.querySelectorAll('symbol[id^="mo-"]')].map((s) => s.id),
+      // head band (Aşama 4d): the .dhero carries the hub's figures; #i-device (link card icon) really is on the page
+      band: [...document.querySelectorAll('header.dhero .cx-figs dd')].map((d) => +d.textContent.trim()), bandH1: document.querySelectorAll('header.dhero h1').length,
+      device: document.getElementById('i-device')?.tagName || null,
+      unique: (() => { document.querySelectorAll('.cx-all').forEach((d) => (d.open = true)); const n = new Set([...document.querySelectorAll('.cx-card .cx-io dd')].flatMap((d) => d.textContent.split(' · ').map((x) => x.trim())));
+        document.querySelectorAll('.cx-card:not(:has(.cx-all)) .cx-fmt').forEach((f) => f.textContent.split(' · ').forEach((x) => n.add(x.trim()))); document.querySelectorAll('.cx-all').forEach((d) => (d.open = false)); return n.size; })(),
       note: document.querySelector('.cx-ft')?.textContent || '', arrow: txt(document.body).includes('→'),
       // accessible names: heading name keeps a separator between name and count ("Image, 29 formats")
       names: cards.map((c) => c.querySelector('h2').textContent), last: [...document.querySelectorAll('.cx-hub > .cx-card')].at(-1) === lk,
@@ -62,7 +68,12 @@ for (const l of ['en', 'tr']) {
   const chips = m.cards.flatMap((c) => c.chips).sort(), dirs = dirsOf(l).sort();
   if (chips.join() !== dirs.join()) fail(`${l} chips ${chips.length} != pair pages ${dirs.length}`);
   if (m.groups.sort().join() !== K.map((k) => `mo-${k}-g`).sort().join() || m.syms.sort().join() !== K.map((k) => `mo-${k}-m`).sort().join()) fail(`${l} sprite ${m.groups} ${m.syms}`);
-  if (!m.note.includes('80')) fail(`${l} note "${m.note}" (80 unique)`);
+  // band: 80 = every format name in the cards counted once (= the cards' own data), 20 = every chip (= every built pair page); one H1
+  const nChips = m.cards.flatMap((c) => c.chips).length;
+  log.push(`${HUB[l]} band ${m.band.join('/')} (cards: ${m.unique} unique names, ${nChips} pair pages) h1-in-band ${m.bandH1} #i-device ${m.device} note "${m.note}"`);
+  if (m.band.join('/') !== `${m.unique}/${nChips}` || m.unique !== 80 || nChips !== dirsOf(l).length || m.bandH1 !== 1) fail(`${l} band ${m.band} != ${m.unique}/${nChips}`);
+  if (m.device !== 'symbol') fail(`${l} #i-device missing (${m.device})`);
+  if (!m.note || /\d/.test(m.note)) fail(`${l} note "${m.note}" (the total lives in the band; the note only explains the overlap)`);
   if (l === 'tr' && m.arrow) fail('tr visible → in static text');
   for (const [i, t] of m.names.entries()) if (!/^\S.*, \d+ /.test(t)) fail(`${l} ${K[i]} heading name "${t}" (no separator)`);
   // sixth cell: one link card, last, to the converter (#main), no figures, no lists

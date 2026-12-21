@@ -18,6 +18,9 @@ const KINDS: Kind[] = ['image', 'audio', 'video', 'document', 'pdf'];
 /** per category: input and output format ids, from the same lists the converter reads */
 export const catIds = (k: Kind) => ({ from: ALL.filter((f) => f.kind === k && !f.outOnly).map((f) => f.id), to: [...new Set([...OUT[k], ...(MORE_OUT[k] ?? [])])] });
 
+/** formats Convy reads or writes, each counted once (some sit in more than one category): the hub band and footnote count */
+export const uniqueCount = () => new Set(KINDS.flatMap((k) => { const { from, to } = catIds(k); return [...from, ...to]; })).size;
+
 export const formatRows = (l: Lang) => KINDS.map((k) => [
   CHROME[l].cat[k],
   catIds(k).from.map((id) => name(id, l)).join(', '),

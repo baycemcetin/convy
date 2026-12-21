@@ -35,3 +35,7 @@
 .cx-bn-dev .ic{ width:64px; height:64px; color:var(--cx-motif-sig); }
 .cx-ft{ grid-column:1 / -1; }
 @media (max-width:767px){ .cx-banner--m{ padding:var(--s3) var(--s4); } .cx-banner--m .cx-mo{ height:calc(var(--cx-h-card) - 2 * var(--s3)); } .cx-card-b{ padding:var(--s4) var(--s4) var(--s3); } }
+/* head band (DS .cx-head = the .dhero frame with a side slot): >= 1024 H1 on the left over two rows, the lead and the hub's figures
+   (80 formats / 20 pages, from the same sources as the cards) on the right, H1 and figures on one bottom line. Stacked below 1024. */
+.dhero > .cx-figs{ margin:var(--s2) 0 0; }
+@media (min-width:1024px){ .dhero > h1:not(:only-child){ grid-row:1 / span 2; } .dhero > .cx-figs{ grid-column:7 / -1; } }

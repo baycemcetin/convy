@@ -35,7 +35,7 @@ export const CHROME = {
       // home scene (Yön 2): placeholder copy from the design model, waiting for the copywriter
       cat: 'Category', note: '{u} unique formats; some sit in more than one category.', more: '+{m}, all {n} {k} formats',
       // hub (Aşama 4, DS review r6): placeholder copy, waiting for the copywriter
-      fewer: 'Show fewer', other: 'Another format?', otherP: "Drop it on the converter: if Convy can't convert it, it says so before the job starts." },
+      nF: 'Formats', nP: 'Conversion pages', shared: 'Some formats sit in more than one category.', fewer: 'Show fewer', other: 'Another format?', otherP: "Drop it on the converter: if Convy can't convert it, it says so before the job starts." },
     nf: { h1: "This conversion isn't here", p: 'There is no page for this address.', pair: '{a} to {b} has no page of its own.', from: 'What {a} can become here', to: 'What can become {b}', all: 'All conversions', home: 'Open the converter' },
     menu: 'Menu', toc: 'On this page',
   },
@@ -49,7 +49,7 @@ export const CHROME = {
     fcol: ['Convy', 'Güven'],
     fx: { h: '{c} kategoride {n} format.', p: '{p} dönüşümün kendi sayfası var.', all: 'Tüm dönüşümler', count: '{n} format', from: 'Kaynak', to: 'Hedef', pages: 'Kendi sayfası olan dönüşümler', rest: 'Buradaki her kaynak, buradaki her hedefe dönüşür.', open: 'Dönüştürücüyü aç',
       cat: 'Kategori', note: '{u} benzersiz format; bazıları birden çok kategoride.', more: '+{m}, {n} {k} formatının tamamı',
-      fewer: 'Daha az göster', other: 'Başka bir format mı?', otherP: 'Dönüştürücüye bırak: Convy dönüştüremiyorsa bunu iş başlamadan söyler.' },
+      nF: 'Format', nP: 'Dönüşüm sayfası', shared: 'Bazı formatlar birden çok kategoride.', fewer: 'Daha az göster', other: 'Başka bir format mı?', otherP: 'Dönüştürücüye bırak: Convy dönüştüremiyorsa bunu iş başlamadan söyler.' },
     nf: { h1: 'Bu dönüşüm burada yok', p: 'Bu adreste bir sayfa yok.', pair: '{a} → {b} için ayrı bir sayfa yok.', from: '{a} burada neye dönüşebilir', to: 'Burada neler {b} olabilir', all: 'Tüm dönüşümler', home: 'Dönüştürücüyü aç' },
     menu: 'Menü', toc: 'Bu sayfada',
   },
