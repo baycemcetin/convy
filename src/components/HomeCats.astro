@@ -15,12 +15,13 @@ import home from '../styles/home.css?inline'; // home-only CSS inlined (~2 KB br
 const { lang } = Astro.props as { lang: Lang };
 const c = CHROME[lang], fx = c.fx;
 const { pubs } = await loadPairs();
-// image has 12 pages: the most-asked source, one of each other source family, one cross-category (to PDF). Other categories: first 4.
-const PICK = ['heic-jpg', 'webp-png', 'png-jpg', 'jpg-pdf'];
+// image: the most-asked source, one of each other source family, one cross-category (to PDF). audio (Dalga 1, Cem's "m4a>mp3 yok"):
+// the M4A and MP3 pairs people search most. Other categories: first 4 in list order.
+const PICK: Partial<Record<string, string[]>> = { image: ['heic-jpg', 'webp-png', 'png-jpg', 'jpg-pdf'], audio: ['m4a-mp3', 'mp3-wav', 'm4a-wav', 'wav-mp3'] };
 const cats = CATEGORIES.map((k) => {
   const { from, to } = catIds(k), all = [...new Set([...from, ...to])];
   let ps = pubs.filter((p) => kindOf(p.c.from) === k);
-  if (k === 'image') ps = PICK.flatMap((id) => ps.filter((p) => `${p.c.from}-${p.c.to}` === id));
+  const pick = PICK[k]; if (pick) ps = pick.flatMap((id) => ps.filter((p) => `${p.c.from}-${p.c.to}` === id));
   const word = k === 'pdf' ? 'PDF' : c.cat[k].toLocaleLowerCase(lang);
   return { k, ps: ps.slice(0, 4), nFrom: from.length, nTo: to.length, n: all.length, first: all.slice(0, 6).map((id) => name(id, lang)), word };
 });

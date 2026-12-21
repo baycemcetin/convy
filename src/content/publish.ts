@@ -13,8 +13,9 @@ import { DOC_KEYS, type DocKey } from '../i18n/site';
 export const DRAFTS = process.env.CONVY_DRAFTS === '1';
 const RELEASE = process.env.CONVY_RELEASE === '1';
 const LANGS: Lang[] = ['en', 'tr'];
-const ENGINE_DIR: Record<PairFacts['engine'], string> = { magick: 'magick-', pdfjs: 'pdfjs-', ffmpeg: 'ffmpeg-st-', 'mediabunny-or-ffmpeg': 'ffmpeg-st-' };
-export const ENGINE_NAME: Record<PairFacts['engine'], string> = { magick: 'ImageMagick (WebAssembly)', pdfjs: 'PDF.js', ffmpeg: 'FFmpeg (WebAssembly)', 'mediabunny-or-ffmpeg': 'WebCodecs, FFmpeg as fallback' };
+const ENGINE_DIR: Record<PairFacts['engine'], string | null> = { magick: 'magick-', pdfjs: 'pdfjs-', ffmpeg: 'ffmpeg-st-', 'mediabunny-or-ffmpeg': 'ffmpeg-st-', browser: null };
+export const ENGINE_NAME: Record<PairFacts['engine'], string | Record<Lang, string>> = { magick: 'ImageMagick (WebAssembly)', pdfjs: 'PDF.js', ffmpeg: 'FFmpeg (WebAssembly)', 'mediabunny-or-ffmpeg': 'WebCodecs, FFmpeg as fallback',
+  browser: { en: 'Your browser draws it (no engine)', tr: 'Tarayıcının kendisi çizer (motor yok)' } };
 
 export interface Pub {
   c: Conversion; facts: PairFacts; entry: Record<Lang, CollectionEntry<'pairs'>>; about: Record<Lang, [CollectionEntry<'formats'>, CollectionEntry<'formats'>]>;
@@ -31,7 +32,8 @@ export function usableFacts(f: PairFacts): Set<string> {
 }
 function engineMB(f: PairFacts): number | null {
   try {
-    const dir = readdirSync('public/engines').find((d) => d.startsWith(ENGINE_DIR[f.engine]));
+    const pre = ENGINE_DIR[f.engine]; if (!pre) return null; // nothing to download
+    const dir = readdirSync('public/engines').find((d) => d.startsWith(pre));
     return dir ? Math.max(1, Math.round(JSON.parse(readFileSync(`public/engines/${dir}/manifest.json`, 'utf8')).transfer / 1e6)) : null;
   } catch { return null; } // engines not prepared: the summary row shows no size rather than a made-up one
 }

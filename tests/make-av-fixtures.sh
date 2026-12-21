@@ -14,3 +14,8 @@ ffmpeg "${Q[@]}" "${A[@]}" -i cover.tmp.jpg -map 0:a -map 1:v -c:a aac -b:a 96k 
 rm cover.tmp.jpg
 ffmpeg "${Q[@]}" "${A[@]}" -c:a pcm_s16le -metadata title="Convy WAV" -metadata artist="Convy QA" av-tagged.wav
 ffmpeg "${Q[@]}" "${V[@]}" "${A[@]}" -c:v libx264 -pix_fmt yuv420p -preset veryfast -c:a aac -b:a 96k -movflags use_metadata_tags -metadata "com.apple.quicktime.location.ISO6709=+41.0082+028.9784/" -metadata "com.apple.quicktime.make=Convy QA" -metadata creation_time=2026-01-02T03:04:05Z av-gps.mov
+# Dalga 1 (2026-12-21): MKV (H.264 + AAC), AVI (MPEG-4 Part 2 + MP3), tagged OGG Vorbis, tagged FLAC
+ffmpeg "${Q[@]}" "${V[@]}" "${A[@]}" -c:v libx264 -pix_fmt yuv420p -preset veryfast -c:a aac -b:a 96k -metadata title="Convy MKV" av-h264.mkv
+ffmpeg "${Q[@]}" "${V[@]}" "${A[@]}" -c:v mpeg4 -q:v 5 -c:a libmp3lame -b:a 128k av-mpeg4.avi
+ffmpeg "${Q[@]}" "${A[@]}" -c:a vorbis -strict -2 -ac 2 -metadata title="Convy OGG" -metadata artist="Convy QA" av-tagged.ogg
+ffmpeg "${Q[@]}" "${A[@]}" -c:a flac -metadata title="Convy FLAC" -metadata artist="Convy QA" av-tagged.flac
