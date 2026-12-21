@@ -1,32 +1,47 @@
 ---
-// Hub (P3, /convert/): what Convy converts. One card per category, built from the converter's own format lists (format-table.ts → engines/formats*.ts), so it
-// can't drift from what the island accepts. Only published pairs have pages, so only they are links; every other combination is covered by one
-// sentence plus a link to the converter (no thin pages, no hand-written list). Static. Card id = category (the #image … anchors pair pages and the
-// home scene link to), no category link back to itself. The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
+// Hub (P3, /convert/): what Convy converts. One DS card per category (.cx-card: banner M, name + count, From / To figures, the first six
+// formats with the rest behind "+N", every published pair page), built from the converter's own format lists (format-table.ts →
+// engines/formats*.ts), so it can't drift from what the island accepts. Only published pairs have pages, so only they are links; a category
+// without pages gets one sentence plus a link to the converter (no thin pages, no hand-written list). Static, 0 B island JS.
+// Card id = category (the #image … anchors pair pages and the home scene link to); no link back to itself: on this page "+N" opens the full
+// From / To lists in place (<details>, no JS, the names stay in the DOM). The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
 import { loadPairs } from '../content/publish';
 import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
 import { catIds, name } from '../lib/format-table';
+import { motifSprite } from '../lib/motif';
 import { HOME, CHROME, sub } from '../i18n/site';
 import type { Lang } from '../i18n';
-import '../styles/content.css'; // .links chips
+import '../styles/content.css'; // the one shared stylesheet every page loads (no extra CSS request)
+import cx from '../styles/cx.css?inline';
+import hub from '../styles/hub.css?inline'; // hub-only CSS inlined like the home page's: no extra render-blocking request; hashed into the CSP
 const { lang } = Astro.props as { lang: Lang };
-const c = CHROME[lang];
+const c = CHROME[lang], fx = c.fx;
 const { pubs } = await loadPairs();
+const nm = (ids: string[]) => ids.map((id) => name(id, lang));
 const cats = CATEGORIES.map((k) => {
-  const { from, to } = catIds(k);
-  const ps = pubs.filter((p) => kindOf(p.c.from) === k);
-  return { k, ps, from: from.map((id) => name(id, lang)).join(' · '), to: to.map((id) => name(id, lang)).join(' · '), n: new Set([...from, ...to]).size };
+  const { from, to } = catIds(k), all = [...new Set([...from, ...to])];
+  const word = k === 'pdf' ? 'PDF' : c.cat[k].toLocaleLowerCase(lang);
+  return { k, ps: pubs.filter((p) => kindOf(p.c.from) === k), from: nm(from), to: nm(to), n: all.length, first: nm(all.slice(0, 6)), word };
 });
+const total = new Set(CATEGORIES.flatMap((k) => { const { from, to } = catIds(k); return [...from, ...to]; })).size;
+const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in more than one category: say so under the cards
 ---
-<section class="fx fx-idx">
-  <div class="fx-grid">
-    {cats.map(({ k, ps, from, to, n }) => (
-      <article class="panel fx-card" id={k} aria-labelledby={`fx-${k}`}>
-        <div class="fx-hd"><h2 id={`fx-${k}`}>{c.cat[k]}</h2><span class="lbl">{sub(c.fx.count, { n })}</span></div>
-        <dl class="fx-io"><div><dt class="lbl">{c.fx.from}</dt><dd>{from}</dd></div><div><dt class="lbl">{c.fx.to}</dt><dd>{to}</dd></div></dl>
-        {ps.length > 0 && <><p class="lbl fx-pl">{c.fx.pages}</p><ul class="links">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul></>}
-        <p class="fx-rest">{c.fx.rest} <a href={HOME[lang]}>{c.fx.open}</a></p>
-      </article>
-    ))}
-  </div>
+<style is:inline set:html={cx + hub}></style>
+<section class="cx-hub">
+  <Fragment set:html={motifSprite(CATEGORIES, 'm')} />
+  {cats.map(({ k, ps, from, to, n, first, word }) => (
+    <article class="cx-card" id={k} aria-labelledby={`fx-${k}`}>
+      <div class="cx-banner cx-banner--m"><svg class="ic" aria-hidden="true"><use href={`#i-${k}`} /></svg><svg class="cx-mo" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><use href={`#mo-${k}-m`} /></svg></div>
+      <div class="cx-card-b">
+        <h2 id={`fx-${k}`}>{c.cat[k]}<span class="lbl">{sub(fx.count, { n })}</span></h2>
+        <dl class="cx-figs cx-figs--s"><div><dt class="lbl">{fx.from}</dt><dd>{from.length}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{to.length}</dd></div></dl>
+        {n > first.length
+          ? <details class="cx-all"><summary class="cx-fmt">{first.join(' · ')} <span class="cx-n" aria-hidden="true">+{n - first.length}</span><span class="sr">{sub(fx.more, { m: n - first.length, n, k: word })}</span></summary>
+              <dl class="cx-io"><div><dt class="lbl">{fx.from}</dt><dd>{from.join(' · ')}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{to.join(' · ')}</dd></div></dl></details>
+          : <p class="cx-fmt">{first.join(' · ')}</p>}
+        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul> : <p class="small">{fx.rest} <a href={HOME[lang]}>{fx.open}</a></p>}
+      </div>
+    </article>
+  ))}
+  {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
 </section>

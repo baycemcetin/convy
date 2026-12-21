@@ -1,0 +1,26 @@
+/* Hub only (/convert/, /tr/donustur/; imported by Formats.astro, inlined after cx.css). DS card .cx-card: frame (pad 8) + banner M (icon left,
+   motif centred, never cropped) + body: H2 at H4 size + count, From / To figures S, format line with "+N" (a <details>: the full From / To
+   lists open in place; the card never links to its own category), published pair chips. Two columns from 768, one below. */
+:root{ --cx-h-card: 128px; --cx-r-card: var(--r-panel); --cx-pad-card: var(--s2); }
+@media (max-width:767px){ :root{ --cx-h-card: 112px; --cx-r-card: 32px; --cx-pad-card: var(--s1); } }
+.cx-hub{ margin-top:var(--s5); display:grid; grid-template-columns:minmax(0,1fr); gap:var(--col-gap); }
+@media (min-width:768px){ .cx-hub{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.cx-card{ display:flex; flex-direction:column; min-width:0; background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--cx-r-card); padding:var(--cx-pad-card); scroll-margin-top:var(--s5); }
+.cx-banner--m{ height:var(--cx-h-card); padding:var(--s4) var(--s5); border-radius:calc(var(--cx-r-card) - var(--cx-pad-card)); grid-template-columns:auto minmax(0,1fr); align-items:start; gap:var(--s4); }
+.cx-banner--m .ic{ color:var(--c-ink-2); }
+.cx-banner--m .cx-mo{ height:calc(var(--cx-h-card) - 2 * var(--s4)); }
+.cx-card-b{ display:flex; flex-direction:column; gap:var(--s4); padding:var(--s5) var(--s5) var(--s4); flex:1; min-width:0; }
+.cx-card-b h2{ margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--s1) var(--s3); font:var(--w-medium) var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); }
+.cx-card-b > .small a{ color:var(--c-ink); text-underline-offset:3px; }
+/* "+N": the whole format line is the summary (one line = 44 px tap target); "+N" looks like the home scene's link */
+.cx-all > summary{ display:block; list-style:none; cursor:pointer; padding:calc((var(--tap) - 1.45em) / 2) 0; margin:calc((var(--tap) - 1.45em) / -2) 0; border-radius:var(--r-chip); }
+.cx-all > summary::-webkit-details-marker{ display:none; }
+.cx-n{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+@media (hover:hover) and (pointer:fine){ .cx-all > summary:hover .cx-n{ text-decoration-thickness:2px; } }
+.cx-all > summary:focus-visible{ outline:2px solid var(--c-focus); outline-offset:2px; }
+.cx-io{ margin:0; display:grid; gap:var(--s3); }
+.cx-all .cx-io{ margin-top:var(--s4); }
+.cx-io > div{ display:grid; grid-template-columns:minmax(4.5rem,max-content) minmax(0,1fr); column-gap:var(--s4); align-items:baseline; }
+.cx-io dt, .cx-io dd{ margin:0; } .cx-io dd{ color:var(--c-ink-2); font-feature-settings:var(--data-features); }
+.cx-ft{ grid-column:1 / -1; }
+@media (max-width:767px){ .cx-banner--m{ padding:var(--s3) var(--s4); } .cx-banner--m .cx-mo{ height:calc(var(--cx-h-card) - 2 * var(--s3)); } .cx-card-b{ padding:var(--s4) var(--s4) var(--s3); } }
