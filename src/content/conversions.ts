@@ -21,7 +21,7 @@ export const byId = (id: string) => coreById(id) ?? MORE.find((f) => f.id === id
 const NAME: Record<string, string> = { md: 'Markdown', webp: 'WebP', webm: 'WebM' }; // display name where the id's uppercase is wrong
 // K5 (Cem 2026-12-21): DOCX is searched as "Word" (EN pdf to word 201 000 vs pdf to docx 27 100 a month): Word in names and URLs, the docx spellings redirect (aliasRedirects)
 NAME.docx = 'Word'; TR_SUFFIX.docx = ["Word'den", "Word'e"];
-const SLUG: Record<string, string> = { docx: 'word' };
+export const SLUG: Record<string, string> = { docx: 'word' };
 const part = (id: string) => SLUG[id] ?? id;
 export const fmtName = (id: string) => NAME[id] ?? byId(id)!.label;
 export const kindOf = (id: string) => byId(id)!.kind;

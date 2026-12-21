@@ -100,6 +100,7 @@ try {
   ok((await pg.locator('a.lang').getAttribute('href')) === '/tr/donustur/heic-jpg/', 'language link goes to the same pair in TR');
   const r = await pg.goto('http://127.0.0.1:4323/convert/tiff-to-png/'); ok(r.status() === 404, 'unpublished pair URL answers 404');
   const t = await pg.locator('#nf').innerText(); ok(/TIFF to PNG has no page/.test(t), '404 names the missing pair'); // aliases (heif-to-png) 301 in production via _redirects; the local server does not apply them
+  await pg.goto('http://127.0.0.1:4323/convert/word-to-png/'); ok(/Word to PNG has no page/.test(await pg.locator('#nf').innerText()), '404 reads the word spelling (SLUG docx → word)');
   const r2 = await pg.goto('http://127.0.0.1:4323/tr/donustur/tiff-jpg/'); ok(r2.status() === 404 && /TIFF → JPG için ayrı bir sayfa yok/.test(await pg.locator('#nf').innerText()), 'TR 404 + suggestion');
   const r3 = await pg.goto('http://127.0.0.1:4323/nothing/here/'); ok(r3.status() === 404 && (await pg.locator('#nf').isHidden()), 'plain 404 keeps the static links only');
 } finally { await b.close(); srv.kill(); }

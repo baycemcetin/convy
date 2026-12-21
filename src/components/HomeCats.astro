@@ -17,7 +17,7 @@ const c = CHROME[lang], fx = c.fx;
 const { pubs } = await loadPairs();
 // image: the most-asked source, one of each other source family, one cross-category (to PDF). audio (Dalga 1, Cem's "m4a>mp3 yok"):
 // the M4A and MP3 pairs people search most. Other categories: first 4 in list order.
-const PICK: Partial<Record<string, string[]>> = { image: ['heic-jpg', 'webp-png', 'png-jpg', 'jpg-pdf'], audio: ['m4a-mp3', 'mp3-wav', 'm4a-wav', 'wav-mp3'] };
+const PICK: Partial<Record<string, string[]>> = { image: ['heic-jpg', 'webp-png', 'png-jpg', 'jpg-pdf'], audio: ['m4a-mp3', 'mp3-wav', 'm4a-wav', 'wav-mp3'], pdf: ['pdf-docx', 'pdf-jpg', 'pdf-png', 'pdf-txt'] }; // pdf: PDF → Word first (most searched PDF conversion)
 const cats = CATEGORIES.map((k) => {
   const { from, to } = catIds(k), all = [...new Set([...from, ...to])];
   let ps = pubs.filter((p) => kindOf(p.c.from) === k);
