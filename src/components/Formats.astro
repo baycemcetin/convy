@@ -4,7 +4,8 @@
 // engines/formats*.ts), so it can't drift from what the island accepts. Only published pairs have pages, so only they are links; a category
 // without pages gets one sentence plus a link to the converter (no thin pages, no hand-written list). Static, 0 B island JS.
 // Card id = category (the #image … anchors pair pages and the home scene link to); no link back to itself: on this page "+N" opens the full
-// From / To lists in place (<details>, no JS, the names stay in the DOM). The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
+// From / To lists in place (<details>, no JS, the names stay in the DOM); open, the summary is only "Show fewer" (the first six are in the lists).
+// Sixth cell: a link card to the converter for any other format (keeps the two-column grid even), with the unique-format note. The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
 import { loadPairs } from '../content/publish';
 import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
 import { catIds, name } from '../lib/format-table';
@@ -33,15 +34,18 @@ const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in
     <article class="cx-card" id={k} aria-labelledby={`fx-${k}`}>
       <div class="cx-banner cx-banner--m"><svg class="ic" aria-hidden="true"><use href={`#i-${k}`} /></svg><svg class="cx-mo" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><use href={`#mo-${k}-m`} /></svg></div>
       <div class="cx-card-b">
-        <h2 id={`fx-${k}`}>{c.cat[k]}<span class="lbl">{sub(fx.count, { n })}</span></h2>
+        <h2 id={`fx-${k}`}>{c.cat[k]}<span class="sr">, </span><span class="lbl">{sub(fx.count, { n })}</span></h2>
         <dl class="cx-figs cx-figs--s"><div><dt class="lbl">{fx.from}</dt><dd>{from.length}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{to.length}</dd></div></dl>
         {n > first.length
-          ? <details class="cx-all"><summary class="cx-fmt">{first.join(' · ')} <span class="cx-n" aria-hidden="true">+{n - first.length}</span><span class="sr">{sub(fx.more, { m: n - first.length, n, k: word })}</span></summary>
+          ? <details class="cx-all"><summary class="cx-fmt"><span class="cx-shut">{first.join(' · ')} <span class="cx-n" aria-hidden="true">+{n - first.length}</span><span class="sr">{sub(fx.more, { m: n - first.length, n, k: word })}</span></span><span class="cx-n cx-open">{fx.fewer}</span></summary>
               <dl class="cx-io"><div><dt class="lbl">{fx.from}</dt><dd>{from.join(' · ')}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{to.join(' · ')}</dd></div></dl></details>
           : <p class="cx-fmt">{first.join(' · ')}</p>}
         {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul> : <p class="small">{fx.rest} <a href={HOME[lang]}>{fx.open}</a></p>}
       </div>
     </article>
   ))}
-  {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
+  <article class="cx-card cx-card--link" aria-labelledby="fx-other"><div class="cx-card-b">
+    <h2 id="fx-other"><a href={`${HOME[lang]}#main`}>{fx.other}</a></h2><p class="small">{fx.otherP}</p>
+    {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
+  </div></article>
 </section>

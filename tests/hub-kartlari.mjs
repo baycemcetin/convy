@@ -2,7 +2,8 @@
 // order, H2 each, no link to their own category; figures + count = the home scene's (a separate render path from the same format lists),
 // totals 80 unique / 29-17-18-20-4; sprite = 5 groups + 5 M symbols and every <use> resolves; chips = every published pair page, each a
 // built page; "+N" opens the full From / To lists (names = figures) and is a 44 px target; TR static text has no visible "→"; Volt <= 3 per
-// screen; overflow 0 at 13 widths 320-1440 (closed and open); 1280/390 x EN/TR x light/dark: screenshot + axe on the whole document.
+// screen; overflow 0 at 13 widths 320-1440 (closed and open); 1280/390 x EN/TR x light/dark x closed/open: screenshot + axe on the whole
+// document. Review r6: open "+N" = close label only (first six not twice); heading name "Image, 29 formats"; sixth cell = link card to #main.
 // Usage: OUT=<dir> AXE=<path to axe.min.js> URL0=http://127.0.0.1:4321/ node tests/hub-kartlari.mjs   Exit 1 on any failed check.
 import { chromium } from 'playwright-core';
 import { readFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -23,7 +24,7 @@ for (const l of ['en', 'tr']) {
   await hp.close();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto(BASE + HUB[l]); await p.evaluate(() => document.fonts.ready);
   const m = await p.evaluate((hub) => {
-    const cards = [...document.querySelectorAll('.cx-hub > article.cx-card')];
+    const cards = [...document.querySelectorAll('.cx-hub > article.cx-card:not(.cx-card--link)')], lk = document.querySelector('.cx-hub > .cx-card--link');
     const txt = (n) => { const c = n.cloneNode(true); c.querySelectorAll('script, style, .sr').forEach((e) => e.remove()); return c.textContent; };
     return {
       h1: document.querySelectorAll('h1').length,
@@ -35,6 +36,9 @@ for (const l of ['en', 'tr']) {
         lists: [...c.querySelectorAll('.cx-io dd')].map((d) => d.textContent.split(' · ').length).join('/') })),
       groups: [...document.querySelectorAll('svg defs g[id^="mo-"]')].map((g) => g.id), syms: [...document.querySelectorAll('symbol[id^="mo-"]')].map((s) => s.id),
       note: document.querySelector('.cx-ft')?.textContent || '', arrow: txt(document.body).includes('→'),
+      // accessible names: heading name keeps a separator between name and count ("Image, 29 formats")
+      names: cards.map((c) => c.querySelector('h2').textContent), last: document.querySelector('.cx-hub').lastElementChild === lk,
+      link: lk && { n: lk.querySelectorAll('a').length, href: new URL(lk.querySelector('h2 a').href).pathname + new URL(lk.querySelector('h2 a').href).hash, figs: lk.querySelectorAll('.cx-figs, dl').length, h: lk.querySelector('h2')?.textContent.trim() },
     };
   }, HUB[l]);
   log.push(`${HUB[l]} h1=${m.h1} cards=${m.cards.map((c) => `${c.id}:${c.h}:${c.lbl}:${c.figs}:chips${c.chips.length}:sum${c.sum}`).join(' ')} groups=${m.groups.length} syms=${m.syms.length}`);
@@ -54,8 +58,19 @@ for (const l of ['en', 'tr']) {
   if (m.groups.sort().join() !== K.map((k) => `mo-${k}-g`).sort().join() || m.syms.sort().join() !== K.map((k) => `mo-${k}-m`).sort().join()) fail(`${l} sprite ${m.groups} ${m.syms}`);
   if (!m.note.includes('80')) fail(`${l} note "${m.note}" (80 unique)`);
   if (l === 'tr' && m.arrow) fail('tr visible → in static text');
+  for (const [i, t] of m.names.entries()) if (!/^\S.*, \d+ /.test(t)) fail(`${l} ${K[i]} heading name "${t}" (no separator)`);
+  // sixth cell: one link card, last, to the converter (#main), no figures, no lists
+  if (!m.link || !m.last || m.link.n !== 1 || m.link.href !== HOME[l] + '#main' || m.link.figs) fail(`${l} link card ${JSON.stringify(m.link)} last=${m.last}`);
+  log.push(`${HUB[l]} names ${m.names.join(' | ')} · link card ${JSON.stringify(m.link)}`);
+  if ((await p.evaluate(() => document.querySelectorAll('.cx-hub > .cx-card').length)) % 2) fail(`${l} odd cell count`);
   // "+N" opens the full lists in place: From / To names = the figures
+  const sumName = async () => p.evaluate(() => { const s = document.querySelector('#image .cx-all > summary'); return [...s.childNodes].filter((n) => n.nodeType === 3 || getComputedStyle(n).display !== 'none').map((n) => n.textContent).join('').trim(); });
+  const closed = await sumName();
   await p.click('#image .cx-all > summary');
+  const opened = await sumName(), seen = await p.evaluate(() => { const v = (e) => e.checkVisibility(); const c = document.querySelector('#image'), f = c.querySelector('.cx-shut'); return { shut: v(f), open: v(c.querySelector('.cx-open')) }; });
+  log.push(`${HUB[l]} +N summary closed "${closed}" open "${opened}" ${JSON.stringify(seen)}`);
+  if (seen.shut || !seen.open || opened.includes('+') || /JPG/.test(opened)) fail(`${l} open summary "${opened}" ${JSON.stringify(seen)}`);
+  if (!/\+23/.test(closed)) fail(`${l} closed summary "${closed}"`);
   const open = await p.evaluate(() => [...document.querySelectorAll('.cx-card')].map((c) => (c.querySelector('details') && (c.querySelector('details').open = true), [c.querySelector('.cx-io') ? [...c.querySelectorAll('.cx-io dd')].map((d) => d.textContent.split(' · ').length).join('/') : null, [...c.querySelectorAll('.cx-figs dd')].map((d) => d.textContent.trim()).join('/')])));
   for (const [i, [lists, figs]] of open.entries()) if (lists !== null && lists !== figs) fail(`${l} ${K[i]} open lists ${lists} != figures ${figs}`);
   log.push(`${HUB[l]} open lists ${open.map(([a, f]) => `${a}=${f}`).join(' ')}`);
@@ -73,16 +88,17 @@ for (const l of ['en', 'tr']) {
 log.push(`sweep ${W.length} widths x EN/TR x closed/open: ${bad.filter((x) => x.includes('overflow')).length} overflow`);
 
 // screenshots + axe (whole document) + Volt per screen
-for (const l of ['en', 'tr']) for (const w of [1280, 390]) for (const scheme of ['light', 'dark']) {
+for (const l of ['en', 'tr']) for (const w of [1280, 390]) for (const scheme of ['light', 'dark']) for (const st of ['closed', 'open']) {
   const p = await b.newPage({ viewport: { width: w, height: w === 1280 ? 800 : 844 }, colorScheme: scheme });
   await p.goto(BASE + HUB[l]); await p.evaluate(() => document.fonts.ready);
+  if (st === 'open') await p.evaluate(() => document.querySelectorAll('.cx-all').forEach((d) => (d.open = true)));
   const a = await ax(p);
   const volt = await p.evaluate(() => { // elements on the first screen drawn in Volt (#CCFC31): text, fill, background or border
     const V = 'rgb(204, 252, 49)'; return [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
       const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.borderTopColor, s.fill].includes(V) && (s.color !== V || e.textContent.trim()); }).length; });
-  const f = `${OUT}/hub-${w}-${l}-${scheme}.png`; await p.screenshot({ path: f, fullPage: true });
+  const f = `${OUT}/hub-${w}-${l}-${scheme}-${st}.png`; await p.screenshot({ path: f, fullPage: true });
   log.push(`shot ${f} axe ${a.length ? a.join(' ') : 0} volt ${volt}`);
-  if (a.length) fail(`axe ${l} ${w} ${scheme}: ${a.join(' ')}`);
+  if (a.length) fail(`axe ${l} ${w} ${scheme} ${st}: ${a.join(' ')}`);
   if (volt > 3) fail(`volt ${l} ${w} ${scheme}: ${volt}`);
   await p.close();
 }
