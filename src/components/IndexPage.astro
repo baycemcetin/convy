@@ -3,7 +3,8 @@
 import { render } from 'astro:content';
 import Content from '../layouts/Content.astro';
 import Formats from './Formats.astro';
-import { loadDocs } from '../content/publish';
+import { loadDocs, loadPairs } from '../content/publish';
+import { uniqueCount } from '../lib/format-table';
 import { DOC, INDEX, both, CHROME } from '../i18n/site';
 import { breadcrumb } from '../lib/ld';
 import type { Lang } from '../i18n';
@@ -11,10 +12,12 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const e = (await loadDocs()).index[lang], c = CHROME[lang];
 const { Content: Intro } = await render(e);
+const { pubs } = await loadPairs(), fx = c.fx; // head band figures (DS .cx-head slot): the same sources as the cards (format lists, published pairs)
 ---
 <Content lang={lang} title={e.data.title} description={e.data.description} alt={both((l) => INDEX[l])} noindex={e.data.draft}>
   <script type="application/ld+json" slot="head" set:html={breadcrumb([[c.home, lang === 'en' ? '/' : '/tr/'], [c.convert, INDEX[lang]]])} />
-  <header class="panel dhero"><h1>{e.data.h1}</h1><div class="lead"><Intro /></div></header>
+  <header class="panel dhero"><h1>{e.data.h1}</h1><div class="lead"><Intro /></div>
+    <dl class="cx-figs"><div><dt class="lbl">{fx.nF}</dt><dd>{uniqueCount()}</dd></div><div><dt class="lbl">{fx.nP}</dt><dd>{pubs.length}</dd></div></dl></header>
   {e.data.draft && <p class="draftnote">{c.draftNote}</p>}
   <Formats lang={lang} />
 </Content>

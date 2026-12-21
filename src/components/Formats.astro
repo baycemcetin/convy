@@ -9,7 +9,7 @@
 // the island's own sprite, no new drawing). The unique-format note sits under the grid, full width, outside any link. The home page has its own section (HomeCats.astro, Yön 2 "Sahne").
 import { loadPairs } from '../content/publish';
 import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
-import { catIds, name } from '../lib/format-table';
+import { catIds, name, uniqueCount } from '../lib/format-table';
 import { motifSprite } from '../lib/motif';
 import { HOME, CHROME, sub } from '../i18n/site';
 import type { Lang } from '../i18n';
@@ -25,8 +25,8 @@ const cats = CATEGORIES.map((k) => {
   const word = k === 'pdf' ? 'PDF' : c.cat[k].toLocaleLowerCase(lang);
   return { k, ps: pubs.filter((p) => kindOf(p.c.from) === k), from: nm(from), to: nm(to), n: all.length, first: nm(all.slice(0, 6)), word };
 });
-const total = new Set(CATEGORIES.flatMap((k) => { const { from, to } = catIds(k); return [...from, ...to]; })).size;
-const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in more than one category: say so under the cards
+const total = uniqueCount();
+const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in more than one category: say so under the cards (the total itself is in the head band)
 ---
 <style is:inline set:html={cx + hub}></style>
 <section class="cx-hub">
@@ -49,5 +49,5 @@ const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in
     <div class="cx-banner cx-banner--m cx-bn-dev"><svg class="ic" aria-hidden="true"><use href="#i-device" /></svg></div>
     <div class="cx-card-b"><h2 id="fx-other"><a href={`${HOME[lang]}#main`}>{fx.other}</a></h2><p class="small">{fx.otherP}</p></div>
   </article>
-  {shared && <p class="small cx-ft">{sub(fx.note, { u: total })}</p>}
+  {shared && <p class="small cx-ft">{fx.shared}</p>}
 </section>
