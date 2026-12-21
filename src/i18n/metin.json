@@ -582,7 +582,7 @@
     "unsup": {
       "h": "Convy henüz .{ext} dosyalarını açamıyor.",
       "a": "Dönüştürebildiği formatlara bak",
-      "pair": "PDF → {to} dönüşümü yok. Convy PDF’leri PNG, JPG ya da metne çevirir.",
+      "pair": "PDF’den {to} biçimine dönüşüm yok. Convy PDF’leri PNG, JPG ya da metne çevirir.",
       "empty": "Bu dosya 0 bayt, dönüştürülecek bir şey yok. Bulut klasöründeyse önce bu cihaza indir, sonra yeniden seç."
     },
     "off": {
