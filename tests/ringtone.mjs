@@ -57,6 +57,10 @@ for (const name of NAMES) {
   await k('End'); ok((await start_(p)) === 89 && (await length_(p)) === 1, say('End: last second, length follows')); ok((await p.locator('.ms').innerText()) === t.noFit && (await p.locator('.opt.four input:checked + span').allInnerTexts()).join() === '0.5 s,0.5 s', say('fades step down, the note explains'));
   await k('Home'); ok((await start_(p)) === 0 && (await length_(p)) === 30, say('Home: length is kept'));
   await p.locator('.hn').focus(); await k('Shift+ArrowLeft', 'ArrowLeft'); ok((await length_(p)) === 28.9, say('length handle by keyboard')); await k('End'); ok((await length_(p)) === 30, say('length stops at 30'));
+  // a viewport with no room for the frame (full-page screenshots pass through 1x1) must not draw NaN, and the wave comes back
+  const bars = () => p.locator('.w path').evaluateAll((e) => e.map((x) => x.getAttribute('d')).join()), full = await bars();
+  await p.setViewportSize({ width: 1, height: 1 }); await p.waitForFunction(() => document.querySelector('.fr').offsetWidth <= 2); await p.waitForTimeout(100); const none = await bars(); await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(200);
+  ok(!/NaN/.test(none) && full.length > 1000 && (await bars()) === full, say('1x1 viewport: no NaN, the wave comes back'));
   // number fields
   const a = p.locator('#rt-a'), l = p.locator('#rt-l');
   for (const [v, want] of [['1:02,4', 62.4], ['12.3', 12.3], ['abc', 12.3], ['', 12.3]]) { await a.fill(v); await a.press('Enter'); ok((await start_(p)) === want && (await a.inputValue()) === (want === 62.4 ? '1:02.4' : '0:12.3'), say(`start field "${v}" -> ${want}`)); }

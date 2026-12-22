@@ -85,7 +85,7 @@
     if (D < MIN) return fail('short', num(down(D)));
     fit(); view = 'edit'; focusWin();
   }
-  // loudness (RMS) per 1/RATE s, scaled to the loudest: peaks alone draw most songs as a solid block. < 9 skips the NaN and infinite samples Chromium rarely hands back (seen in tests as NaN bars)
+  // loudness (RMS) per 1/RATE s, scaled to the loudest: peaks alone draw most songs as a solid block. < 9 skips NaN and infinite samples (float files can hold them): one would spoil every bar
   function level(b: AudioBuffer) {
     const n = Math.ceil(b.duration * RATE), step = b.sampleRate / RATE, o = new Float32Array(n);
     for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) { let s = 0; const e = Math.min(d.length, Math.floor((i + 1) * step)); for (let j = Math.floor(i * step); j < e; j++) s += Math.abs(d[j]) < 9 ? d[j] * d[j] : 0; o[i] = Math.max(o[i], Math.sqrt(s / Math.max(1, e - Math.floor(i * step)))); } }
@@ -217,7 +217,7 @@
   const amp = (a: number, b: number) => { let m = 0; for (let i = Math.floor(a * RATE); i < Math.max(b * RATE, Math.floor(a * RATE) + 1) && i < peaks.length; i++) m = Math.max(m, peaks[i]); return m; };
   const bar = (x: number, h: number, w: number, H: number) => { const l = Math.max(0.01, h - w); return `M${x.toFixed(1)} ${((H - l) / 2).toFixed(1)}v${l.toFixed(1)}`; };
   const wave = $derived.by(() => {
-    const o = { dis: '', ham: '', son: '', cal: '' }, H = 184; if (!W || !frame || !D) return o;
+    const o = { dis: '', ham: '', son: '', cal: '' }, H = 184; if (!W || !frame || !D || frame.offsetWidth <= 2) return o; // no room for the frame: the scale would turn negative and read peaks before 0 (NaN); a new W redraws
     const x0 = frame.offsetLeft + 2, s = MAX / (frame.offsetWidth - 2), h = (a: number) => Math.max(3, a * H * 0.8);
     for (let n = Math.max(0, Math.ceil((V - x0 * s) / (5 * s))); ; n++) {
       const x = x0 + (n * 5 * s - V) / s + 2, c = n * 5 * s; if (x > W || c > D) break;
