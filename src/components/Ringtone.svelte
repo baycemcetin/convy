@@ -64,10 +64,14 @@
     const dot = f.name.lastIndexOf('.'); stem = dot > 0 ? f.name.slice(0, dot) : f.name; ext = dot > 0 ? f.name.slice(dot) : '';
     view = 'reading';
     let buf: AudioBuffer | undefined, cut = false;
-    const dur = await load(setUrl(f));
+    // WebKit on Linux (GStreamer) locks the whole page, timers too, when <audio> gets a file with a stream it has no decoder for (WMA, WMV, CAF, MPEG-2):
+    // there <audio> only gets audio that has already been decoded, or the engine's WAV
+    const gst = /^Apple/.test(navigator.vendor) && /^Linux/.test(navigator.platform);
+    const dur = gst ? 0 : await load(setUrl(f));
     if (sig.aborted) return;
     if (dur > MAX_IN && dur < Infinity) return fail('long', String(Math.ceil(dur / 60)));
-    if (!Number.isNaN(dur) && f.size < 3e8) buf = await f.arrayBuffer().then(decode).catch(() => undefined); // bigger videos go through the engine, which reads from disk
+    if (!Number.isNaN(dur) && f.size < 3e8 && (!gst || /^audio/.test(f.type))) buf = await f.arrayBuffer().then(decode).catch(() => undefined); // bigger videos go through the engine, which reads from disk
+    if (buf && gst && !sig.aborted) await load(setUrl(f));
     if (sig.aborted) return;
     if (!buf) { // WMA, AIFF, some videos: the engine writes a WAV that every browser reads
       if (ext && !KNOWN.test(f.name)) return fail('format', ext);

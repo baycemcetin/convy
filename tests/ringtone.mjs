@@ -18,6 +18,9 @@ const near = (a, b, d) => Math.abs(a - b) <= d;
 ff('-f', 'lavfi', '-i', 'aevalsrc=0.5*sin(2*PI*(200*t+5*t*t)):s=44100:d=90', '-af', 'pan=stereo|c0=c0|c1=c0', F('song.wav'));
 for (const [n, ...a] of [['song.mp3'], ['song.m4a'], ['song.flac'], ['song.ogg', '-c:a', 'vorbis', '-strict', '-2'], ['song.wma'], ['song.aiff']]) ff('-i', F('song.wav'), ...a, F(n));
 ff('-f', 'lavfi', '-i', 'color=c=gray:s=160x90:d=20', '-i', F('song.wav'), '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', F('clip.mp4'));
+// formats WebKit on Linux has no decoder for: given to <audio> they lock the page there
+ff('-i', F('song.wav'), F('song.caf')); writeFileSync(F('wma-named.mp3'), readFileSync(F('song.wma')));
+for (const n of ['clip.wmv', 'clip.mpg']) ff('-f', 'lavfi', '-i', 'color=c=gray:s=176x144:r=25:d=20', '-i', F('song.wav'), '-shortest', F(n));
 ff('-f', 'lavfi', '-i', 'color=c=gray:s=160x90:d=5', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', F('mute.mp4'));
 ff('-i', F('song.wav'), '-t', '0.4', F('click.wav')); ff('-i', F('song.wav'), '-t', '18.4', F('bell.wav'));
 ff('-f', 'lavfi', '-i', 'sine=f=300:r=8000:d=960', F('long.flac')); ff('-i', F('long.flac'), '-ac', '1', '-ar', '16000', F('long.wma'));
@@ -116,7 +119,7 @@ for (const name of NAMES) {
   ok(reqs.every((q) => q.method() === 'GET' && (q.url().startsWith(BASE) || /^(blob|data):/.test(q.url()))), say(`network: ${reqs.length} requests, all GET to this site`));
 
   // formats, then files that can't be used
-  for (const f of ['song.mp3', 'song.m4a', 'song.flac', 'song.ogg', 'song.wma', 'song.aiff', 'clip.mp4', 'bell.wav']) { await pick(p, f); await p.locator('.in').waitFor({ state: 'attached', timeout: 2000 }).catch(() => {}); await p.waitForFunction(() => document.querySelector('.win, .er'), null, { timeout: 90000 }); ok((await win(p).count()) === 1 && (await p.locator('.nm').textContent()) === f, say(`opens ${f}, max ${await p.locator('.hn').getAttribute('aria-valuemax').catch(() => '-')} s`)); }
+  for (const f of ['song.mp3', 'song.m4a', 'song.flac', 'song.ogg', 'song.wma', 'song.aiff', 'song.caf', 'wma-named.mp3', 'clip.mp4', 'clip.wmv', 'clip.mpg', 'bell.wav']) { await pick(p, f); await p.locator('.in').waitFor({ state: 'attached', timeout: 2000 }).catch(() => {}); await p.waitForFunction(() => document.querySelector('.win, .er'), null, { timeout: 90000 }); ok((await win(p).count()) === 1 && (await p.locator('.nm').textContent()) === f, say(`opens ${f}, max ${await p.locator('.hn').getAttribute('aria-valuemax').catch(() => '-')} s`)); }
   ok((await length_(p)) === 18.4 && (await p.locator('.hr').innerText()).includes(t.whole), say('short file: its own length, "the whole file"'));
   for (const [f, e] of [['tune.mid', 'format'], ['click.wav', 'short'], ['near1.wav', 'short'], ['broken.mp3', 'broken'], ['mute.mp4', 'silent'], ['long.flac', 'long'], ['long.wma', 'long']]) { await pick(p, f); const h = p.locator('.er h2', { hasText: t.err[e][0] }); await h.waitFor({ timeout: 90000 }).catch(() => {}); ok((await h.count()) === 1 && (await h.evaluate((n) => n === document.activeElement)), say(`${f}: "${(await p.locator('.er').innerText().catch(() => 'no error')).split('\n').slice(0, 3).join(' ')}"`)); await p.waitForTimeout(60);
     if (f === 'near1.wav') ok((await p.locator('.why').innerText()).includes('0.9 seconds') && (await p.locator('.hr b').innerText()).startsWith('0.9'), say('0.97 s reads 0.9, never 1.0')); }
