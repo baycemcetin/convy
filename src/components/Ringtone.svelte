@@ -271,7 +271,7 @@
 
 <section class="box" bind:this={box} aria-label={t.region}>
   {#if view !== 'empty'}
-    <div class="hd"><div class="ad"><p class="lbl">{t.label}</p><div class="nr"><p class="nm"><span>{view === 'done' ? `${stem}-${t.suffix}` : stem}</span><span>{view === 'done' ? `.${fmt.toLowerCase()}` : ext}</span></p>{#if editing}<button class="lk" onclick={() => input.click()}>{t.change}</button>{/if}</div></div>
+    <div class="hd"><div class="ad"><p class="lbl">{t.label}</p><div class="nr"><p class="nm"><span>{view === 'done' ? `${stem}-${t.suffix}` : stem}</span><span>{view === 'done' ? `.${fmt.toLowerCase()}` : ext}</span></p>{#if editing}<button class="lk" onclick={() => input.click()}>{t.change}</button>{/if}</div>{#if editing}<p class="nt" data-testid="src">{[ext.slice(1).toUpperCase(), clock(D), `${size(file!.size)} MB`].filter(Boolean).join(' · ')}</p>{/if}</div>
       {#if view !== 'error' || err === 'short'}<div class="hr" class:wait={view === 'reading'}>
         {#if busy}<p class="fig" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label={eng != null ? t.engine : t.making}>{#if lang === 'tr'}<span class="u">%</span>{pct}{:else}{pct}<span class="u">%</span>{/if}</p><p class="nt">{eng != null ? t.engine : t.making}</p>
         {:else}<p class="fig"><span class="sr">{put(t.chosen, { a: num(err === 'short' && view === 'error' ? down(D) : L), b: num(maxL) })}</span><b aria-hidden="true">{num(view === 'error' ? down(D) : L)}<span class="u">{t.s}</span></b></p>
