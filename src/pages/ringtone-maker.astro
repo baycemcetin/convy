@@ -1,0 +1,11 @@
+---
+// Ringtone maker / Zil sesi yap (PLAN + 04-design/zil-sesi-v1). Linked from the hub's audio card and the footer.
+import Content from '../layouts/Content.astro';
+import Ringtone from '../components/Ringtone.svelte';
+import { ringtone } from '../i18n/ringtone';
+import { RING } from '../i18n/site';
+const t = ringtone('en');
+---
+<Content lang="en" title={t.title} description={t.desc} alt={RING}>
+  <Ringtone lang="en" t={t} client:load />
+</Content>

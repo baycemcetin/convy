@@ -12,6 +12,7 @@ export const DOC = {
   index: INDEX, how: { en: '/how-it-works/', tr: '/tr/nasil-calisir/' }, faq: { en: '/faq/', tr: '/tr/sss/' },
   privacy: { en: '/privacy/', tr: '/tr/gizlilik/' }, about: { en: '/about/', tr: '/tr/hakkinda/' },
 } as const;
+export const RING: Record<Lang, string> = { en: '/ringtone-maker/', tr: '/tr/zil-sesi-yap/' };
 export type DocKey = keyof typeof DOC;
 export const DOC_KEYS = Object.keys(DOC) as DocKey[];
 export const LICENSES: Record<Lang, string> = { en: '/about/#licenses', tr: '/tr/hakkinda/#lisanslar' };
