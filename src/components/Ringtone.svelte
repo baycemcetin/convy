@@ -235,6 +235,7 @@
 
   const pct = $derived(Math.round((eng ?? p) * 100)), rest = $derived(D - A < MAX ? D - A : 0);
   const line = $derived(busy ? (eng != null ? put(t.got, { a: num(eng * mb), b: num(mb, 0) }) : '') : before != null ? put(t.moved, { t: clock(A) }) : ph != null ? `${playing ? t.playing : t.stopped} · ${clock(ph)}` : hint || t.hint);
+  const fmts = ['MP3', 'M4A', 'WAV', 'FLAC', 'OGG', 'WMA', 'AIFF', `MP4 (${t.video})`];
 </script>
 
 <!-- svelte-ignore a11y_media_has_caption -->
@@ -253,7 +254,7 @@
 
 {#if view === 'empty'}
   <section class="hero"><div><p class="lbl">{t.eyebrow}</p><h1>{t.h1[0]}<br />{t.h1[1]}</h1><div class="cta"><button class="btn volt" id="rt-pick" onclick={() => input.click()}>{t.pick}</button><p class="nt">{t.drop}</p></div></div>
-    <div class="side"><p class="lead">{t.lead}</p><p class="nt">{t.rights}</p></div></section>
+    <div class="side"><p class="lead">{t.lead}</p><p class="nt">{t.rights}</p><p class="nt">{t.opens}: {fmts.join(', ')}</p></div></section>
 {:else}<h1 class="sr">{t.h1short}</h1>{/if}
 
 <section class="box" bind:this={box} aria-label={t.region}>
@@ -308,7 +309,7 @@
       <div>{@render steps(phone === 'iPhone' ? t.iphone : t.android)}</div></div>
   {:else if view === 'error'}
     <div class="er"><div>{@render ic('error', false)}<h2 tabindex="-1" bind:this={heading}>{t.err[err][0]}</h2><p class="why">{put(t.err[err][1], { x: errX })}</p><button class="btn prim" onclick={() => input.click()}>{t.other}</button></div>
-      <div class="yan"><p class="lbl">{t.opens}</p><ul class="fmt">{#each ['MP3', 'M4A', 'WAV', 'FLAC', 'OGG', 'WMA', 'AIFF', `MP4 (${t.video})`] as f}<li>{f}</li>{/each}</ul><p class="nt">{t.orig}</p></div></div>
+      <div class="yan"><p class="lbl">{t.opens}</p><ul class="fmt">{#each fmts as f}<li>{f}</li>{/each}</ul><p class="nt">{t.orig}</p></div></div>
   {/if}
 </section>
 
