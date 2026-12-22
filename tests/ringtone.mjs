@@ -1,4 +1,4 @@
-// Ringtone pages end to end (04-design/zil-sesi-v1/ETKILESIM.md): open, trim, fade, listen, export M4A / M4R / MP3, errors, keyboard, pointer;
+// Ringtone pages end to end (04-design/zil-sesi-v1/ETKILESIM.md): open, trim, fade, listen, export M4A / M4R / MP3 / WAV, errors, keyboard, pointer;
 // exported files are measured with ffprobe (+ afinfo on macOS); then overflow, target size and axe at 320/390/1280 in both languages and themes.
 // Fixtures are synthetic (ffmpeg CLI): a chirp, 200 Hz + 10 Hz per second, so a cut's position can be read from its pitch.
 // Usage: OUT=<dir> AXE=<path to axe.min.js> URL0=http://127.0.0.1:4321/ node tests/ringtone.mjs [chromium|firefox|webkit …]   Exit 1 on any failure.
@@ -78,10 +78,22 @@ for (const name of NAMES) {
   ok(len(s.f) <= 30 && len(s.f) >= 29.95 && af(s.f) <= 30, say(`M4A 30: ffprobe ${len(s.f)} afinfo ${af(s.f)}`)); ok(near(hz(x, 15), 200 + 10 * 27.3, 6), say(`cut position: ${hz(x, 15)} Hz (want 473)`));
   ok(near(db(x, 0.25) - db(x, 15), -6, 1) && near(db(x, 29) - db(x, 15), -6, 1), say(`fades: middle ${(db(x, 0.25) - db(x, 15)).toFixed(1)} / ${(db(x, 29) - db(x, 15)).toFixed(1)} dB`));
   const r = await save(p, t.m4r, `${name}-30.m4r`); ok(r.name === 'song-ringtone.m4r' && readFileSync(r.f).equals(readFileSync(s.f)) && af(r.f) <= 30, say(`M4R ${r.name}, same bytes, afinfo ${af(r.f)}`));
+  // the other formats: made on request with the same cut, fades and level; the phone's own format is not offered twice
+  const codec = (f) => run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,sample_rate,channels', '-of', 'csv=p=0', f]).toString().trim();
+  ok((await p.locator('.fm .lk').allInnerTexts()).join() === 'Save as MP3,Save as WAV', say('iPhone: MP3 and WAV beside M4A'));
+  for (const [as, want, lo] of [['MP3', 'mp3,44100,2', 29.9], ['WAV', 'pcm_s16le,44100,2', 29.99]]) {
+    const e = await save(p, `Save as ${as}`, `${name}-extra.${as.toLowerCase()}`), y = pcm(e.f);
+    ok(e.name === `song-ringtone.${as.toLowerCase()}` && codec(e.f) === want && len(e.f) <= 30 && len(e.f) >= lo && af(e.f) <= 30, say(`${e.name}: ${codec(e.f)}, ffprobe ${len(e.f)} afinfo ${af(e.f)}`));
+    ok(near(hz(y, 15), 473, 6) && near(db(y, 15), db(x, 15), 0.5) && near(db(y, 0.25) - db(y, 15), -6, 1) && near(db(y, 29) - db(y, 15), -6, 1), say(`${as}: same cut (${hz(y, 15)} Hz), level and fades as M4A`));
+  }
+  ok((await p.locator('.res .btn.prim').innerText()) === 'Save as M4A', say('still on the result, main button unchanged'));
   await btn(p, t.back).click(); ok(await win(p).evaluate((e) => e === document.activeElement), say('back to editing: focus on the window'));
   await p.getByRole('radio', { name: 'Android' }).check(); await make(p, t); s = await save(p, 'Save as MP3', `${name}-30.mp3`); ok(len(s.f) <= 30 && af(s.f) <= 30 && len(s.f) >= 29.95, say(`MP3 30: ffprobe ${len(s.f)} afinfo ${af(s.f)}`));
   await btn(p, t.back).click(); await l.fill('24.5'); await l.press('Enter'); await p.locator('#rt-v').fill('50'); for (const f of ['rt-in', 'rt-out']) await p.locator(`input[name=${f}]`).first().check();
   await make(p, t); s = await save(p, 'Save as MP3', `${name}-24.mp3`); x = pcm(s.f); ok(near(len(s.f), 24.5, 0.06), say(`MP3 24.5: ${len(s.f)}`)); ok(near(db(x, 12) - 20 * Math.log10(0.5 / Math.SQRT2), -6, 1) && near(db(x, 0.3), db(x, 12), 1), say(`50 % = ${(db(x, 12) + 9).toFixed(1)} dB, no fade is flat`));
+  // new settings: the WAV is made again, never the earlier one. Android's own MP3 is not repeated
+  ok((await p.locator('.fm .lk').allInnerTexts()).join() === 'Save as WAV' && !(await btn(p, t.m4r).count()), say('Android: only WAV beside MP3'));
+  s = await save(p, 'Save as WAV', `${name}-24.wav`); x = pcm(s.f); ok(near(len(s.f), 24.5, 0.01) && near(db(x, 12) - 20 * Math.log10(0.5 / Math.SQRT2), -6, 0.3) && near(db(x, 0.3), db(x, 12), 0.5), say(`WAV after a change: ${len(s.f)} s, ${(db(x, 12) + 9).toFixed(1)} dB, no fade`));
   // mono recordings (voice notes): the file is as loud as the source and as what Play gives; AIFF goes through the engine's WAV first
   for (const [f, phone, as] of [['mono.wav', 'iPhone', 'M4A'], ['mono.aiff', 'Android', 'MP3']]) {
     await pick(p, f); await p.locator('.nm', { hasText: f }).waitFor(); await editing(p); await btn(p, t.play).click(); await p.waitForTimeout(2500); const h = await heard(p); await btn(p, t.stop).click();
@@ -113,6 +125,13 @@ for (const name of NAMES) {
   // engine can't be downloaded: the selection survives, then Try again works
   const c2 = await b.newContext({ serviceWorkers: 'block' }), q = await start(c2, 'tr'); await c2.route('**/engines/**', (r) => r.abort()); await pick(q, 'song.wav'); await editing(q); await win(q).press('PageUp'); await btn(q, T.tr.make).click();
   await q.locator('.ms').waitFor(); ok((await q.locator('.ms').innerText()).includes(T.tr.engineErr) && (await start_(q)) === 5, say('engine offline: message, selection kept')); await c2.unroute('**/engines/**'); await btn(q, T.tr.retry).click(); await q.locator('.res').waitFor({ timeout: 90000 }); ok(true, say('Try again works')); await c2.close();
+
+  // the other formats: Cancel, then a failure and a second try; the finished ringtone stays
+  const c4 = await b.newContext({ acceptDownloads: true, serviceWorkers: 'block' }), z = await start(c4, 'en'); let saves = 0; z.on('download', () => saves++); await pick(z, 'song.wav'); await editing(z); await make(z, t);
+  await btn(z, 'Save as WAV').click(); await btn(z, t.cancel).click(); await z.waitForTimeout(1500); ok(!saves && (await btn(z, t.cancel).count()) === 0 && (await z.locator('#rt-WAV').evaluate((e) => e === document.activeElement)), say('Cancel: nothing is saved, focus returns to the link'));
+  await z.evaluate(() => { window.__W = window.Worker; window.Worker = class { constructor() { throw new Error('test'); } }; }); await btn(z, 'Save as WAV').click(); await z.locator('.res .ms').waitFor({ timeout: 20000 }); ok((await z.locator('.res .ms').innerText()).trim() === `WAV · ${t.makeErr}` && (await btn(z, 'Save as M4A').count()) === 1, say('failure: message on the result, M4A still there'));
+  await z.evaluate(() => { window.Worker = window.__W; }); const w1 = await save(z, 'Save as WAV', `${name}-retry.wav`); ok(near(len(w1.f), 30, 0.01) && !(await z.locator('.res .ms').count()), say('second try works, message gone'));
+  await btn(z, t.back).click(); ok((await btn(z, t.make).count()) === 1, say('back after a failure: main button says Make')); await c4.close();
 
   // phones: every message is in view, on top, and the bar it sits in covers neither its buttons nor the field in use
   for (const g of ['tr', 'en']) for (const [w, h] of [[320, 568], [390, 844], [430, 932]]) {

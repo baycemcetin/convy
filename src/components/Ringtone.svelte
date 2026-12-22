@@ -12,6 +12,7 @@
   const MAX = 30, MIN = 1, MAX_IN = 900, RATE = 20; // seconds; RATE = waveform values per second
   const KNOWN = /\.(mp3|m4[abrv]|aac|wav|flac|og[gav]|opus|wma|aiff?|aifc|caf|ac3|amr|3gp|mka|mkv|mp4|mov|webm|avi|wmv|mpe?g|ts)$/i;
   const FADES = [0, 0.5, 1, 2];
+  const ENC: Record<string, string[]> = { MP3: ['-c:a', 'libmp3lame', '-q:a', '2'], M4A: ['-c:a', 'aac', '-b:a', '192k'], WAV: ['-c:a', 'pcm_s16le'] };
   // always two channels; `-ac 2` would spread a mono recording 3 dB quieter. pan skips the names a layout lacks: mono has only FC, stereo FL and FR
   const STEREO = 'aformat=channel_layouts=mono|stereo,pan=stereo|c0=FL+FC|c1=FR+FC';
   type Err = keyof RingtoneCopy['err'];
@@ -23,6 +24,7 @@
   let ph = $state<number | null>(null), playing = $state(false), before = $state<number | null>(null); // playhead, undo value
   let p = $state(0), eng = $state<number | null>(null), mb = $state(10); // export share, engine share (null = not downloading), engine MB
   let warn = $state(''), retry = $state(false), err = $state<Err>('broken'), errX = $state(''), out = $state.raw<Uint8Array | null>(null), said = $state('');
+  let job = $state(''), more: Record<string, Uint8Array> = {}; // result screen: the extra format being made, and the ones already made with these settings
   let W = $state(0), vw = $state(1280); // editor width, viewport width
   const Z = $derived(W - (vw < 768 ? 32 : 80)); // the overview strip sits inside the padding
   let box: HTMLElement, input: HTMLInputElement, audio: HTMLAudioElement, win = $state<HTMLElement>(), frame = $state<HTMLElement>(), heading = $state<HTMLElement>(), hereBtn = $state<HTMLElement>();
@@ -58,7 +60,7 @@
   async function open(f?: File) {
     if (!f) return;
     ctl.abort(); ctl = new AbortController(); const sig = ctl.signal;
-    stop(); dragging = false; off(); file = f; ph = before = eng = null; warn = ''; retry = false; out = null; D = 0;
+    stop(); dragging = false; off(); file = f; ph = before = eng = null; warn = ''; retry = false; out = null; job = ''; D = 0;
     const dot = f.name.lastIndexOf('.'); stem = dot > 0 ? f.name.slice(0, dot) : f.name; ext = dot > 0 ? f.name.slice(dot) : '';
     view = 'reading';
     let buf: AudioBuffer | undefined, cut = false;
@@ -138,26 +140,35 @@
   function undo() { const e = before!; setA(e, true); before = null; if (playing) play(A); else ph = null; hereBtn?.focus({ preventScroll: true }); say(put(t.moved, { t: words(A) })); }
 
   /* ---- export ---- */
-  async function make() {
-    if (busy) { ctl.abort(); eng = null; view = 'edit'; return; }
-    stop(); ph = before = null; warn = ''; p = 0; view = 'making';
-    ctl = new AbortController(); const sig = ctl.signal, mp3 = fmt === 'MP3'; let got = 0;
+  async function encode(f: string) { // the bytes; null = failed (warn says why), undefined = stopped
+    ctl.abort(); ctl = new AbortController(); const sig = ctl.signal, mp3 = f === 'MP3'; let got = 0; p = 0; eng = null; warn = '';
     // MP3 frames pad the end: 29.95 s still reads as <= 30.0 s in players (measured with ffprobe and afinfo)
     const d = mp3 ? Math.min(L, 29.95) : L;
     const af = [STEREO, fin && `afade=t=in:st=0:d=${fin}`, fout && `afade=t=out:st=${r1(L - fout) - (L - d)}:d=${fout}`, vol < 100 && `volume=${vol / 100}`].filter(Boolean).join(',');
     try {
       const { ffmpegConvert } = await import('../engines/ffmpeg');
-      const bytes = await ffmpegConvert(file, '', mp3 ? 'a.mp3' : 'a.m4a', { size: (n) => (mb = n / 1e6), engine: (x) => { got = x; slow(x); }, time: (s) => { if (s > 0) p = clamp(s / d, p, 1); } }, sig,
-        { pre: ['-ss', String(A), '-t', String(d)], args: ['-map', '0:a:0', '-vn', '-map_metadata', '-1', '-af', af, '-ar', '44100', ...(mp3 ? ['-c:a', 'libmp3lame', '-q:a', '2'] : ['-c:a', 'aac', '-b:a', '192k'])] });
-      if (sig.aborted) return;
-      out = bytes; retry = false; view = 'done'; say(t.ready); tick().then(() => heading?.focus({ preventScroll: true }));
-    } catch { if (!sig.aborted) { view = 'edit'; retry = true; warn = got < 1 || !navigator.onLine ? t.engineErr : t.makeErr; say(warn); } } finally { if (!sig.aborted) eng = null; }
+      const bytes = await ffmpegConvert(file, '', `a.${f.toLowerCase()}`, { size: (n) => (mb = n / 1e6), engine: (x) => { got = x; slow(x); }, time: (s) => { if (s > 0) p = clamp(s / d, p, 1); } }, sig,
+        { pre: ['-ss', String(A), '-t', String(d)], args: ['-map', '0:a:0', '-vn', '-map_metadata', '-1', '-af', af, '-ar', '44100', ...ENC[f]] });
+      if (!sig.aborted) return bytes;
+    } catch { if (!sig.aborted) { warn = got < 1 || !navigator.onLine ? t.engineErr : t.makeErr; say(warn); return null; } } finally { if (!sig.aborted) eng = null; }
   }
-  function save(as: string) { // M4R is the same file under another name; an audio type makes Firefox rename it .mp4
-    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([out as BlobPart], { type: as === 'mp3' ? 'audio/mpeg' : as === 'm4r' ? 'application/octet-stream' : 'audio/mp4' }));
+  async function make() {
+    if (busy) { ctl.abort(); eng = null; view = 'edit'; return; }
+    stop(); ph = before = null; more = {}; view = 'making';
+    const b = await encode(fmt);
+    if (b) { out = b; retry = false; view = 'done'; say(t.ready); tick().then(() => heading?.focus({ preventScroll: true })); } else if (b === null) { view = 'edit'; retry = true; }
+  }
+  async function extra(f: string) { // made on the first tap, saved at once; later taps save the same bytes
+    if (job === f) return;
+    if (!more[f]) { job = f; say(`${f} · ${t.making}`); const b = await encode(f); if (b === undefined) return; job = ''; if (!b) { warn = `${f} · ${warn}`; return; } more[f] = b; }
+    warn = ''; save(f.toLowerCase(), more[f]);
+  }
+  function halt() { const f = job; ctl.abort(); eng = null; job = ''; tick().then(() => document.getElementById(`rt-${f}`)?.focus({ preventScroll: true })); }
+  function save(as: string, b = out) { // M4R is the same file under another name; an audio type makes Firefox rename it .mp4
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([b as BlobPart], { type: ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav' } as Record<string, string>)[as] || 'application/octet-stream' }));
     a.href = u; a.download = `${stem}-${t.suffix}.${as}`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); say(t.saved);
   }
-  function back() { stop(); ph = null; view = 'edit'; focusWin(); }
+  function back() { if (job) { ctl.abort(); eng = null; job = ''; } stop(); ph = null; warn = ''; view = 'edit'; focusWin(); }
 
   /* ---- pointer and keys ---- */
   const secPx = () => MAX / (frame!.offsetWidth - 2);
@@ -234,6 +245,7 @@
   });
 
   const pct = $derived(Math.round((eng ?? p) * 100)), rest = $derived(D - A < MAX ? D - A : 0);
+  const pc = (n: number) => (lang === 'tr' ? `%${n}` : `${n}%`);
   const line = $derived(busy ? (eng != null ? put(t.got, { a: num(eng * mb), b: num(mb, 0) }) : '') : before != null ? put(t.moved, { t: clock(A) }) : ph != null ? `${playing ? t.playing : t.stopped} · ${clock(ph)}` : hint || t.hint);
   const fmts = ['MP3', 'M4A', 'WAV', 'FLAC', 'OGG', 'WMA', 'AIFF', `MP4 (${t.video})`];
 </script>
@@ -293,7 +305,7 @@
       {@render stepper('rt-l', t.length, true, t.lenDn, t.lenUp)}
       {@render fade(t.fadeIn, 'rt-in', fin, fout, (v) => (fin = v))}
       {@render fade(t.fadeOut, 'rt-out', fout, fin, (v) => (fout = v))}
-      <div class="fs"><label class="lbl" for="rt-v">{t.vol}</label><div class="vol"><input id="rt-v" type="range" min="10" max="100" step="5" value={vol} oninput={(e) => (vol = +e.currentTarget.value)} aria-valuetext={vol === 100 ? t.volFull : put(t.volText, { n: vol })} /><output for="rt-v">{lang === 'tr' ? `%${vol}` : `${vol}%`}</output></div></div>
+      <div class="fs"><label class="lbl" for="rt-v">{t.vol}</label><div class="vol"><input id="rt-v" type="range" min="10" max="100" step="5" value={vol} oninput={(e) => (vol = +e.currentTarget.value)} aria-valuetext={vol === 100 ? t.volFull : put(t.volText, { n: vol })} /><output for="rt-v">{pc(vol)}</output></div></div>
       <fieldset class="fs"><legend class="lbl">{t.phone}</legend><div class="opt">{#each ['iPhone', 'Android'] as const as v}<label><input type="radio" name="rt-phone" checked={v === phone} onchange={() => (phone = v)} /><span>{v}</span></label>{/each}</div></fieldset>
     </div>
     <p class="nt mt">{fmt} · ≈{size(L * 24000)} MB</p>
@@ -305,6 +317,10 @@
     <div class="res"><div><p class="done">{@render ic('done-16')}<span aria-hidden="true">{t.signed}</span><span class="sr">{t.signedFull}</span></p><h2 tabindex="-1" bind:this={heading}>{t.ready}</h2>
         <div class="sv"><button class="btn prim" onclick={() => save(fmt.toLowerCase())}>{put(t.save, { f: fmt })}</button>{@render playBtn()}</div>
         {#if phone === 'iPhone'}<p class="nt alt"><button class="lk" onclick={() => save('m4r')}>{t.m4r}</button> {t.m4rNote}</p>{/if}
+        <div class="fm">{#each ['MP3', 'WAV'] as f}{#if f !== fmt}<button class="lk" id="rt-{f}" aria-disabled={job === f} onclick={() => extra(f)}>{put(t.save, { f })}</button>{/if}{/each}</div>
+        {#if warn}<p class="ms">{@render ic('error-16')}<span>{warn}</span></p>
+        {:else if job}<p class="nt fmn"><span role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label={eng != null ? t.engine : t.making}>{eng != null ? t.engine : `${job} · ${t.making}`} {pc(pct)}</span><button class="lk" onclick={halt}>{t.cancel}</button></p>
+        {:else}<p class="nt fmn">{t.wavNote}</p>{/if}
         <button class="btn quiet bk" onclick={back}>{t.back}</button></div>
       <div>{@render steps(phone === 'iPhone' ? t.iphone : t.android)}</div></div>
   {:else if view === 'error'}
@@ -385,7 +401,7 @@
   @media (prefers-reduced-motion:reduce){ .res{ animation:none; } }
   .done{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 var(--s3) 0 10px; border-radius:14px; background:var(--c-accent); color:var(--c-on-accent); font:500 var(--text-sm)/1 var(--font-ui); }
   .res h2, .er h2{ font:500 var(--h3)/var(--lh-h3) var(--font-ui); letter-spacing:var(--tracking-heading); max-width:22ch; } .res h2{ margin-top:var(--s3); } .res h2:focus, .er h2:focus{ outline:0; }
-  .sv{ display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); } .alt{ margin-top:var(--s4); } .bk{ margin:var(--s4) 0 0 calc(var(--s3) * -1); }
+  .sv{ display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); } .alt{ margin-top:var(--s4); } .fm{ display:flex; flex-wrap:wrap; gap:var(--s5); margin-top:var(--s5); } .fmn{ display:flex; gap:var(--s4); margin-top:var(--s3); font-feature-settings:"tnum"; } .lk[aria-disabled="true"]{ color:var(--c-ink-3); cursor:default; } .bk{ margin:var(--s4) 0 0 calc(var(--s3) * -1); }
   .h4{ font:500 var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); max-width:none; } .sub{ margin-top:var(--s1); } .stn{ margin:var(--s4) 0 0 var(--s5); }
   .stl{ display:grid; gap:var(--s3); margin-top:var(--s4); counter-reset:n; font:400 var(--text-md)/1.5 var(--font-ui); } .stl li{ display:grid; grid-template-columns:24px minmax(0,1fr); counter-increment:n; } .stl li::before{ content:counter(n); font-weight:500; color:var(--c-ink-3); font-feature-settings:"tnum"; }
   @media (min-width:1024px){ .res{ grid-template-columns:5fr 6fr; gap:var(--s9); padding-bottom:var(--s2); } }
