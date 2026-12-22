@@ -317,7 +317,8 @@
 <style>
   /* zil-sesi-v1 stil.css; colours, type, .btn, .fig, .lbl, .lead come from the site's shared sheets */
   p, ol, ul, fieldset{ margin:0; padding:0; border:0; min-width:0; } ol, ul{ list-style:none; } p, li{ max-width:none; }
-  .nm{ font:500 var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); overflow-wrap:anywhere; } .nr .nm{ display:flex; align-items:flex-end; } .nm span{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; } .nm span + span{ flex:none; max-width:50%; color:var(--c-ink-3); }
+  .nm{ font:500 var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); overflow-wrap:anywhere; } .nm span + span{ color:var(--c-ink-3); }
+  @media (max-width:767px){ .nr .nm{ display:flex; align-items:flex-end; } .nm span{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; } .nm span + span{ flex:none; max-width:50%; } }
   .fig{ margin-left:-.03em; flex:none; } .fig b{ font-weight:inherit; } .fig b .u, .in .u{ margin-left:.08em; }
   .nt{ font:400 var(--text-sm)/1.4 var(--font-ui); color:var(--c-ink-2); }
   .btn{ -webkit-tap-highlight-color:transparent; } .btn[aria-disabled="true"]{ cursor:default; color:var(--c-ink-3); border-color:var(--c-line); }
