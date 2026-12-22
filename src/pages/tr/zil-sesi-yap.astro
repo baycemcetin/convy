@@ -1,10 +1,11 @@
 ---
-// Zil sesi yap (PLAN zil-sesi-2026-12-22). Bölünme denemesi iskeleti: noindex, sitemap'te ve SW sayfa listesinde yok.
+// Ringtone maker / Zil sesi yap (PLAN + 04-design/zil-sesi-v1). Not published yet: noindex, not in the sitemap, the SW page list or the nav.
 import Content from '../../layouts/Content.astro';
 import Ringtone from '../../components/Ringtone.svelte';
+import { ringtone } from '../../i18n/ringtone';
 const alt = { en: '/ringtone-maker/', tr: '/tr/zil-sesi-yap/' };
+const t = ringtone('tr');
 ---
-<Content lang="tr" title="Zil sesi yap | Convy" alt={alt} noindex>
-  <header class="panel dhero"><h1>Zil sesi yap</h1></header>
-  <Ringtone lang="tr" client:idle />
+<Content lang="tr" title={t.title} description={t.desc} alt={alt} noindex>
+  <Ringtone lang="tr" t={t} client:load />
 </Content>

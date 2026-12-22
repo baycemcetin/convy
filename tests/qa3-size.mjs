@@ -11,7 +11,7 @@ function walk(file) {
   const s = src.toString(); for (const m of s.matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[^'"()]*?from\s*)?["']([^"']+\.js)["']/g)) if (m[1].startsWith('.') || m[1].startsWith('/')) walk(m[1].startsWith('/') ? join(root, m[1]) : resolve(dirname(file), m[1]));
 }
 // Ringtone pages (PLAN zil-sesi 2026-12-22): own ceiling, measured the same way (runtime + shared chunks + island).
-const RINGTONE = 29000; // provisional: runtime chunk ~17 200 + island own code ≤12 000 (PLAN §3 estimate)
+const RINGTONE = 27000; // measured 2026-12-22: 26 060 = Svelte runtime 16 830 + shared 440 + island 8 780; ~900 B left for copy or small fixes
 for (const [page, budget] of [['index.html', BUDGET], ['tr/index.html', BUDGET], ['ringtone-maker/index.html', RINGTONE], ['tr/zil-sesi-yap/index.html', RINGTONE]]) {
   seen.clear(); const html = readFileSync(join(root, page), 'utf8');
   const urls = new Set([...html.matchAll(/(?:src|href)="(\/[^"]+\.js)"/g)].map((m) => m[1]));
