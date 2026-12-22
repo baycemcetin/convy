@@ -15,23 +15,28 @@ const dir = mkdtempSync(join(tmpdir(), 'rt-')), F = (n) => join(dir, n), ff = (.
 const bad = [], ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) bad.push(m); };
 const near = (a, b, d) => Math.abs(a - b) <= d;
 
-ff('-f', 'lavfi', '-i', 'aevalsrc=0.5*sin(2*PI*(200*t+5*t*t)):s=44100:d=90', '-ac', '2', F('song.wav'));
+ff('-f', 'lavfi', '-i', 'aevalsrc=0.5*sin(2*PI*(200*t+5*t*t)):s=44100:d=90', '-af', 'pan=stereo|c0=c0|c1=c0', F('song.wav'));
 for (const [n, ...a] of [['song.mp3'], ['song.m4a'], ['song.flac'], ['song.ogg', '-c:a', 'vorbis', '-strict', '-2'], ['song.wma'], ['song.aiff']]) ff('-i', F('song.wav'), ...a, F(n));
 ff('-f', 'lavfi', '-i', 'color=c=gray:s=160x90:d=20', '-i', F('song.wav'), '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', F('clip.mp4'));
 ff('-f', 'lavfi', '-i', 'color=c=gray:s=160x90:d=5', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', F('mute.mp4'));
 ff('-i', F('song.wav'), '-t', '0.4', F('click.wav')); ff('-i', F('song.wav'), '-t', '18.4', F('bell.wav'));
 ff('-f', 'lavfi', '-i', 'sine=f=300:r=8000:d=960', F('long.flac')); ff('-i', F('long.flac'), '-ac', '1', '-ar', '16000', F('long.wma'));
+ff('-f', 'lavfi', '-i', 'aevalsrc=0.5*sin(2*PI*300*t):s=44100:d=40', F('mono.wav')); ff('-i', F('mono.wav'), F('mono.aiff')); ff('-i', F('song.wav'), '-t', '0.97', F('near1.wav'));
 writeFileSync(F('tune.mid'), 'MThd'); writeFileSync(F('broken.mp3'), Buffer.alloc(4000, 7));
 
 /** length (container), format, RMS of a window in dB, pitch at a moment */
 const len = (f) => +run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
 const af = (f) => (platform() === 'darwin' ? +/estimated duration: ([\d.]+)/.exec(run('afinfo', [f]).toString())[1] : len(f));
-const pcm = (f) => { const b = run('ffmpeg', ['-v', 'error', '-i', f, '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+// left channel as it is: `-ac 1` would add 3 dB to two equal channels
+const pcm = (f) => { const b = run('ffmpeg', ['-v', 'error', '-i', f, '-af', 'pan=mono|c0=c0', '-ar', '44100', '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const db = (x, t, w = 0.05) => { const s = x.subarray(Math.round((t - w / 2) * 44100), Math.round((t + w / 2) * 44100)); return 20 * Math.log10(Math.sqrt(s.reduce((a, v) => a + v * v, 0) / s.length)); };
 const hz = (x, t) => { const s = x.subarray(Math.round((t - 0.25) * 44100), Math.round((t + 0.25) * 44100)); let n = 0; for (let i = 1; i < s.length; i++) if (s[i - 1] < 0 && s[i] >= 0) n++; return n / 0.5; };
 
 const page0 = (l) => `${BASE}${l === 'tr' ? '/tr/zil-sesi-yap/' : '/ringtone-maker/'}`;
-async function start(ctx, l) { const p = await ctx.newPage(); p.errs = []; p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); p.on('pageerror', (e) => p.errs.push(String(e))); await p.goto(page0(l)); await p.waitForFunction(() => window.__convyReady); await p.evaluate(() => document.fonts.ready); return p; }
+// what the page plays: an analyser on whatever reaches the speakers
+const tap = () => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (n, ...r) { if (n === this.context.destination) { window.__an = this.context.createAnalyser(); window.__an.fftSize = 16384; c.call(this, window.__an); } return c.call(this, n, ...r); }; };
+const heard = (p) => p.evaluate(() => { const d = new Float32Array(16384); window.__an.getFloatTimeDomainData(d); return 10 * Math.log10(d.reduce((a, v) => a + v * v, 0) / d.length); });
+async function start(ctx, l) { const p = await ctx.newPage(); await p.addInitScript(tap); p.errs = []; p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); p.on('pageerror', (e) => p.errs.push(String(e))); await p.goto(page0(l)); await p.waitForFunction(() => window.__convyReady); await p.evaluate(() => document.fonts.ready); return p; }
 const T = { en: ringtone('en'), tr: ringtone('tr') };
 const pick = (p, f) => p.setInputFiles('[data-testid=pick]', F(f));
 const win = (p) => p.locator('.win'), start_ = async (p) => +(await win(p).getAttribute('aria-valuenow')), length_ = async (p) => +(await p.locator('.hn').getAttribute('aria-valuenow'));
@@ -73,6 +78,14 @@ for (const name of NAMES) {
   await p.getByRole('radio', { name: 'Android' }).check(); await make(p, t); s = await save(p, 'Save as MP3', `${name}-30.mp3`); ok(len(s.f) <= 30 && af(s.f) <= 30 && len(s.f) >= 29.95, say(`MP3 30: ffprobe ${len(s.f)} afinfo ${af(s.f)}`));
   await btn(p, t.back).click(); await l.fill('24.5'); await l.press('Enter'); await p.locator('#rt-v').fill('50'); for (const f of ['rt-in', 'rt-out']) await p.locator(`input[name=${f}]`).first().check();
   await make(p, t); s = await save(p, 'Save as MP3', `${name}-24.mp3`); x = pcm(s.f); ok(near(len(s.f), 24.5, 0.06), say(`MP3 24.5: ${len(s.f)}`)); ok(near(db(x, 12) - 20 * Math.log10(0.5 / Math.SQRT2), -6, 1) && near(db(x, 0.3), db(x, 12), 1), say(`50 % = ${(db(x, 12) + 9).toFixed(1)} dB, no fade is flat`));
+  // mono recordings (voice notes): the file is as loud as the source and as what Play gives; AIFF goes through the engine's WAV first
+  for (const [f, phone, as] of [['mono.wav', 'iPhone', 'M4A'], ['mono.aiff', 'Android', 'MP3']]) {
+    await pick(p, f); await p.locator('.nm', { hasText: f }).waitFor(); await editing(p); await btn(p, t.play).click(); await p.waitForTimeout(2500); const h = await heard(p); await btn(p, t.stop).click();
+    await p.getByRole('radio', { name: phone }).check(); await make(p, t); s = await save(p, `Save as ${as}`, `${name}-mono.${as.toLowerCase()}`); const v = db(pcm(s.f), 15, 1);
+    ok(near(h, -9.03, 0.3) && near(v, -9.03, 0.3), say(`${f} (source -9.0 dB): heard ${h.toFixed(1)}, ${as} ${v.toFixed(1)} dB`));
+  }
+  await pick(p, 'song.wav'); await p.locator('.nm', { hasText: 'song.wav' }).waitFor(); await editing(p); await a.fill('5:00'); await a.press('Enter'); ok((await start_(p)) === 89 && (await p.locator('.ms').innerText()).includes('1:29.0') && (await a.inputValue()) === '1:29.0', say(`start past the end: "${await p.locator('.ms').innerText()}"`));
+  await a.fill('62.4'); await a.press('Enter'); ok((await win(p).getAttribute('aria-valuetext')) === '1 minute 2.4 seconds', say(await win(p).getAttribute('aria-valuetext'))); await l.fill('24.5'); await l.press('Enter'); await make(p, t);
   // stop while making
   await btn(p, t.back).click(); await btn(p, t.make).click(); await btn(p, t.stop).click(); ok(await win(p).isVisible(), say('Stop while making returns to editing'));
   // pointer
@@ -86,9 +99,10 @@ for (const name of NAMES) {
   ok(reqs.every((q) => q.method() === 'GET' && (q.url().startsWith(BASE) || /^(blob|data):/.test(q.url()))), say(`network: ${reqs.length} requests, all GET to this site`));
 
   // formats, then files that can't be used
-  for (const f of ['song.mp3', 'song.m4a', 'song.flac', 'song.ogg', 'song.wma', 'song.aiff', 'clip.mp4', 'bell.wav']) { await pick(p, f); await p.locator('.in').waitFor({ state: 'attached', timeout: 2000 }).catch(() => {}); await p.waitForFunction(() => document.querySelector('.win, .er'), null, { timeout: 90000 }); ok((await win(p).count()) === 1 && (await p.locator('.nm').innerText()) === f, say(`opens ${f}, max ${await p.locator('.hn').getAttribute('aria-valuemax').catch(() => '-')} s`)); }
+  for (const f of ['song.mp3', 'song.m4a', 'song.flac', 'song.ogg', 'song.wma', 'song.aiff', 'clip.mp4', 'bell.wav']) { await pick(p, f); await p.locator('.in').waitFor({ state: 'attached', timeout: 2000 }).catch(() => {}); await p.waitForFunction(() => document.querySelector('.win, .er'), null, { timeout: 90000 }); ok((await win(p).count()) === 1 && (await p.locator('.nm').textContent()) === f, say(`opens ${f}, max ${await p.locator('.hn').getAttribute('aria-valuemax').catch(() => '-')} s`)); }
   ok((await length_(p)) === 18.4 && (await p.locator('.hr').innerText()).includes(t.whole), say('short file: its own length, "the whole file"'));
-  for (const [f, e] of [['tune.mid', 'format'], ['click.wav', 'short'], ['broken.mp3', 'broken'], ['mute.mp4', 'silent'], ['long.flac', 'long'], ['long.wma', 'long']]) { await pick(p, f); const h = p.locator('.er h2', { hasText: t.err[e][0] }); await h.waitFor({ timeout: 90000 }).catch(() => {}); ok((await h.count()) === 1 && (await h.evaluate((n) => n === document.activeElement)), say(`${f}: "${(await p.locator('.er').innerText().catch(() => 'no error')).split('\n').slice(0, 3).join(' ')}"`)); await p.waitForTimeout(60); }
+  for (const [f, e] of [['tune.mid', 'format'], ['click.wav', 'short'], ['near1.wav', 'short'], ['broken.mp3', 'broken'], ['mute.mp4', 'silent'], ['long.flac', 'long'], ['long.wma', 'long']]) { await pick(p, f); const h = p.locator('.er h2', { hasText: t.err[e][0] }); await h.waitFor({ timeout: 90000 }).catch(() => {}); ok((await h.count()) === 1 && (await h.evaluate((n) => n === document.activeElement)), say(`${f}: "${(await p.locator('.er').innerText().catch(() => 'no error')).split('\n').slice(0, 3).join(' ')}"`)); await p.waitForTimeout(60);
+    if (f === 'near1.wav') ok((await p.locator('.why').innerText()).includes('0.9 seconds') && (await p.locator('.hr b').innerText()).startsWith('0.9'), say('0.97 s reads 0.9, never 1.0')); }
   ok(!p.errs.length, say(`console errors: ${p.errs.join(' | ') || 0}`)); await ctx.close();
 
   // engine can't be downloaded: the selection survives, then Try again works
@@ -114,6 +128,8 @@ for (const l of ['tr', 'en']) for (const w of [320, 390, 1280]) for (const theme
   await check('empty'); await pick(p, 'song.wav'); await editing(p); await p.locator('#rt-a').fill('62.4'); await p.locator('#rt-a').press('Enter'); await p.locator('#rt-l').fill('24.5'); await p.locator('#rt-l').press('Enter'); await check('edit');
   if (w < 700) await p.screenshot({ path: join(OUT, `edit-fold-${w}-${theme}-${l}.png`) });
   await btn(p, t.play).click(); await p.waitForTimeout(900); await btn(p, t.here).click(); await check('playing'); await btn(p, t.stop).click(); await make(p, t); await check('done');
+  await p.setInputFiles('[data-testid=pick]', { name: 'Uzun Bir Şarkı Adı ve Sanatçı - Canlı Kayıt Remastered 2024 Deluxe Edition (Official Audio) [HQ].wav', mimeType: 'audio/wav', buffer: readFileSync(F('song.wav')) }); await editing(p);
+  const nm = await p.locator('.nm').evaluate((e) => ({ lines: Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)), ext: e.lastElementChild.scrollWidth <= e.lastElementChild.clientWidth + 1 && e.lastElementChild.offsetWidth > 20 })); ok(nm.lines <= 2 && nm.ext, `${l} ${w} ${theme} long name: ${nm.lines} lines, extension in view`); await check('long');
   await pick(p, 'click.wav'); await p.locator('.er').waitFor(); await check('error'); ok(!p.errs.length, `${l} ${w} ${theme} console ${p.errs.join(' | ') || 0}`); await ctx.close();
 }
 await b.close();

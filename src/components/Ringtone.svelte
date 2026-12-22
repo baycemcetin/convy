@@ -12,6 +12,8 @@
   const MAX = 30, MIN = 1, MAX_IN = 900, RATE = 20; // seconds; RATE = waveform values per second
   const KNOWN = /\.(mp3|m4[abrv]|aac|wav|flac|og[gav]|opus|wma|aiff?|aifc|caf|ac3|amr|3gp|mka|mkv|mp4|mov|webm|avi|wmv|mpe?g|ts)$/i;
   const FADES = [0, 0.5, 1, 2];
+  // always two channels; `-ac 2` would spread a mono recording 3 dB quieter. pan skips the names a layout lacks: mono has only FC, stereo FL and FR
+  const STEREO = 'aformat=channel_layouts=mono|stereo,pan=stereo|c0=FL+FC|c1=FR+FC';
   type Err = keyof RingtoneCopy['err'];
 
   let view = $state<'empty' | 'reading' | 'edit' | 'making' | 'done' | 'error'>('empty');
@@ -36,7 +38,7 @@
   const put = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w)\}/g, (_, k) => String(v[k]));
   const num = (n: number, k = 1) => (lang === 'tr' ? n.toFixed(k).replace('.', ',') : n.toFixed(k));
   const clock = (x: number) => { x = r1(x); const m = Math.floor(x / 60), s = r1(x - m * 60); return `${m}:${s < 10 ? '0' : ''}${num(s)}`; };
-  const words = (x: number) => { x = r1(x); const m = Math.floor(x / 60); return `${m ? `${m} ${t.min} ` : ''}${num(r1(x - m * 60))} ${t.sec}`; };
+  const words = (x: number) => { x = r1(x); const m = Math.floor(x / 60); return `${m ? `${m} ${m > 1 ? t.min : t.min1} ` : ''}${num(r1(x - m * 60))} ${t.sec}`; };
   const parse = (s: string) => { const m = /^\s*(?:(\d+):)?(\d+(?:[.,]\d+)?)\s*$/.exec(s); return m ? +(m[1] || 0) * 60 + +m[2].replace(',', '.') : null; };
   const size = (b: number) => num(Math.max(0.1, b / 1e6));
   const say = (s: string) => { said = ''; requestAnimationFrame(() => (said = s)); };
@@ -71,7 +73,7 @@
       try {
         const { ffmpegConvert } = await import('../engines/ffmpeg');
         const wav = await ffmpegConvert(f, 'wav', 'a.wav', { size: (n) => (mb = n / 1e6), engine: (x) => { got = x; slow(x); }, log: (m) => (log += m) }, sig,
-          { pre: [], args: ['-map', '0:a:0', '-vn', '-t', String(MAX_IN + 1), '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le'] });
+          { pre: [], args: ['-map', '0:a:0', '-vn', '-t', String(MAX_IN + 1), '-af', STEREO, '-ar', '44100', '-c:a', 'pcm_s16le'] });
         const b = new Blob([wav as BlobPart], { type: 'audio/wav' }); // decoded from the bytes: WebKit can't read a blob over ~128 MB back
         buf = await decode(wav.buffer as ArrayBuffer); if (sig.aborted) return;
         await load(setUrl(b)); cut = buf.duration > MAX_IN;
@@ -80,13 +82,13 @@
     }
     if (buf.duration > MAX_IN) return fail('long', cut ? '15+' : String(Math.ceil(buf.duration / 60)));
     peaks = level(buf); D = buf.duration; A = V = 0; want = MAX; fin = 0.5; fout = 2; vol = 100;
-    if (D < MIN) return fail('short', num(D));
+    if (D < MIN) return fail('short', num(down(D)));
     fit(); view = 'edit'; focusWin();
   }
-  // loudness (RMS) per 1/RATE s, scaled to the loudest: peaks alone draw most songs as a solid block. || 0: Chromium handed back a NaN sample once in tests
+  // loudness (RMS) per 1/RATE s, scaled to the loudest: peaks alone draw most songs as a solid block. < 9 skips the NaN and infinite samples Chromium rarely hands back (seen in tests as NaN bars)
   function level(b: AudioBuffer) {
     const n = Math.ceil(b.duration * RATE), step = b.sampleRate / RATE, o = new Float32Array(n);
-    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) { let s = 0; const e = Math.min(d.length, Math.floor((i + 1) * step)); for (let j = Math.floor(i * step); j < e; j++) s += d[j] * d[j] || 0; o[i] = Math.max(o[i], Math.sqrt(s / Math.max(1, e - Math.floor(i * step)))); } }
+    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) { let s = 0; const e = Math.min(d.length, Math.floor((i + 1) * step)); for (let j = Math.floor(i * step); j < e; j++) s += Math.abs(d[j]) < 9 ? d[j] * d[j] : 0; o[i] = Math.max(o[i], Math.sqrt(s / Math.max(1, e - Math.floor(i * step)))); } }
     const top = o.reduce((a, x) => Math.max(a, x), 0) || 1; return o.map((x) => x / top);
   }
   // the engine line shows only for a real download: from the saved copy it is read in a moment
@@ -142,11 +144,11 @@
     ctl = new AbortController(); const sig = ctl.signal, mp3 = fmt === 'MP3'; let got = 0;
     // MP3 frames pad the end: 29.95 s still reads as <= 30.0 s in players (measured with ffprobe and afinfo)
     const d = mp3 ? Math.min(L, 29.95) : L;
-    const af = [fin && `afade=t=in:st=0:d=${fin}`, fout && `afade=t=out:st=${r1(L - fout) - (L - d)}:d=${fout}`, vol < 100 && `volume=${vol / 100}`].filter(Boolean).join(',');
+    const af = [STEREO, fin && `afade=t=in:st=0:d=${fin}`, fout && `afade=t=out:st=${r1(L - fout) - (L - d)}:d=${fout}`, vol < 100 && `volume=${vol / 100}`].filter(Boolean).join(',');
     try {
       const { ffmpegConvert } = await import('../engines/ffmpeg');
       const bytes = await ffmpegConvert(file, '', mp3 ? 'a.mp3' : 'a.m4a', { size: (n) => (mb = n / 1e6), engine: (x) => { got = x; slow(x); }, time: (s) => { if (s > 0) p = clamp(s / d, p, 1); } }, sig,
-        { pre: ['-ss', String(A), '-t', String(d)], args: ['-map', '0:a:0', '-vn', '-map_metadata', '-1', ...(af ? ['-af', af] : []), '-ac', '2', ...(mp3 ? ['-ar', '44100', '-c:a', 'libmp3lame', '-q:a', '2'] : ['-c:a', 'aac', '-b:a', '192k'])] });
+        { pre: ['-ss', String(A), '-t', String(d)], args: ['-map', '0:a:0', '-vn', '-map_metadata', '-1', '-af', af, '-ar', '44100', ...(mp3 ? ['-c:a', 'libmp3lame', '-q:a', '2'] : ['-c:a', 'aac', '-b:a', '192k'])] });
       if (sig.aborted) return;
       out = bytes; retry = false; view = 'done'; say(t.ready); tick().then(() => heading?.focus({ preventScroll: true }));
     } catch { if (!sig.aborted) { view = 'edit'; retry = true; warn = got < 1 || !navigator.onLine ? t.engineErr : t.makeErr; say(warn); } } finally { if (!sig.aborted) eng = null; }
@@ -181,9 +183,10 @@
     if (!d || (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;
     e.preventDefault(); wheel += d * secPx(); const n = Math.trunc(wheel * 10) / 10; if (n) { wheel -= n; setA(A + n); }
   }
+  // Enter handles the field itself; the change event some browsers send right after must not clear the message
   function typed(el: HTMLInputElement, len: boolean) {
     const v = parse(el.value);
-    if (v == null) { warn = t.badTime; say(warn); } else if (len) { if (v !== L) setL(v); warn = ''; } else { if (r1(v) !== A) setA(v); warn = ''; }
+    if (v == null) { warn = t.badTime; say(warn); } else if (len) { if (v !== L) setL(v); warn = ''; } else { if (r1(v) !== A) setA(v); warn = v > maxA ? put(t.late, { t: clock(maxA) }) : ''; if (warn) say(warn); }
     el.value = len ? num(L) : clock(A);
   }
   function fieldKey(e: KeyboardEvent, len: boolean) {
@@ -241,7 +244,7 @@
 {#snippet steps(o: RingtoneCopy['iphone'])}<h3 class="h4">{o.h}</h3><p class="nt sub">{o.sub}</p><ol class="stl">{#each o.steps as s}<li><span>{s}</span></li>{/each}</ol><p class="nt stn">{o.note}</p>{/snippet}
 {#snippet playBtn()}<button class="btn play" aria-disabled={busy} onclick={toggle}>{playing ? t.stop : t.play}</button>{/snippet}
 {#snippet stepper(id: string, name: string, len: boolean, dn: string, up: string)}
-  <div class="fs"><label class="lbl" for={id}>{name}</label><div class="stp"><button class="ib" aria-label={dn} onpointerdown={(e) => press(e, len, -0.1)} onclick={() => click(len, -0.1)}>−</button><input {id} inputmode="decimal" autocomplete="off" value={len ? num(L) : clock(A)} onchange={(e) => typed(e.currentTarget, len)} onkeydown={(e) => fieldKey(e, len)} /><button class="ib" aria-label={up} onpointerdown={(e) => press(e, len, 0.1)} onclick={() => click(len, 0.1)}>+</button></div></div>
+  <div class="fs"><label class="lbl" for={id}>{name}</label><div class="stp"><button class="ib" aria-label={dn} onpointerdown={(e) => press(e, len, -0.1)} onclick={() => click(len, -0.1)}>−</button><input {id} inputmode="decimal" autocomplete="off" value={len ? num(L) : clock(A)} onchange={(e) => { if (e.currentTarget.value !== (len ? num(L) : clock(A))) typed(e.currentTarget, len); }} onkeydown={(e) => fieldKey(e, len)} /><button class="ib" aria-label={up} onpointerdown={(e) => press(e, len, 0.1)} onclick={() => click(len, 0.1)}>+</button></div></div>
 {/snippet}
 {#snippet fade(name: string, id: string, val: number, other: number, on: (v: number) => void)}
   <fieldset class="fs"><legend class="lbl">{name}</legend><div class="opt four">{#each FADES as v}<label><input type="radio" name={id} checked={v === val} disabled={v + other > L} onchange={() => on(v)} /><span>{v ? `${num(v, v % 1 ? 1 : 0)} ${t.s}` : t.none}</span></label>{/each}</div></fieldset>
@@ -254,10 +257,10 @@
 
 <section class="box" bind:this={box} aria-label={t.region}>
   {#if view !== 'empty'}
-    <div class="hd"><div class="ad"><p class="lbl">{t.label}</p><div class="nr"><p class="nm">{view === 'done' ? `${stem}-${t.suffix}` : stem}<span>{view === 'done' ? `.${fmt.toLowerCase()}` : ext}</span></p>{#if editing}<button class="lk" onclick={() => input.click()}>{t.change}</button>{/if}</div></div>
+    <div class="hd"><div class="ad"><p class="lbl">{t.label}</p><div class="nr"><p class="nm"><span>{view === 'done' ? `${stem}-${t.suffix}` : stem}</span><span>{view === 'done' ? `.${fmt.toLowerCase()}` : ext}</span></p>{#if editing}<button class="lk" onclick={() => input.click()}>{t.change}</button>{/if}</div></div>
       {#if view !== 'error' || err === 'short'}<div class="hr" class:wait={view === 'reading'}>
         {#if busy}<p class="fig" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label={eng != null ? t.engine : t.making}>{#if lang === 'tr'}<span class="u">%</span>{pct}{:else}{pct}<span class="u">%</span>{/if}</p><p class="nt">{eng != null ? t.engine : t.making}</p>
-        {:else}<p class="fig"><span class="sr">{put(t.chosen, { a: num(err === 'short' && view === 'error' ? D : L), b: num(maxL) })}</span><b aria-hidden="true">{num(view === 'error' ? D : L)}<span class="u">{t.s}</span></b></p>
+        {:else}<p class="fig"><span class="sr">{put(t.chosen, { a: num(err === 'short' && view === 'error' ? down(D) : L), b: num(maxL) })}</span><b aria-hidden="true">{num(view === 'error' ? down(D) : L)}<span class="u">{t.s}</span></b></p>
           {#if view === 'done'}<p class="nt">{fmt} · {size(out!.length)} MB</p>{:else if editing}<p class="nt">{D < MAX && !A && L === maxL ? t.whole : put(t.upTo, { n: num(maxL).replace(/[.,]0$/, '') })}</p>{/if}{/if}
       </div>{/if}</div>
   {/if}
@@ -280,7 +283,7 @@
   {:else if view === 'done'}<div class="ip" aria-hidden="true">{#if L >= 6}<p class="nt">0:00</p>{/if}<p class="nt tk" style:--n={L}>{clock(L)}</p></div>
   {:else if editing || busy}
     <div class="ip"><p class="nt line">{line}</p>{#if before != null && editing}<button class="lk" onclick={undo}>{t.undo}</button>{/if}
-      {#if !(before != null && vw < 360) && !(rest && rest < (vw < 360 ? 22 : vw < 768 ? 17 : 8))}<p class="nt" class:r={!rest} class:tk={rest} style:--n={rest || null}>{rest ? clock(D) : `30 ${t.s}`}</p>{/if}</div>
+      {#if !(before != null && vw < 360) && !(rest && rest < (vw < 360 ? 22 : vw < 768 ? 17 : 8))}<p class="nt" class:r={!rest} class:tk={rest} style:--n={rest || null}>{rest ? clock(down(D)) : `30 ${t.s}`}</p>{/if}</div>
     <p class="sr" id="rt-keys">{t.keys}</p>
     <div class="ov" class:off={busy} aria-hidden="true" onpointerdown={(e) => drag(e, dragAll)}><svg viewBox="0 0 {Z || 1} 32"><path class="dis" d={strip.dis} /><path class="son" d={strip.son} /></svg><i class="ovw" style:left="{(A / D) * 100}%" style:width="{(L / D) * 100}%"></i>{#if ph != null && editing}<i class="pl2" style:left="{(ph / D) * 100}%"></i>{/if}</div>
     <div class="ct" inert={busy}>
@@ -314,7 +317,7 @@
 <style>
   /* zil-sesi-v1 stil.css; colours, type, .btn, .fig, .lbl, .lead come from the site's shared sheets */
   p, ol, ul, fieldset{ margin:0; padding:0; border:0; min-width:0; } ol, ul{ list-style:none; } p, li{ max-width:none; }
-  .nm{ font:500 var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); overflow-wrap:anywhere; } .nm span{ color:var(--c-ink-3); }
+  .nm{ font:500 var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); overflow-wrap:anywhere; } .nr .nm{ display:flex; align-items:flex-end; } .nm span{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; } .nm span + span{ flex:none; max-width:50%; color:var(--c-ink-3); }
   .fig{ margin-left:-.03em; flex:none; } .fig b{ font-weight:inherit; } .fig b .u, .in .u{ margin-left:.08em; }
   .nt{ font:400 var(--text-sm)/1.4 var(--font-ui); color:var(--c-ink-2); }
   .btn{ -webkit-tap-highlight-color:transparent; } .btn[aria-disabled="true"]{ cursor:default; color:var(--c-ink-3); border-color:var(--c-line); }
@@ -370,6 +373,7 @@
   .acts{ display:flex; align-items:center; gap:var(--s3); margin-top:var(--s5); } .acts .btn{ min-width:0; }
   @media (min-width:768px){ .acts .play{ min-width:88px; } .acts .main{ min-width:132px; } }
   @media (max-width:767px){ :global(html.rt-edit){ scroll-padding-bottom:156px; } .acts{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--s2); margin:var(--s4) calc(var(--pad) * -1) calc(var(--s5) * -1); padding:var(--s3) var(--pad) var(--s4); background:var(--c-surface); border-top:1px solid var(--c-line); } .acts .btn{ padding:0 var(--s2); } .acts .main{ grid-column:1 / -1; } .acts .nt{ display:none; } .acts.one{ position:static; border:0; grid-template-columns:1fr; } }
+  @media (max-width:359px){ .acts{ grid-template-columns:minmax(0,1fr) minmax(0,2fr); } }
   @media (max-height:480px){ .acts{ position:static; } :global(html.rt-edit){ scroll-padding-bottom:24px; } }
 
   .res{ display:grid; gap:var(--s6); margin-top:var(--s5); animation:rt-in var(--d-enter) var(--ease-turn); } @keyframes rt-in{ from{ opacity:0; transform:translateY(8px); } }
@@ -386,6 +390,6 @@
   .fmt{ display:flex; flex-wrap:wrap; gap:var(--s2); margin:var(--s3) 0; } .fmt li{ padding:6px 10px; border:1px solid var(--c-line); border-radius:var(--r-ctl); font:500 var(--text-sm)/1.3 var(--font-ui); }
   @media (min-width:1024px){ .er{ grid-template-columns:7fr 5fr; gap:var(--s9); padding-bottom:var(--s3); } .yan{ align-self:end; } } @media (max-width:767px){ .er .btn{ width:100%; } }
 
-  .ek{ padding:var(--s9) 0 0; } .ek > h2{ max-width:none; } .ek > .lead{ margin-top:var(--s3); } .ek2{ display:grid; gap:var(--s7); margin-top:var(--s6); } @media (min-width:768px){ .ek2{ grid-template-columns:1fr 1fr; gap:var(--s6); } }
-  @media (forced-colors:active){ .opt input:checked + span, .ln, .hn::before, .ovw, path{ forced-color-adjust:none; } }
+  .ek{ padding:var(--s9) 0 0; } .ek > h2{ max-width:none; } .ek > .lead{ margin-top:var(--s3); font-size:var(--text-md); line-height:var(--leading-body); letter-spacing:0; } .ek2{ display:grid; gap:var(--s7); margin-top:var(--s6); } @media (min-width:768px){ .ek2{ grid-template-columns:1fr 1fr; gap:var(--s6); } }
+  @media (forced-colors:active){ .opt input:checked + span, .ln, .hn::before, .ovw, path{ forced-color-adjust:none; } input[type=range]{ --c-line-strong:CanvasText; --c-ink:CanvasText; } }
 </style>
