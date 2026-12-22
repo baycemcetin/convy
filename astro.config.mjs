@@ -19,7 +19,9 @@ export default defineConfig({
   vite: {
     // ADA-BUTCE-ONERI 2026-12-18 · D: no modulepreload map in the client build (Astro overrides build.modulePreload, so it is set per
     // environment). Lazy chunks (jobs, DevicePanel) are warmed when idle anyway; first-load JS budget −138 B br.
-    plugins: [{ name: 'convy-headers', configureServer: headers() }, { name: 'convy-no-preload', configEnvironment: (name) => (name === 'client' ? { build: { modulePreload: false } } : undefined) }],
+    // ZIL-SESI 2026-12-22: a second island with import() splits Vite's preload helper out of the shared chunk (+179 B br on the home
+    // island). Grouping it with the Svelte runtime, which every island already loads, keeps it out of a new file: home 37 964 -> 37 929 B.
+    plugins: [{ name: 'convy-headers', configureServer: headers() }, { name: 'convy-no-preload', configEnvironment: (name) => (name === 'client' ? { build: { modulePreload: false, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'client', test: /[\\/]svelte[\\/]src[\\/]|preload-helper/ }] } } } } } : undefined) }],
     optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
     worker: { format: 'es' },
   },

@@ -1,0 +1,10 @@
+---
+// Ringtone maker (PLAN zil-sesi-2026-12-22). Skeleton for the bundle-split test: noindex, not in the sitemap or the SW page list.
+import Content from '../layouts/Content.astro';
+import Ringtone from '../components/Ringtone.svelte';
+const alt = { en: '/ringtone-maker/', tr: '/tr/zil-sesi-yap/' };
+---
+<Content lang="en" title="Ringtone maker | Convy" alt={alt} noindex>
+  <header class="panel dhero"><h1>Ringtone maker</h1></header>
+  <Ringtone lang="en" client:idle />
+</Content>
