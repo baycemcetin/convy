@@ -11,7 +11,8 @@ import { loadPairs } from '../content/publish';
 import { CATEGORIES, kindOf, linkText, pairUrl } from '../content/conversions';
 import { catIds, name, uniqueCount } from '../lib/format-table';
 import { motifSprite } from '../lib/motif';
-import { HOME, CHROME, sub } from '../i18n/site';
+import { HOME, CHROME, RING, sub } from '../i18n/site';
+import { ringtone } from '../i18n/ringtone';
 import type { Lang } from '../i18n';
 import '../styles/content.css'; // the one shared stylesheet every page loads (no extra CSS request)
 import cx from '../styles/cx.css?inline';
@@ -41,7 +42,7 @@ const shared = cats.reduce((s, x) => s + x.n, 0) > total; // some formats sit in
           ? <details class="cx-all"><summary class="cx-fmt"><span class="cx-shut">{first.join(' · ')} <span class="cx-n" aria-hidden="true">+{n - first.length}</span><span class="sr">{sub(fx.more, { m: n - first.length, n, k: word })}</span></span><span class="cx-n cx-open">{fx.fewer}</span></summary>
               <dl class="cx-io"><div><dt class="lbl">{fx.from}</dt><dd>{from.join(' · ')}</dd></div><div><dt class="lbl">{fx.to}</dt><dd>{to.join(' · ')}</dd></div></dl></details>
           : <p class="cx-fmt">{first.join(' · ')}</p>}
-        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}</ul> : <p class="small">{fx.rest} <a href={HOME[lang]}>{fx.open}</a></p>}
+        {ps.length ? <ul class="cx-chips">{ps.map((p) => <li><a href={pairUrl(p.c, lang)}>{linkText(p.c, lang)}</a></li>)}{k === 'audio' && <li><a href={RING[lang]}>{ringtone(lang).h1short}</a></li>}</ul> : <p class="small">{fx.rest} <a href={HOME[lang]}>{fx.open}</a></p>}
       </div>
     </article>
   ))}

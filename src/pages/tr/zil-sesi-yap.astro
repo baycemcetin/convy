@@ -1,11 +1,11 @@
 ---
-// Ringtone maker / Zil sesi yap (PLAN + 04-design/zil-sesi-v1). Not published yet: noindex, not in the sitemap, the SW page list or the nav.
+// Ringtone maker / Zil sesi yap (PLAN + 04-design/zil-sesi-v1). Linked from the hub's audio card and the footer.
 import Content from '../../layouts/Content.astro';
 import Ringtone from '../../components/Ringtone.svelte';
 import { ringtone } from '../../i18n/ringtone';
-const alt = { en: '/ringtone-maker/', tr: '/tr/zil-sesi-yap/' };
+import { RING } from '../../i18n/site';
 const t = ringtone('tr');
 ---
-<Content lang="tr" title={t.title} description={t.desc} alt={alt} noindex>
+<Content lang="tr" title={t.title} description={t.desc} alt={RING}>
   <Ringtone lang="tr" t={t} client:load />
 </Content>

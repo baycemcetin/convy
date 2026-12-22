@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { checkPage, checkSite, words } from '../src/content/pair-checks.ts';
-import { HOME_META } from '../src/i18n/site.ts';
+import { HOME_META, RING } from '../src/i18n/site.ts';
 import { licenseRows } from '../src/lib/licenses.ts';
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const run = (env, args) => execFileSync(args[0], args.slice(1), { env: { ...process.env, ...env }, stdio: 'pipe', encoding: 'utf8' });
@@ -47,6 +47,13 @@ ok(/Sitemap: https:\/\/useconvy\.com\/sitemap-index\.xml/.test(readFileSync('pub
 for (const f of ['dist/404.html', 'dist/tr/404.html']) { const h = readFileSync(f, 'utf8'); ok(/name="robots" content="noindex"/.test(h) && !/rel="canonical"|rel="alternate" hreflang/.test(h), `${f}: noindex, no canonical/hreflang`); }
 ok(/not_found_handling = "404-page"/.test(readFileSync('wrangler.toml', 'utf8')), 'wrangler.toml: not_found_handling = "404-page"');
 redirectsOk('dist');
+// ringtone maker: published in both languages, in the sitemap, linked from the hub's audio card and every footer
+for (const [l, hub] of [['en', '/convert/'], ['tr', '/tr/donustur/']]) {
+  const h = readFileSync(`dist${RING[l]}index.html`, 'utf8'), n = (p) => readFileSync(`dist${p}index.html`, 'utf8').split(`href="${RING[l]}"`).length - 1, t = tag(h, /<title>([^<]*)<\/title>/g)[0], d = tag(h, /<meta name="description" content="([^"]*)"/g)[0];
+  ok(!/noindex/.test(h) && locs.includes(`https://useconvy.com${RING[l]}`), `${RING[l]}: indexable, in the sitemap`);
+  ok(t.length <= 60 && d.length <= 155, `${RING[l]}: title ${t.length}, description ${d.length} chars`);
+  ok(n(hub) === 2 && n(l === 'en' ? '/' : '/tr/') === 1, `${RING[l]}: linked from the hub (audio card, footer) and the home footer`);
+}
 // P1 title/meta = SEO-SAYFALAR §3.4 (src/i18n/site.ts HOME_META)
 const esc = (x) => x.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 for (const [f, l] of [['dist/index.html', 'en'], ['dist/tr/index.html', 'tr']]) {

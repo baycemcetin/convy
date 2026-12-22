@@ -1,6 +1,6 @@
 // Hub cards (/convert/, /tr/donustur/; DS .cx-card, Aşama 4). Per language: 5 cards with the #image … anchors pair pages link to, in that
 // order, H2 each, no link to their own category; figures + count = the home scene's (a separate render path from the same format lists),
-// totals 80 unique / 29-17-18-20-4; sprite = 5 groups + 5 M symbols and every <use> resolves; chips = every published pair page, each a
+// totals 80 unique / 29-17-18-20-4; sprite = 5 groups + 5 M symbols and every <use> resolves; chips = every published pair page (+ the ringtone maker in the audio card), each a
 // built page; "+N" opens the full From / To lists (names = figures) and is a 44 px target; TR static text has no visible "→"; Volt <= 3 per
 // screen; overflow 0 at 13 widths 320-1440 (closed and open); 1280/390 x EN/TR x light/dark x closed/open: screenshot + axe on the whole
 // document. Review r6: open "+N" = close label only (first six not twice); heading name "Image, 29 formats"; sixth cell = link card to #main.
@@ -18,6 +18,7 @@ const HUB = { en: '/convert/', tr: '/tr/donustur/' }, HOME = { en: '/', tr: '/tr
 const b = await chromium.launch(); const bad = [], log = [];
 const fail = (m) => { bad.push(m); log.push('FAIL ' + m); };
 const ax = async (p) => { await p.evaluate(AXE); return p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => `${v.id}(${v.nodes.length})`)); };
+const RING = { en: '/ringtone-maker/', tr: '/tr/zil-sesi-yap/' };
 const dirsOf = (l) => readdirSync(new URL(HUB[l].slice(1), dist), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `${HUB[l]}${d.name}/`);
 
 for (const l of ['en', 'tr']) {
@@ -65,6 +66,8 @@ for (const l of ['en', 'tr']) {
     if (N[c.id] > 6 && (c.sum === null || c.sum < 44)) fail(`${l} ${c.id} +N target ${c.sum}`);
     for (const u of c.chips) if (!existsSync(new URL('.' + u + 'index.html', dist))) fail(`${l} ${c.id} chip ${u} not built`);
   }
+  // the audio card's last chip is the ringtone maker: a tool page, not a pair page
+  const audio = m.cards.find((c) => c.id === 'audio'); if (audio.chips.pop() !== RING[l]) fail(`${l} audio card has no ringtone chip`);
   const chips = m.cards.flatMap((c) => c.chips).sort(), dirs = dirsOf(l).sort();
   if (chips.join() !== dirs.join()) fail(`${l} chips ${chips.length} != pair pages ${dirs.length}`);
   if (m.groups.sort().join() !== K.map((k) => `mo-${k}-g`).sort().join() || m.syms.sort().join() !== K.map((k) => `mo-${k}-m`).sort().join()) fail(`${l} sprite ${m.groups} ${m.syms}`);

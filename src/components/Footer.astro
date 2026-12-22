@@ -3,7 +3,8 @@
 // arrowed wordmark, the home statement, links in two columns, the logo arrow at the bottom right: it fills as the footer scrolls into view
 // (CSS scroll-driven, no JS); without scroll timelines or under reduced motion it is simply full.
 import { copy, type Lang } from '../i18n';
-import { footHref, DOC, HOME, CHROME } from '../i18n/site';
+import { footHref, DOC, HOME, CHROME, RING } from '../i18n/site';
+import { ringtone } from '../i18n/ringtone'; // its label stays out of metin.json, which ships with the home island (size budget)
 import { OK_D, ORTA_D } from '../lib/arrow';
 import wm from '../assets/convy-wordmark.svg?raw';
 import zw from '../assets/zeze-workshop-logo.svg?raw';
@@ -25,7 +26,7 @@ const Y0 = 2026, y = new Date().getFullYear(), years = y > Y0 ? `${Y0} – ${y}`
   </div>
   <div class="fv-r">
     <nav class="fv-cols" aria-label={t.a11y.footer}>
-      {[links.slice(0, 3), links.slice(3)].map((g, i) => <div><span class="fv-lbl">{col[i]}</span><ul>{g.map(([x, h]) => <li><a href={h}>{x}</a></li>)}</ul></div>)}
+      {[[...links.slice(0, 3), [ringtone(lang).h1short, RING[lang]] as const], links.slice(3)].map((g, i) => <div><span class="fv-lbl">{col[i]}</span><ul>{g.map(([x, h]) => <li><a href={h}>{x}</a></li>)}</ul></div>)}
     </nav>
   </div>
   <svg class="fv-arw" viewBox="36.74 7.44 56.03 30.78" aria-hidden="true"><defs><clipPath id="fv-ok"><path d={OK_D} /></clipPath></defs><path class="tr" d={OK_D} /><path class="fill" d={ORTA_D} pathLength="100" fill="none" stroke-width="32" stroke-dasharray="100" clip-path="url(#fv-ok)" /></svg>

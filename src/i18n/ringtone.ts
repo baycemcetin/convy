@@ -3,7 +3,7 @@
 import type { Lang } from './index';
 
 const tr = {
-  title: 'Zil sesi yap | Convy', desc: 'Kendi ses ya da video dosyandan en çok 30 saniyelik zil sesi yap. Dosyan cihazında kalır.',
+  title: 'Zil Sesi Yap: iPhone ve Android | Convy', desc: 'Kendi ses ya da video dosyandan en çok 30 saniyelik zil sesi yap. Dosyan cihazında kalır.',
   region: 'Zil sesi editörü', eyebrow: 'Zil sesi · Bu cihazda çalışır', h1: ['Dosyandan', 'zil sesi yap.'], h1short: 'Zil sesi yap',
   lead: 'En iyi yeri bul, en çok 30 saniye seç, telefonuna ekle.', rights: 'Kendi kaydını ya da kullanma hakkın olan bir dosyayı seç. Dosyan cihazında kalır.',
   pick: 'Dosya seç', drop: 'ya da sayfaya bırak', frame: 'Seçebileceğin en uzun bölüm. Dosyanı seçince şarkı bu çerçevenin altında kayar.',
@@ -31,7 +31,7 @@ const tr = {
 export type RingtoneCopy = typeof tr;
 
 const en: RingtoneCopy = {
-  title: 'Ringtone maker | Convy', desc: 'Make a ringtone of up to 30 seconds from your own audio or video file. Your file stays on your device.',
+  title: 'Ringtone Maker for iPhone and Android | Convy', desc: 'Make a ringtone of up to 30 seconds from your own audio or video file. Your file stays on your device.',
   region: 'Ringtone editor', eyebrow: 'Ringtone · Runs on this device', h1: ['Turn your file', 'into a ringtone.'], h1short: 'Make a ringtone',
   lead: 'Find the best part, pick up to 30 seconds, add it to your phone.', rights: 'Choose your own recording, or a file you have the right to use. Your file stays on your device.',
   pick: 'Choose file', drop: 'or drop it anywhere', frame: 'The longest part you can pick. Your song will slide under this frame.',

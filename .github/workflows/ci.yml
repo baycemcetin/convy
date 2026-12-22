@@ -97,6 +97,12 @@ jobs:
           for _ in $(seq 1 30); do curl -fs http://localhost:4321/ >/dev/null && exit 0; sleep 1; done
           cat preview.log; exit 1
       - run: node tests/e2e.mjs ${{ matrix.browser }}
+      # ringtone maker: makes its own audio with the ffmpeg CLI and measures the exports; axe-core is a test-only download, not a dependency.
+      - name: Ringtone page
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          npm install --prefix "$RUNNER_TEMP/axe" --no-audit --no-fund --ignore-scripts axe-core@4.14.0
+          AXE="$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" OUT=test-results/ringtone URL0=http://localhost:4321/ node tests/ringtone.mjs ${{ matrix.browser }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

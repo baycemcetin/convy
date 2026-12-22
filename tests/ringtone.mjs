@@ -129,9 +129,9 @@ for (const name of NAMES) {
   await b.close();
 }
 
-// layout, targets, axe
-const b = await pw.chromium.launch();
-for (const l of ['tr', 'en']) for (const w of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
+// layout, targets, axe: chromium only, so a run without it (CI's firefox and webkit jobs) skips this part
+const b = NAMES.includes('chromium') && await pw.chromium.launch();
+if (b) for (const l of ['tr', 'en']) for (const w of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
   const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: 844 }, deviceScaleFactor: w < 700 ? 2 : 1, colorScheme: theme }), p = await start(ctx, l), t = T[l];
   const check = async (s) => {
     await p.waitForTimeout(250); await p.evaluate(AXE);
@@ -151,5 +151,5 @@ for (const l of ['tr', 'en']) for (const w of [320, 390, 1280]) for (const theme
   const nm = await p.locator('.nm').evaluate((e) => ({ lines: Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)), ext: e.lastElementChild.scrollWidth <= e.lastElementChild.clientWidth + 1 && e.lastElementChild.offsetWidth > 20 })); ok(nm.lines <= 2 && nm.ext, `${l} ${w} ${theme} long name: ${nm.lines} lines, extension in view`); await check('long');
   await pick(p, 'click.wav'); await p.locator('.er').waitFor(); await check('error'); ok(!p.errs.length, `${l} ${w} ${theme} console ${p.errs.join(' | ') || 0}`); await ctx.close();
 }
-await b.close();
+if (b) await b.close();
 console.log(bad.length ? `FAIL ${bad.length}\n${bad.join('\n')}` : 'PASS'); process.exit(bad.length ? 1 : 0);

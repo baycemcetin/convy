@@ -1,4 +1,4 @@
-// Post-build: writes dist/sw.js (MIMARI §6). Hand-written, no Workbox: the shell is 2 pages + ~25 files.
+// Post-build: writes dist/sw.js (MIMARI §6). Hand-written, no Workbox: the shell is 4 tool pages + ~25 files.
 // Precache = EN/TR tool pages, every /_astro file (island, CSS, workers), fonts, icons, engine manifests.
 // Version = hash of every precached file, so any change gives a new sw.js -> install -> skipWaiting -> old shell cache deleted.
 // Navigation is network-first (online always gets the fresh page; the cache is the offline fallback), assets cache-first.
@@ -18,7 +18,7 @@ const files = [
   ...engines.map((e) => `/engines/${e}/manifest.json`),
 ];
 const OFF = ['/offline/', '/tr/cevrimdisi/'];
-const pages = ['/', '/tr/', '/faq/', '/how-it-works/', '/about/', '/privacy/', '/tr/sss/', '/tr/nasil-calisir/', '/tr/hakkinda/', '/tr/gizlilik/', ...OFF];
+const pages = ['/', '/tr/', '/ringtone-maker/', '/tr/zil-sesi-yap/', '/faq/', '/how-it-works/', '/about/', '/privacy/', '/tr/sss/', '/tr/nasil-calisir/', '/tr/hakkinda/', '/tr/gizlilik/', ...OFF];
 for (const p of pages) if (!existsSync(`${DIST}${p}index.html`)) throw new Error(`sw.mjs: precached page ${p} is not in ${DIST}`);
 const h = createHash('sha256');
 for (const p of [...pages.map((p) => `${p}index.html`), ...files]) h.update(p).update(readFileSync(DIST + p));
