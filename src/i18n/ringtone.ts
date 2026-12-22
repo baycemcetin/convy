@@ -15,7 +15,7 @@ const tr = {
   play: 'Dinle', stop: 'Durdur', here: 'Burayı başlangıç yap', playFirst: 'Önce dinle. Sonra çalan yeri başlangıç yapabilirsin.', make: 'Zil sesi yap', retry: 'Yeniden dene',
   making: 'Zil sesi yapılıyor', engine: 'Ses motoru hazırlanıyor', got: '{a} / {b} MB · yalnız ilk sefer',
   engineErr: 'Ses motoru hazırlanamadı. Bağlantını kontrol et, sonra yeniden dene. Seçimin duruyor, dinleyebilirsin.', makeErr: 'Zil sesi yapılamadı. Yeniden dene ya da başka bir bölüm seç. Seçimin duruyor.', playErr: 'Tarayıcı bu sesi çalamadı. Yine de zil sesi yapabilirsin.',
-  badTime: 'Süreyi 1:02,4 ya da 62,4 gibi yaz. Önceki değer duruyor.', late: 'Başlangıç en geç {t} olabilir. Zil sesi en az 1 saniye sürer.', noFit: 'Soluk görünen seçenekler seçtiğin süreye sığmıyor.',
+  badTime: 'Süreyi 1:02,4 ya da 62,4 gibi yaz. Önceki değer duruyor.', late: 'Başlangıç en geç {t} olabilir. Zil sesi için en az 1 saniye gerekiyor.', noFit: 'Soluk görünen seçenekler seçtiğin süreye sığmıyor.',
   signed: 'Burada dönüştü.', signedFull: 'Bu cihazda dönüştü.', ready: 'Zil sesin hazır.', save: '{f} olarak kaydet', m4r: 'M4R olarak kaydet', m4rNote: 'Zil sesini bilgisayardan kabloyla ekliyorsan bunu dene.', back: 'Düzenlemeye dön', saved: 'Kaydedildi', suffix: 'zil-sesi',
   other: 'Başka dosya seç', opens: 'Açılan formatlar', orig: 'Özgün dosyan olduğu gibi duruyor.', video: 'video sesi',
   add: 'Telefona ekle', addLead: 'Dosya hazır olunca son adım telefonunda. Convy telefon ayarlarını değiştiremez.',
@@ -48,7 +48,7 @@ const en: RingtoneCopy = {
   other: 'Choose another file', opens: 'Formats that open', orig: 'Your original file is unchanged.', video: 'video audio',
   add: 'Add it to your phone', addLead: 'Once the file is ready, the last step is on your phone. Convy can’t change phone settings.',
   iphone: { h: 'Add it to your iPhone', sub: 'iOS 26 and later · M4A', steps: ['On a computer? Send the file to your iPhone with AirDrop.', 'In the Files app, touch and hold the ringtone and open the sharing options.', 'Choose the option to use the file as a ringtone.'], note: 'Menu names may differ between versions. Before iOS 26, you need GarageBand.' },
-  android: { h: 'Add to your Android phone', sub: 'MP3', steps: ['On a computer? Copy the file to your phone.', 'In your phone’s sound settings, open the ringtone list.', 'Add a new sound to the list and pick your file.'], note: 'Menu names and steps differ between phones and versions.' },
+  android: { h: 'Add it to your Android phone', sub: 'MP3', steps: ['On a computer? Copy the file to your phone.', 'In your phone’s sound settings, open the ringtone list.', 'Add a new sound to the list and pick your file.'], note: 'Menu names and steps differ between phones and versions.' },
   err: {
     format: ['This format doesn’t open.', 'Convy can’t read {x} files. Try an MP3, M4A or WAV copy of the same sound.'], short: ['This sound is too short.', 'The file is {x} seconds long. A ringtone needs at least 1 second.'],
     broken: ['This file can’t be read.', 'It may be damaged or incomplete. Export it again if you can, or try another copy.'], silent: ['This video has no sound.', 'Choose a video with sound, or an audio file.'],

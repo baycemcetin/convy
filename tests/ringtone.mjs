@@ -85,14 +85,15 @@ for (const name of NAMES) {
     ok(near(h, -9.03, 0.3) && near(v, -9.03, 0.3), say(`${f} (source -9.0 dB): heard ${h.toFixed(1)}, ${as} ${v.toFixed(1)} dB`));
   }
   await pick(p, 'song.wav'); await p.locator('.nm', { hasText: 'song.wav' }).waitFor(); await editing(p); await a.fill('5:00'); await a.press('Enter'); ok((await start_(p)) === 89 && (await p.locator('.ms').innerText()).includes('1:29.0') && (await a.inputValue()) === '1:29.0', say(`start past the end: "${await p.locator('.ms').innerText()}"`));
+  ok(await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return near(r('.ms').top - r('.ct').bottom, 16) && near(r('.play').top - r('.ms').bottom, 24); function near(x, y) { return Math.abs(x - y) < 1; } }), say('wide: message on its own row, 16 above, 24 below'));
   await a.fill('62.4'); await a.press('Enter'); ok((await win(p).getAttribute('aria-valuetext')) === '1 minute 2.4 seconds', say(await win(p).getAttribute('aria-valuetext'))); await l.fill('24.5'); await l.press('Enter'); await make(p, t);
   // stop while making
   await btn(p, t.back).click(); await btn(p, t.make).click(); await btn(p, t.stop).click(); ok(await win(p).isVisible(), say('Stop while making returns to editing'));
   // pointer
   if (name === 'chromium') {
-    await a.fill('20'); await a.press('Enter'); const f = await p.locator('.fr').boundingBox(), y = f.y + 90, px = 30 / (f.width - 2); await p.mouse.move(f.x + 300, y); await p.mouse.down(); await p.mouse.move(f.x + 200, y, { steps: 5 }); await p.mouse.up();
+    await a.fill('20'); await a.press('Enter'); await p.locator('.tp').scrollIntoViewIfNeeded(); const f = await p.locator('.fr').boundingBox(), y = f.y + 90, px = 30 / (f.width - 2); await p.mouse.move(f.x + 300, y); await p.mouse.down(); await p.mouse.move(f.x + 200, y, { steps: 5 }); await p.mouse.up();
     ok(near(await start_(p), 20 + 100 * px, 0.11), say(`drag left 100 px -> ${await start_(p)}`));
-    const o = await p.locator('.ov').boundingBox(); await p.mouse.click(o.x + o.width / 2, o.y + 20); ok(near(await start_(p), 45 - 24.5 / 2, 0.3), say(`overview click -> ${await start_(p)}`));
+    await p.locator('.ov').scrollIntoViewIfNeeded(); const o = await p.locator('.ov').boundingBox(); await p.mouse.click(o.x + o.width / 2, o.y + 20); ok(near(await start_(p), 45 - 24.5 / 2, 0.3), say(`overview click -> ${await start_(p)}`));
     const s0 = await start_(p), up = await btn(p, t.startUp).boundingBox(); await p.mouse.move(up.x + 20, up.y + 20); await p.mouse.down(); await p.waitForTimeout(950); await p.mouse.up(); const d = (await start_(p)) - s0; ok(d > 0.2 && d < 0.9, say(`holding + for 0.95 s: +${d.toFixed(1)}`));
     await win(p).hover(); await p.mouse.wheel(60, 0); await p.waitForTimeout(100); ok((await start_(p)) > s0 + d, say('sideways wheel moves the song'));
   }
@@ -107,7 +108,21 @@ for (const name of NAMES) {
 
   // engine can't be downloaded: the selection survives, then Try again works
   const c2 = await b.newContext({ serviceWorkers: 'block' }), q = await start(c2, 'tr'); await c2.route('**/engines/**', (r) => r.abort()); await pick(q, 'song.wav'); await editing(q); await win(q).press('PageUp'); await btn(q, T.tr.make).click();
-  await q.locator('.ms').waitFor(); ok((await q.locator('.ms').innerText()).includes(T.tr.engineErr) && (await start_(q)) === 5, say('engine offline: message, selection kept')); await c2.unroute('**/engines/**'); await btn(q, T.tr.retry).click(); await q.locator('.res').waitFor({ timeout: 90000 }); ok(true, say('Try again works')); await c2.close(); await b.close();
+  await q.locator('.ms').waitFor(); ok((await q.locator('.ms').innerText()).includes(T.tr.engineErr) && (await start_(q)) === 5, say('engine offline: message, selection kept')); await c2.unroute('**/engines/**'); await btn(q, T.tr.retry).click(); await q.locator('.res').waitFor({ timeout: 90000 }); ok(true, say('Try again works')); await c2.close();
+
+  // phones: every message is in view, on top, and the bar it sits in covers neither its buttons nor the field in use
+  for (const g of ['tr', 'en']) for (const [w, h] of [[320, 568], [390, 844], [430, 932]]) {
+    const c3 = await b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h } }), m = await start(c3, g), u = T[g]; await c3.route('**/engines/**', (r) => r.abort()); await pick(m, 'song.wav'); await editing(m);
+    const seen = async (id, text) => {
+      await m.locator('.acts .ms').waitFor(); await m.waitForTimeout(150);
+      const v = await m.evaluate(() => { const e = document.querySelector('.acts .ms'), r = e.getBoundingClientRect(), bar = e.parentElement.getBoundingClientRect(), f = document.activeElement.closest('.stp')?.getBoundingClientRect(); const top = (y) => e.contains(document.elementFromPoint(r.left + 30, y)); return { text: e.innerText.trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), bar: Math.round(bar.height), barBottom: Math.round(bar.bottom), pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom), clear: top(r.top + 6) && top(r.bottom - 6), field: f ? Math.round(bar.top - f.bottom) : null, n: document.querySelectorAll('.ms').length }; });
+      ok(v.text === text && v.n === 1 && v.clear && v.top >= 0 && v.barBottom <= h && v.pad >= v.bar && (v.field ?? 0) >= 0, say(`${g} ${w}x${h} ${id} in view ${JSON.stringify({ ...v, text: undefined })}`)); await m.screenshot({ path: join(OUT, `msg-${id}-${w}-${g}-${name}.png`) });
+    };
+    await m.locator('#rt-a').fill('5:00'); await m.locator('#rt-a').press('Enter'); await seen('late', u.late.replace('{t}', g === 'tr' ? '1:29,0' : '1:29.0'));
+    await m.locator('#rt-l').fill('abc'); await m.locator('#rt-l').press('Enter'); await seen('number', u.badTime);
+    await btn(m, u.make).click(); await seen('engine', u.engineErr); await c3.close();
+  }
+  await b.close();
 }
 
 // layout, targets, axe

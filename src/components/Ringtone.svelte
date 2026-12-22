@@ -188,6 +188,7 @@
     const v = parse(el.value);
     if (v == null) { warn = t.badTime; say(warn); } else if (len) { if (v !== L) setL(v); warn = ''; } else { if (r1(v) !== A) setA(v); warn = v > maxA ? put(t.late, { t: clock(maxA) }) : ''; if (warn) say(warn); }
     el.value = len ? num(L) : clock(A);
+    if (warn) tick().then(() => { if (el === document.activeElement) el.scrollIntoView({ block: 'nearest' }); }); // the message makes the phone bar taller
   }
   function fieldKey(e: KeyboardEvent, len: boolean) {
     const el = e.currentTarget as HTMLInputElement;
@@ -295,8 +296,8 @@
       <fieldset class="fs"><legend class="lbl">{t.phone}</legend><div class="opt">{#each ['iPhone', 'Android'] as const as v}<label><input type="radio" name="rt-phone" checked={v === phone} onchange={() => (phone = v)} /><span>{v}</span></label>{/each}</div></fieldset>
     </div>
     <p class="nt mt">{fmt} · ≈{size(L * 24000)} MB</p>
-    {#if editing && (warn || noFit)}<p class="ms">{#if warn}{@render ic('error-16')}{/if}<span>{warn || t.noFit}</span></p>{/if}
-    <div class="acts">{@render playBtn()}<button class="btn" bind:this={hereBtn} aria-disabled={busy || ph == null} onclick={here}>{t.here}</button><button class="btn prim main" onclick={make}>{busy ? t.stop : retry ? t.retry : t.make}</button><p class="nt">{fmt} · ≈{size(L * 24000)} MB</p></div>
+    {#if editing && !warn && noFit}<p class="ms">{t.noFit}</p>{/if}
+    <div class="acts">{#if editing && warn}<p class="ms">{@render ic('error-16')}<span>{warn}</span></p>{/if}{@render playBtn()}<button class="btn" bind:this={hereBtn} aria-disabled={busy || ph == null} onclick={here}>{t.here}</button><button class="btn prim main" onclick={make}>{busy ? t.stop : retry ? t.retry : t.make}</button><p class="nt">{fmt} · ≈{size(L * 24000)} MB</p></div>
   {:else if view === 'reading'}<div class="acts one"><button class="btn" onclick={cancel}>{t.cancel}</button></div>{/if}
 
   {#if view === 'done'}
@@ -372,10 +373,12 @@
 
   .mt{ margin-top:var(--s4); } @media (min-width:768px){ .mt{ display:none; } }
   .acts{ display:flex; align-items:center; gap:var(--s3); margin-top:var(--s5); } .acts .btn{ min-width:0; }
+  /* messages sit in the bar, so on phones they stay in view with it; the margins keep the wide layout's gaps (s4 above, s5 below) and fill the row past .ms's 62ch */
+  .acts:has(.ms){ flex-wrap:wrap; } .acts .ms{ flex:0 0 100%; margin:calc(var(--s4) - var(--s5)) max(0px,100% - 62ch) calc(var(--s5) - var(--s3)) 0; }
   @media (min-width:768px){ .acts .play{ min-width:88px; } .acts .main{ min-width:132px; } }
-  @media (max-width:767px){ :global(html.rt-edit){ scroll-padding-bottom:156px; } .acts{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--s2); margin:var(--s4) calc(var(--pad) * -1) calc(var(--s5) * -1); padding:var(--s3) var(--pad) var(--s4); background:var(--c-surface); border-top:1px solid var(--c-line); } .acts .btn{ padding:0 var(--s2); } .acts .main{ grid-column:1 / -1; } .acts .nt{ display:none; } .acts.one{ position:static; border:0; grid-template-columns:1fr; } }
+  @media (max-width:767px){ :global(html.rt-edit){ scroll-padding-bottom:156px; } :global(html.rt-edit:has(.acts .ms)){ scroll-padding-bottom:240px; } .acts{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--s2); margin:var(--s4) calc(var(--pad) * -1) calc(var(--s5) * -1); padding:var(--s3) var(--pad) var(--s4); background:var(--c-surface); border-top:1px solid var(--c-line); } .acts .btn{ padding:0 var(--s2); } .acts .main{ grid-column:1 / -1; } .acts .nt{ display:none; } .acts .ms{ grid-column:1 / -1; margin:0; } .acts.one{ position:static; border:0; grid-template-columns:1fr; } }
   @media (max-width:359px){ .acts{ grid-template-columns:minmax(0,1fr) minmax(0,2fr); } }
-  @media (max-height:480px){ .acts{ position:static; } :global(html.rt-edit){ scroll-padding-bottom:24px; } }
+  @media (max-height:480px){ .acts{ position:static; } :global(html.rt-edit), :global(html.rt-edit:has(.acts .ms)){ scroll-padding-bottom:24px; } }
 
   .res{ display:grid; gap:var(--s6); margin-top:var(--s5); animation:rt-in var(--d-enter) var(--ease-turn); } @keyframes rt-in{ from{ opacity:0; transform:translateY(8px); } }
   @media (prefers-reduced-motion:reduce){ .res{ animation:none; } }
