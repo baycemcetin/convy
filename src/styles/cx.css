@@ -21,7 +21,7 @@
 .cx-figs{ display:flex; gap:var(--s7); margin:0; }
 .cx-figs > div{ display:grid; gap:var(--s2); align-content:start; }
 .cx-figs dt{ margin:0; }
-.cx-figs dd{ margin:0; font:var(--w-medium) var(--h2)/1 var(--font-ui); letter-spacing:var(--tracking-heading); color:var(--c-ink); font-feature-settings:"tnum" 1,"ss02" 1; }
+.cx-figs dd{ margin:0; font:var(--w-medium) var(--h2)/1 var(--font-ui); letter-spacing:var(--tracking-heading); color:var(--c-ink); font-feature-settings:"tnum" 1; }   /* M: no ss02, its slashed zero reads "80" as "8Ø" (C1, Cem 2026-12-21); S keeps it */
 @media (max-width:767px){ .cx-figs{ gap:var(--s6); } }
 
 /* S strip (pair pages, the first static block under the tool): icon + name + count = one link to the category on the hub,
@@ -33,7 +33,7 @@
 .cx-bn-nm{ display:grid; gap:2px; min-width:0; }
 .cx-bn-nm b{ font:var(--w-medium) var(--h4)/var(--lh-h4) var(--font-ui); letter-spacing:var(--tracking-heading); color:var(--c-ink); text-decoration:underline; text-decoration-color:var(--c-line-strong); text-decoration-thickness:1px; text-underline-offset:4px; }
 @media (hover:hover) and (pointer:fine){ .cx-bn-id:hover b{ text-decoration-color:currentColor; } }
-.cx-figs--s{ gap:var(--s1) var(--s6); } .cx-figs--s dd{ font-size:var(--h3); }
+.cx-figs--s{ gap:var(--s1) var(--s6); } .cx-figs--s dd{ font-size:var(--h3); font-feature-settings:"tnum" 1,"ss02" 1; }
 @media (max-width:767px){
   .cx-banner--s{ margin-top:var(--s4); grid-template-columns:minmax(0,1fr) minmax(88px,40%); padding:var(--s3) var(--s4); gap:var(--s3); }
   .cx-banner--s .cx-figs{ grid-column:1 / -1; grid-row:2; }

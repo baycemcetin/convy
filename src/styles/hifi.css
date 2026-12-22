@@ -89,7 +89,7 @@ svg.ic.s16{ width:16px; height:16px; }
 .data .sep{ color:var(--c-ink-3); padding:0 .15em; }
 .data .ar{ color:var(--c-ink-3); }
 .sg{ white-space:nowrap; }
-.fig{ font:500 var(--h1)/1 var(--font-ui); letter-spacing:var(--tracking-heading); font-feature-settings:"tnum" 1,"ss02" 1; white-space:nowrap; }   /* K4: no slashed zero at display size ("40%" not "4Ø%"); data voice keeps it */
+.fig{ font:500 var(--h1)/1 var(--font-ui); letter-spacing:var(--tracking-heading); font-feature-settings:"tnum" 1; white-space:nowrap; }   /* K4 + C1: no slashed zero at display size ("40%" not "4Ø%"), so no ss02 either; data voice keeps it */
 .fig .u{ color:var(--c-ink-3); }
 .slot{ display:inline-block; padding:0 6px; border:1px dashed var(--c-line-strong); border-radius:var(--r-chip); color:var(--c-ink-2); font:500 var(--text-xs)/1.6 var(--font-ui); font-feature-settings:var(--data-features); white-space:nowrap; }
 
