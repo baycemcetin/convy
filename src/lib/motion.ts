@@ -24,10 +24,14 @@ export const easeTurn = bezier(0, 0.55, 0.45, 1);
 
 /** outgoing swap layer leaves the flow where it stands, so the incoming layer never stacks under it (HAREKET §11.1) */
 export function pin(e: Event) {
-  const n = e.currentTarget as HTMLElement, o = getComputedStyle(n).opacity;
-  for (const a of n.getAnimations()) a.cancel(); n.style.opacity = o; // an unfinished intro would keep raising the leaving layer: fade out from here (motion Y3)
+  const n = e.currentTarget as HTMLElement, st = n.style, o = getComputedStyle(n).opacity;
+  if (!n.inert) return; // already called back before its fade began (Svelte lifts inert then): pinning now would cancel the return
+  // called back during the fade, the same node rejoins the flow: undo what is written here
+  const undo = (was: object) => n.addEventListener('introstart', () => Object.assign(st, was), { once: true });
+  for (const a of n.getAnimations()) a.cancel(); undo({ opacity: '' }); st.opacity = o; // an unfinished intro would keep raising the leaving layer: fade out from here (motion Y3)
   if (getComputedStyle(n).position === 'absolute') return;
-  Object.assign(n.style, { position: 'absolute', top: n.offsetTop + 'px', left: n.offsetLeft + 'px', width: n.offsetWidth + 'px', margin: '0', pointerEvents: 'none' });
+  const { position, top, left, width, margin, pointerEvents } = st; undo({ position, top, left, width, margin, pointerEvents });
+  Object.assign(st, { position: 'absolute', top: n.offsetTop + 'px', left: n.offsetLeft + 'px', width: n.offsetWidth + 'px', margin: '0', pointerEvents: 'none' });
 }
 
 /** svelte/animate flip without the zoom/transform-origin parsing: rows have no transform and a centred origin (smaller than the library one) */
