@@ -36,7 +36,7 @@ self.onmessage = async ({ data: { id, file, from, to, quality = 85, maxSide } })
     const bytes = new Uint8Array(await (file as Blob).arrayBuffer());
     // JPEG goes into the PDF without re-encoding, so the engine is not downloaded for it
     const direct = to === 'pdf' && from === 'jpg' ? jpegPdf(bytes) : null;
-    if (direct) { self.postMessage({ id, type: 'done', out: direct, w: null, h: null }, [direct.buffer]); return; }
+    if (direct) { self.postMessage({ id, type: 'done', ...direct, w: null, h: null }, [direct.out.buffer]); return; }
     await init(id);
     self.postMessage({ id, type: 'progress', p: null });
     const res = ImageMagick.read(bytes, FMT[from], (img) => {
@@ -49,7 +49,7 @@ self.onmessage = async ({ data: { id, file, from, to, quality = 85, maxSide } })
       const w = img.width, h = img.height;
       if (to === 'pdf') {
         img.depth = 8; const a = img.hasAlpha, icc = img.getProfile('icc')?.data ?? null;
-        return img.write(a ? MagickFormat.Rgba : MagickFormat.Rgb, (d) => ({ out: pixelsPdf(d, w, h, a, icc), w, h }));
+        return img.write(a ? MagickFormat.Rgba : MagickFormat.Rgb, (d) => ({ ...pixelsPdf(d, w, h, a, icc), w, h }));
       }
       return img.write(FMT[to], (d) => ({ out: d.slice(), w, h })); // data only valid inside the callback
     });

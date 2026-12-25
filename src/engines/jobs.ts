@@ -2,7 +2,7 @@
 // WebCodecs can decode+encode the tracks, otherwise ffmpeg ST (HEVC MOV, GIF, MP3, old containers, no WebCodecs).
 import { FFMPEG_MEMFS_MAX_OUT, PREVIEW_DOWNSCALE_MP, JOB_TIMEOUT_MS, OPFS_OUT_MIN, IMAGE_MAX_MP } from './limits';
 import { byId, outName as nameFor, type Format } from './formats';
-import { joinPdfs } from './pdf-join';
+import { joinPdfs, type OnePagePdf } from './pdf-join';
 import { warm as warmEngines, joinWarm } from './warm';
 import { EngineError, SID, opfsName, lockSession, estimateOut, mime, type RunHooks, type RunResult, type Preview } from './index';
 
@@ -82,11 +82,11 @@ export function warm(items: { id: number; st: string; eng: string | null; fmt: F
 
 export async function run(file: File, from: Format, to: string, outName: string, hooks: RunHooks, signal: AbortSignal): Promise<RunResult> {
   if (from.pages) { // several images → one PDF: each page takes the single-image path below, only finished pages (Blobs) are held
-    const out: Blob[] = [], n = from.pages.length;
+    const out: OnePagePdf[] = [], n = from.pages.length;
     for (let i = 0; i < n; i++) {
       signal.throwIfAborted(); // Stop between two pages
       hooks.progress?.(i / n); from.bad = i;
-      out.push((await run(from.pages[i].file, from.pages[i].fmt!, to, outName, { engine: hooks.engine }, signal)).blob);
+      out.push((await run(from.pages[i].file, from.pages[i].fmt!, to, outName, { engine: hooks.engine }, signal)) as OnePagePdf);
     }
     from.bad = undefined;
     return { blob: await joinPdfs(out), engine: 'magick', name: nameFor(from.pages[0].n, to) };
@@ -101,7 +101,7 @@ export async function run(file: File, from: Format, to: string, outName: string,
     const w = magickW();
     signal.addEventListener('abort', () => { w.terminate(); magick = null; }, { once: true }); // only reliable stop
     const r = await call(w, { file, from: from.id, to }, hooks, signal);
-    return { blob: new Blob([r.out], { type: mime(to) }), w: r.w, h: r.h, engine: 'magick' };
+    return { blob: new Blob([r.out], { type: mime(to) }), w: r.w, h: r.h, engine: 'magick', at: r.at };
   }
   if (from.kind === 'document') {
     await joinWarm('doc', hooks.engine);

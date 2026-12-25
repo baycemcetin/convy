@@ -17,7 +17,8 @@ const clean = (img) => {
   for (const p of img.profileNames) if (p !== 'icc' && p !== 'icm') img.removeProfile(p);
   for (const a of img.attributeNames) if (/^(exif|xmp|iptc|8bim|comment|tiff:(artist|copyright|document|hostcomputer|make|model|software|timestamp))/i.test(a)) img.removeAttribute(a);
 };
-const toPdf = (b, from) => (from === 'jpg' && jpegPdf(b)) || ImageMagick.read(b, FMT[from], (img) => {
+const toPdf = (b, from) => onePage(b, from).out;
+const onePage = (b, from) => (from === 'jpg' && jpegPdf(b)) || ImageMagick.read(b, FMT[from], (img) => {
   img.autoOrient(); clean(img); img.depth = 8; const a = img.hasAlpha, icc = img.getProfile('icc')?.data ?? null, w = img.width, h = img.height;
   return img.write(a ? F.Rgba : F.Rgb, (d) => pixelsPdf(d, w, h, a, icc));
 });
@@ -99,11 +100,12 @@ await check('png/heic/webp(alpha) → pdf: Flate (lossless), alpha as SMask, met
   assert.ok(Buffer.from(inflateSync(png.subarray(at, at + len))).equals(Buffer.from(raw)), 'pixels identical');
 });
 await check('several one-page PDFs → one: page count, order, sizes; 100 pages', async () => {
-  const one = { jpg: toPdf(meta, 'jpg'), png: toPdf(fx('sample.png'), 'png'), alpha: toPdf(fx('alpha.webp'), 'webp'), big: toPdf(fx('photo12mp.jpg'), 'jpg') };
+  const one = { jpg: onePage(meta, 'jpg'), png: onePage(fx('sample.png'), 'png'), alpha: onePage(fx('alpha.webp'), 'webp'), big: onePage(fx('photo12mp.jpg'), 'jpg') };
+  const part = (o) => ({ blob: new Blob([o.out]), at: o.at });
   const views = async (b) => { const d = await pdfjs.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false, stopAtErrors: true }).promise, r = []; for (let i = 1; i <= d.numPages; i++) { const p = await d.getPage(i); await p.getOperatorList(); r.push(p.view.map((x) => +x.toFixed(2)).join()); } return r; };
-  const order = ['alpha', 'big', 'jpg', 'png', 'jpg'], want = []; for (const k of order) want.push((await pdfInfo(one[k])).view.join());
-  assert.deepEqual(await views(await joinPdfs(order.map((k) => new Blob([one[k]])))), want);
-  const many = await joinPdfs(Array.from({ length: 100 }, (_, i) => new Blob([one[i % 2 ? 'jpg' : 'big']]))); const v = await views(many); assert.equal(v.length, 100); assert.ok(v[0] !== v[1] && v[98] === v[0]);
+  const order = ['alpha', 'big', 'jpg', 'png', 'jpg'], want = []; for (const k of order) want.push((await pdfInfo(one[k].out)).view.join());
+  assert.deepEqual(await views(await joinPdfs(order.map((k) => part(one[k])))), want);
+  const many = await joinPdfs(Array.from({ length: 100 }, (_, i) => part(one[i % 2 ? 'jpg' : 'big']))); const v = await views(many); assert.equal(v.length, 100); assert.ok(v[0] !== v[1] && v[98] === v[0]);
 });
 await check('PNG with eXIf, XMP, tEXt comment → JPG/WebP (and every image target): metadata removed, orientation applied', () => {
   assert.deepEqual(leaks(metaPng), ['TestCam', 'Secret caption', 'SecretComment', 'GPSLatitude'], 'positive control: markers in the PNG');

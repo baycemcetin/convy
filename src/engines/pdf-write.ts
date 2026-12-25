@@ -14,7 +14,10 @@ const ORIENT: Record<number, (W: number, H: number) => number[]> = {
 
 interface Img { w: number; h: number; data: Uint8Array; dct: boolean; n: number; icc?: Uint8Array | null; alpha?: Uint8Array | null; orient?: number; invert?: boolean; }
 
-function write(im: Img): Uint8Array {
+/** at: byte offset of object 1, 2, … and last the xref table. pdf-join.ts cuts by these, never by searching bytes that come from the image. */
+export interface OnePage { out: Uint8Array; at: number[]; }
+
+function write(im: Img): OnePage {
   const o = im.orient && ORIENT[im.orient] ? im.orient : 1;
   const [dw, dh] = o > 4 ? [im.h, im.w] : [im.w, im.h];
   const k = Math.min(72 / DPI, MAX_PT / Math.max(dw, dh)); // huge images: scale the page down to the limit
@@ -42,16 +45,17 @@ function write(im: Img): Uint8Array {
     if (typeof ob === 'string') put(te.encode(`${i + 1} 0 obj\n${ob}\nendobj\n`));
     else { put(te.encode(`${i + 1} 0 obj\n${ob[0]}\nstream\n`)); put(ob[1]); put(te.encode('\nendstream\nendobj\n')); }
   });
+  const offs = [...xref, at];
   put(te.encode(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${xref.map((x) => String(x).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF\n`));
   const out = new Uint8Array(at); let p = 0; for (const b of parts) { out.set(b, p); p += b.length; }
-  return out;
+  return { out, at: offs };
 }
 
 /** JPEG → PDF without re-encoding; null when the JPEG is not plain baseline/progressive 8-bit (caller re-encodes through magick).
  *  Kept: every coding segment and the scan, byte for byte, APP0 (JFIF) and APP14 (Adobe colour transform). Cut: APP1–13/15
  *  (EXIF incl. GPS, XMP, IPTC, MPF) and COM, and anything after the first image's EOI (iPhone gain map / depth images).
  *  The ICC (APP2) goes into the PDF as an ICCBased colour space, the EXIF orientation into the page matrix. */
-export function jpegPdf(b: Uint8Array): Uint8Array | null {
+export function jpegPdf(b: Uint8Array): OnePage | null {
   if (b[0] !== 0xff || b[1] !== 0xd8) return null;
   const keep: Uint8Array[] = [b.subarray(0, 2)], icc: Uint8Array[] = [];
   let p = 2, w = 0, h = 0, n = 0, orient = 1, invert = false;
@@ -93,7 +97,7 @@ function exifOrientation(t: Uint8Array) {
 }
 
 /** 8-bit RGB or RGBA pixels (row-major) → PDF; alpha becomes an SMask, both Flate. */
-export function pixelsPdf(px: Uint8Array, w: number, h: number, alpha: boolean, icc: Uint8Array | null): Uint8Array {
+export function pixelsPdf(px: Uint8Array, w: number, h: number, alpha: boolean, icc: Uint8Array | null): OnePage {
   let rgb = px, a: Uint8Array | null = null;
   if (alpha) {
     rgb = new Uint8Array(w * h * 3); a = new Uint8Array(w * h);

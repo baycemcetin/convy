@@ -80,6 +80,23 @@ await check('a page that can’t convert is named, removed, and the rest convert
   assert.deepEqual(r.map((x) => x.size), [SIZE['meta.jpg'], SIZE['sample.heic']]);
   p.errs = p.errs.filter((e) => !/convy/.test(e));
 });
+// an ICC profile is the last object of a one-page PDF: its bytes sit right before the real xref
+const fakeXref = (() => {
+  const src = readFileSync(fx('meta.jpg')), parts = [src.subarray(0, 2)]; let i = 2;
+  const icc = Buffer.alloc(700, 32); icc.write('RGB ', 16, 'latin1');
+  icc.write('\nendstream\nendobj\nxref\n0 8\n0000000000 65535 f \n' + Array.from({ length: 7 }, (_, k) => String(k * 40).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size 8/Root 1 0 R>>\nstartxref\n17\n%%EOF\n9 0 obj\n<</Type/Page>>\nendobj\n', 200, 'latin1');
+  const body = Buffer.concat([Buffer.from('ICC_PROFILE\0\x01\x01', 'latin1'), icc]), app2 = Buffer.alloc(4); app2.writeUInt16BE(0xffe2); app2.writeUInt16BE(body.length + 2, 2);
+  while (src[i + 1] !== 0xda) { const end = i + 2 + src.readUInt16BE(i + 2); if (src[i + 1] !== 0xe2) parts.push(src.subarray(i, end)); i = end; }
+  return { icc, buf: Buffer.concat([parts[0], app2, body, ...parts.slice(1), src.subarray(i)]) };
+})();
+await check('ICC profile holding fake xref / startxref text: pages, order and profile bytes intact', async (go) => {
+  const p = await go(); await add(p, ['sample.heic', { name: 'fake.jpg', mimeType: 'image/jpeg', buffer: fakeXref.buf }, 'photo12mp.jpg']); await pickTarget(p, 'PDF'); await ready(p);
+  await act(p).click(); await done(p); const o = await dl(p, () => act(p).click()), r = await read(p, o.buf);
+  assert.deepEqual(r.map((x) => x.size), [SIZE['sample.heic'], SIZE['meta.jpg'], SIZE['photo12mp.jpg']]); assert.ok(r[1].top[0] > 180 && r[1].bottom[2] > 180, 'page 2 drawn');
+  // every entry of the real (last) table points at its own object, and the profile is in the file unchanged
+  const s = o.buf.toString('latin1'), at = +/startxref\n(\d+)\n%%EOF\n$/.exec(s)[1], rows = s.slice(at).match(/\d{10} 00000 n/g);
+  rows.forEach((x, k) => assert.ok(s.startsWith(`${k + 1} 0 obj\n`, +x.slice(0, 10)), 'xref entry ' + (k + 1))); assert.ok(o.buf.includes(fakeXref.icc), 'profile bytes');
+});
 await check('Stop, files added later, another format, back to one image', async (go) => {
   const p = await go(); await add(p, ['photo12mp.jpg', 'sample.heic', 'sample.png']); await pickTarget(p, 'PDF'); await ready(p);
   await act(p).click(); await p.waitForFunction(() => document.querySelector('.pages button[disabled]')); await p.waitForFunction(() => /^Stop/.test(document.getElementById('sg-act').textContent)); await act(p).click();

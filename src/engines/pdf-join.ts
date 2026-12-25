@@ -1,19 +1,20 @@
 // One-page PDFs from ./pdf-write → one PDF, a page per file in the given order. Only the object headers are read and renumbered;
 // the image streams stay Blob slices, so a long set never sits in the page's memory at once.
-// Reads our own writer's layout only (1 catalog, 2 page tree, 3 page, 4… its streams, classic xref): not a general PDF merger.
+// Reads our own writer's layout only (1 catalog, 2 page tree, 3 page, 4… its streams, offsets in `at`): not a general PDF merger.
 const latin = async (b: Blob) => new TextDecoder('latin1').decode(await b.arrayBuffer());
 
-export async function joinPdfs(pdfs: Blob[]): Promise<Blob> {
+export interface OnePagePdf { blob: Blob; at: number[]; } // at: from pdf-write, so nothing inside an image or its ICC profile can pass for PDF structure
+
+export async function joinPdfs(pdfs: OnePagePdf[]): Promise<Blob> {
   const parts: BlobPart[] = [], at: number[] = [], kids: string[] = [];
   let pos = 0, next = 3;
   const put = (p: string | Blob) => { parts.push(p); pos += typeof p === 'string' ? p.length : p.size; }; // strings here are ASCII
   put('%PDF-1.4\n%\x7f\x7f\x7f\x7f\n');
-  for (const pdf of pdfs) {
-    const tail = await latin(pdf.slice(-1024));
-    const from = [...tail.matchAll(/(\d{10}) 00000 n/g)].map((m) => +m[1]), end = +/startxref\n(\d+)/.exec(tail)![1], shift = next - 3;
+  for (const { blob, at: from } of pdfs) {
+    const shift = next - 3;
     kids.push(`${next} 0 R`);
-    for (let i = 2; i < from.length; i++) {
-      const obj = pdf.slice(from[i], from[i + 1] ?? end), text = await latin(obj.slice(0, 1024)), s = text.indexOf('stream\n');
+    for (let i = 2; i < from.length - 1; i++) {
+      const obj = blob.slice(from[i], from[i + 1]), text = await latin(obj.slice(0, 1024)), s = text.indexOf('stream\n');
       const head = s < 0 ? text : text.slice(0, s + 7);
       at[next++] = pos;
       put(head.replace(/(\d+) 0 (obj|R)/g, (_, n, w) => `${+n > 2 ? +n + shift : n} 0 ${w}`));
