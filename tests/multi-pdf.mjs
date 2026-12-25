@@ -123,10 +123,26 @@ await check('page number: value equals what is shown after every move; typed "12
   await sel(11).focus(); await p.keyboard.press('2'); await btn('Remove I11.jpg').hover(); await p.mouse.down(); await p.mouse.move(2, 2); await p.mouse.up(); await p.waitForTimeout(1200); assert.equal(await at(11), 2, 'let go elsewhere: the number applies'); await same('let go elsewhere');
   const box = await sel(1).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }); assert.ok(box[0] >= 44 && box[1] >= 44, 'target ' + box);
 });
+await check('back to a file while its name is still fading out: nothing stays pinned, no sideways scroll at 320', async (go) => {
+  const p = await go(); await add(p, ['meta.jpg']); await pickTarget(p, 'PNG'); await act(p).click(); await done(p); await add(p, ['sample.docx']); // a result, so the preview (authored margin:0) is covered too
+  await p.locator('.log .fn').nth(1).waitFor(); await p.waitForTimeout(1200);
+  const styles = () => p.evaluate(() => [...document.querySelectorAll('.stage [style]:not([style=""])')].map((e) => `${e.tagName}.${e.getAttribute('class')} ${e.style.position}|${e.style.width}|${e.style.opacity}|${e.style.margin}|${e.style.pointerEvents}`).sort());
+  await p.locator('.log .fn').first().click(); await p.waitForTimeout(1200); const was = await styles(); assert.ok(was.some((x) => x.startsWith('FIGURE') && x.includes('|0px|')), 'preview on stage: ' + was);
+  for (const at of ['first moment', 'mid-fade']) { // away and back inside one fade; detail 1 = a pointer click (keyboard has no fade)
+    const pinned = await p.evaluate(async (mid) => {
+      const f = document.querySelectorAll('.log .fn'), hit = (e) => e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })), nm = document.querySelector('.stage .sg-name');
+      hit(f[1]); await Promise.resolve(); for (let i = 0; mid && i < 30 && nm.style.position !== 'absolute'; i++) await new Promise((r) => setTimeout(r, 5));
+      const m = nm.style.position === 'absolute'; hit(f[0]); return m;
+    }, at === 'mid-fade');
+    if (at === 'mid-fade') assert.ok(pinned, 'caught mid-fade'); // at the first moment the fade may or may not have begun (WebKit)
+    await p.waitForTimeout(1200); assert.deepEqual(await styles(), was, at);
+  }
+  await p.setViewportSize({ width: 320, height: 800 }); await p.waitForTimeout(100); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+});
 for (const lang of ['en', 'tr']) await check(`remove on a set names its images when other files are listed (${lang})`, async (go) => {
   const p = await go({}, lang); await add(p, ['meta.jpg', 'meta.jpg', 'meta.jpg']); await pickTarget(p, 'PDF'); await ready(p); await act(p).click(); await done(p);
   const rm = p.locator('.stage .acts button').last(); assert.equal(await rm.textContent(), lang === 'tr' ? 'Hepsini kaldır' : 'Remove all');
-  await add(p, ['sample.docx']); await p.waitForTimeout(1000); /* let the name cross-fade end: going back during it leaves the name pinned (older, separate bug) */ await p.locator('.log:not(.pages) .fn').first().click(); // back to the set
+  await add(p, ['sample.docx']); await p.locator('.log:not(.pages) .fn').first().click(); // back to the set
   const want = lang === 'tr' ? '3 görseli kaldır' : 'Remove 3 images'; await p.waitForFunction((w) => [...document.querySelectorAll('.stage .acts button')].at(-1)?.textContent === w, want);
   for (const w of [320, 375, 768, 1024, 1440]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); const f = await rm.evaluate((e) => [e.getBoundingClientRect().right, document.querySelector('.stage .sg-main').getBoundingClientRect().right, document.documentElement.scrollWidth, innerWidth]); assert.ok(f[0] <= f[1] && f[2] <= f[3], `fits at ${w}: ${f}`); }
   await rm.click(); await p.waitForFunction(() => !document.querySelector('.stage .pg')); assert.match(await p.locator('.stage').textContent(), /sample/, 'the other file stays');
