@@ -1,18 +1,18 @@
 ---
 draft: false
-intro: "Bir form ya da kurum PDF istediğinde PNG bir ekran görüntüsü ya da tarama işe yaramaz. PNG dosyalarını seç, Convy her birini telefonunda ya da bilgisayarında kendi PDF sayfasına koysun. Pikseller kayıpsız girer, saydam alanlar saydam kalır."
+intro: "Bir form ya da kurum PDF istediğinde PNG bir ekran görüntüsü ya da tarama işe yaramaz. PNG dosyalarını seç, Convy her birini telefonunda ya da bilgisayarında tek bir PDF'nin ayrı sayfasına koysun. Pikseller kayıpsız girer, saydam alanlar saydam kalır."
 metaHook: "kayıpsız pikseller, korunan şeffaflık, her görsele bir sayfa"
 steps:
   - "PNG görsellerini seç ya da sayfaya bırak."
   - "Hedefte PDF zaten seçili gelir."
-  - "Dönüştür'e bas, ardından her görsel için çıkan PDF'yi kaydet."
+  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Bir PNG'den tek sayfalık bir PDF çıkar; birden çok görsel tek belgede birleştirilmez."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
   - "16 bitlik PNG'ler PDF'de kanal başına 8 bite indirilir."
   - "250 megapikselin üstündeki görseller reddedilir; iPhone ve iPad'de sınır 100 megapiksel."
 faq:
   - q: "Birkaç PNG'yi tek PDF yapabilir miyim?"
-    a: "Convy'de yapamazsın. Her PNG, tek sayfalık kendi PDF'sine dönüşür; on görsel on dosya demek. Form tek bir dosyada ısrar ediyorsa çıkan PDF'leri sonradan kullandığın bir PDF uygulamasında birleştir."
+    a: "Yapabilirsin, varsayılan da bu: on görsel, on sayfalık tek PDF olur. Dönüştürmeden önce Sayfa sırası listesine bak, bir sayfayı Yukarı ve Aşağı ile bir sıra kaydır ya da numarasını seçip istediğin yere taşı. Ayrı PDF'ler seçeneği ise her PNG'ye kendi dosyasını verir."
   - q: "PNG, PDF'nin içinde bulanıklaşır mı?"
     a: "Hayır. Pikseller kayıpsız Flate sıkıştırmasıyla saklanır; görüntüyü bitmiş PDF'den çıkarıp açtığımızda kaynakla piksel piksel aynıydı. Tek değişiklik derinlikte: 16 bitlik bir PNG, kanal başına 8 bite indirilir."
   - q: "Saydam arka plana ne olur?"

@@ -1,7 +1,8 @@
 // Job runner (MIMARI §3), lazy: picks the engine per job and runs it. Image → magick worker; audio/video → Mediabunny worker when
 // WebCodecs can decode+encode the tracks, otherwise ffmpeg ST (HEVC MOV, GIF, MP3, old containers, no WebCodecs).
 import { FFMPEG_MEMFS_MAX_OUT, PREVIEW_DOWNSCALE_MP, JOB_TIMEOUT_MS, OPFS_OUT_MIN, IMAGE_MAX_MP } from './limits';
-import { byId, type Format } from './formats';
+import { byId, outName as nameFor, type Format } from './formats';
+import { joinPdfs, type OnePagePdf } from './pdf-join';
 import { warm as warmEngines, joinWarm } from './warm';
 import { EngineError, SID, opfsName, lockSession, estimateOut, mime, type RunHooks, type RunResult, type Preview } from './index';
 
@@ -80,6 +81,16 @@ export function warm(items: { id: number; st: string; eng: string | null; fmt: F
 }
 
 export async function run(file: File, from: Format, to: string, outName: string, hooks: RunHooks, signal: AbortSignal): Promise<RunResult> {
+  if (from.pages) { // several images → one PDF: each page takes the single-image path below, only finished pages (Blobs) are held
+    const out: OnePagePdf[] = [], n = from.pages.length;
+    for (let i = 0; i < n; i++) {
+      signal.throwIfAborted(); // Stop between two pages
+      hooks.progress?.(i / n); from.bad = i;
+      out.push((await run(from.pages[i].file, from.pages[i].fmt!, to, outName, { engine: hooks.engine }, signal)) as OnePagePdf);
+    }
+    from.bad = undefined;
+    return { blob: await joinPdfs(out), engine: 'magick', name: nameFor(from.pages[0].n, to) };
+  }
   if (from.kind === 'image') {
     if (from.mime === 'image/svg+xml') { // SVG, SVGZ: the browser draws it (svg.ts); PNG out needs no engine
       const r = await (await import('./svg')).svgToPng(file, from.id, IMAGE_MAX_MP);
@@ -90,7 +101,7 @@ export async function run(file: File, from: Format, to: string, outName: string,
     const w = magickW();
     signal.addEventListener('abort', () => { w.terminate(); magick = null; }, { once: true }); // only reliable stop
     const r = await call(w, { file, from: from.id, to }, hooks, signal);
-    return { blob: new Blob([r.out], { type: mime(to) }), w: r.w, h: r.h, engine: 'magick' };
+    return { blob: new Blob([r.out], { type: mime(to) }), w: r.w, h: r.h, engine: 'magick', at: r.at };
   }
   if (from.kind === 'document') {
     await joinWarm('doc', hooks.engine);
@@ -134,7 +145,7 @@ export async function run(file: File, from: Format, to: string, outName: string,
 
 const NATIVE_IMG = new Set(['png', 'jpg', 'webp', 'gif', 'bmp', 'ico', 'avif', 'apng']);
 export async function preview(r: RunResult, to: string, signal: AbortSignal): Promise<Preview> {
-  if (r.name) return null; // ZIP of pages
+  if (r.name) return null; // ZIP of pages, or one PDF from several images
   const big = (r.w ?? 0) * (r.h ?? 0) > PREVIEW_DOWNSCALE_MP * 1e6;
   if (NATIVE_IMG.has(to) && !big) return { kind: 'img', url: URL.createObjectURL(r.blob) };
   if (NATIVE_IMG.has(to) || byId(to)?.kind === 'image') { // TIFF, JXL, QOI, TGA, EXR…: magick draws a PNG

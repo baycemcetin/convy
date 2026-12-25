@@ -12,7 +12,7 @@ Convy converts files with open-source engines that run inside your browser tab. 
 
 **SVG: drawn by the browser first.** Your browser draws an SVG or SVGZ file the way it shows one on a web page, and Convy keeps that as a PNG; for any other target, ImageMagick continues from the PNG. Scripts inside the SVG don't run, and nothing outside the file is fetched. SVG to PNG needs no engine download.
 
-**Images to PDF: Convy's own PDF writer**, part of the site's code. A JPG goes into the PDF as it is, without being compressed again; other images go in losslessly. One image becomes one page.
+**Images to PDF: Convy's own PDF writer**, part of the site's code. A JPG goes into the PDF as it is, without being compressed again; other images go in losslessly. One image becomes one page; several images become one PDF in the order you set, or separate PDFs.
 
 **Audio: ffmpeg** (ffmpeg.wasm 0.12.10, single-threaded), about 10 MB. Every audio result is made by ffmpeg, in every browser. It reads the common formats (MP3, WAV, M4A, AAC, FLAC, OGG, Opus, AIFF, WMA) and older ones such as AC3, AMR, AU and VOC; Apple Lossless (ALAC) is read inside M4A and CAF files. It writes MP3, M4A, AAC, FLAC, WAV, OGG, Opus, AIFF, AC3, WMA and M4B, the audiobook format.
 

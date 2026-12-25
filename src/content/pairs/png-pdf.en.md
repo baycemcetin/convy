@@ -1,18 +1,18 @@
 ---
 draft: false
-intro: "When a form or an office asks for a PDF, a PNG screenshot or scan will not do. Choose your PNG files and Convy places each one on its own PDF page, on this device. The pixels go in losslessly and transparent areas stay transparent."
+intro: "When a form or an office asks for a PDF, a PNG screenshot or scan will not do. Choose your PNG files and Convy places each one on its own page of a single PDF, on this device. The pixels go in losslessly and transparent areas stay transparent."
 metaHook: "lossless pixels, transparency kept, one image per page"
 steps:
   - "Choose your PNG images, or drop them on the page."
   - "PDF is already selected as the target."
-  - "Press Convert, then save one PDF for each image."
+  - "Press Convert, then save. Several images go into one PDF in the page order you set; choose Separate PDFs for one file per image."
 limits:
-  - "One PNG makes one single-page PDF; several images are not combined into one document."
+  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy names that page, and Convert without this page makes the PDF from the rest."
   - "16-bit PNGs are reduced to 8 bits per channel in the PDF."
   - "Images above 250 megapixels are refused, or above 100 megapixels on an iPhone or iPad."
 faq:
   - q: "Can I put several PNGs into one PDF?"
-    a: "Not in Convy. Every PNG turns into a PDF of its own with a single page, so ten images mean ten files. If a form insists on one file, join the PDFs afterwards in a PDF app of your choice."
+    a: "Yes, and it is the default: ten images make one PDF of ten pages. Before converting, check the Page order list: use Up and Down to move a page one place, or pick a page number to send it further. Separate PDFs gives every PNG a file of its own instead."
   - q: "Is the PNG blurred or compressed inside the PDF?"
     a: "No. The pixels are stored with lossless Flate compression, and when we unpacked the image from the finished PDF it matched the source pixel for pixel. The one change is depth: a 16-bit PNG is reduced to 8 bits per channel."
   - q: "What happens to a transparent background?"

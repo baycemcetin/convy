@@ -97,6 +97,8 @@ jobs:
           for _ in $(seq 1 30); do curl -fs http://localhost:4321/ >/dev/null && exit 0; sleep 1; done
           cat preview.log; exit 1
       - run: node tests/e2e.mjs ${{ matrix.browser }}
+      - name: Several images to one PDF
+        run: URL0=http://localhost:4321/ OUT=test-results/multi-pdf node tests/multi-pdf.mjs ${{ matrix.browser }}
       # ringtone maker: makes its own audio with the ffmpeg CLI and measures the exports; axe-core is a test-only download, not a dependency.
       - name: Ringtone page
         run: |

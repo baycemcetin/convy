@@ -21,7 +21,9 @@ export default defineConfig({
     // environment). Lazy chunks (jobs, DevicePanel) are warmed when idle anyway; first-load JS budget −138 B br.
     // ZIL-SESI 2026-12-22: a second island with import() splits Vite's preload helper out of the shared chunk (+179 B br on the home
     // island). Grouping it with the Svelte runtime, which every island already loads, keeps it out of a new file: home 37 964 -> 37 929 B.
-    plugins: [{ name: 'convy-headers', configureServer: headers() }, { name: 'convy-no-preload', configEnvironment: (name) => (name === 'client' ? { build: { modulePreload: false, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'client', test: /[\\/]svelte[\\/]src[\\/]|preload-helper/ }] } } } } } : undefined) }],
+    // COKLU-PDF 2026-12-25: the lazy one-PDF views share modules with the home island; without a group each sharing set becomes its own file
+    // and brotli loses the repetition between them. 'home' keeps those modules in one file.
+    plugins: [{ name: 'convy-headers', configureServer: headers() }, { name: 'convy-no-preload', configEnvironment: (name) => (name === 'client' ? { build: { modulePreload: false, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'client', test: /[\\/]svelte[\\/]src[\\/]|preload-helper/ }, { name: 'home', test: /[\\/]src[\\/](components[\\/](Icon|Fname)|lib[\\/](queue|view|motion|fmt)|engines[\\/](index|formats|limits|load-wasm))\./ }] } } } } } : undefined) }],
     optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
     worker: { format: 'es' },
   },
