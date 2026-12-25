@@ -104,6 +104,36 @@ await check('30 pages: page number select moves far in one step, previews, page 
   await act(p).click(); await done(p); assert.match(await p.locator('.stage .sg-meter .from').last().textContent(), /30 pages/);
   const r = await read(p, (await dl(p, () => act(p).click())).buf); assert.equal(r.length, 30); assert.deepEqual(r[2].size, SIZE['photo12mp.jpg']);
 });
+await check('page number: value equals what is shown after every move; typed "12" goes to 12 once; Enter, leaving, touch size', async (go) => {
+  const p = await go(); const jpg = readFileSync(fx('meta.jpg')); await add(p, Array.from({ length: 14 }, (_, i) => ({ name: `I${i + 1}.jpg`, mimeType: 'image/jpeg', buffer: jpg }))); await pickTarget(p, 'PDF'); await ready(p);
+  const same = async (l) => { await p.waitForTimeout(80); assert.deepEqual(await p.locator('.pages label.no').evaluateAll((e) => e.filter((x) => x.firstChild.textContent !== String(+x.querySelector('select').value + 1)).length), 0, l); };
+  const sel = (n) => p.getByRole('combobox', { name: `Page number, I${n}.jpg`, exact: true }), at = async (n) => (await names(p)).indexOf(`I${n}.jpg`) + 1;
+  await sel(1).focus(); await sel(1).selectOption('2'); await same('pick'); await p.getByRole('button', { name: 'Up, I1.jpg', exact: true }).click(); await same('up'); await p.getByRole('button', { name: 'Remove I2.jpg', exact: true }).click(); await same('remove'); assert.equal(await at(1), 1);
+  const before = await names(p); await sel(3).focus(); await p.keyboard.press('1'); await p.keyboard.press('2'); assert.deepEqual(await names(p), before, 'nothing moves while typing');
+  await p.waitForFunction(() => [...document.querySelectorAll('.pages .fn')][11]?.title === 'I3.jpg'); await same('typed'); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Page number, I3.jpg');
+  await sel(5).focus(); await p.keyboard.press('1'); await p.keyboard.press('0'); await p.keyboard.press('Enter'); await p.waitForTimeout(100); assert.equal(await at(5), 10, 'Enter'); await same('enter');
+  await sel(6).focus(); await p.keyboard.press('8'); await p.locator('#sg-act').focus(); await p.waitForTimeout(100); assert.equal(await at(6), 8, 'leaving'); assert.equal(await p.evaluate(() => document.activeElement.id), 'sg-act'); await same('leave');
+  const box = await sel(1).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }); assert.ok(box[0] >= 44 && box[1] >= 44, 'target ' + box);
+});
+for (const lang of ['en', 'tr']) await check(`result line ${lang}: page count inside the card, 320–1440, 3 and 12 pages`, async (go) => {
+  for (const k of [3, 12]) {
+    const p = await go({}, lang); // 12 × 7.4 MB: figure and "from" both at their longest usual width
+    await p.setInputFiles('[data-testid=pick]', Array(k).fill(fx(k === 12 ? 'big15mp.jpg' : 'meta.jpg'))); await pickTarget(p, 'PDF'); await ready(p); await act(p).click(); await done(p); await p.waitForTimeout(600);
+    for (const w of [320, 360, 375, 390, 767, 768, 900, 1024, 1100, 1280, 1440]) {
+      await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60);
+      const m = await p.evaluate(() => { const c = document.querySelector('.stage .sg-main'), s = getComputedStyle(c), edge = c.getBoundingClientRect().right - parseFloat(s.paddingRight), out = []; for (const e of document.querySelectorAll('.stage .sg-meter .fig, .stage .sg-meter .from, .stage .sg-meter .pg, .stage .acts button')) { const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().right > edge + 0.5 || r.getBoundingClientRect().left < c.getBoundingClientRect().left + parseFloat(s.paddingLeft) - 0.5) out.push(e.textContent + ' ' + r.getBoundingClientRect().right + '>' + edge); } return { out, pg: document.querySelector('.stage .pg').textContent, rm: [...document.querySelectorAll('.stage .acts button')].at(-1).textContent }; });
+      assert.deepEqual(m.out, [], `${k} pages at ${w}`); assert.equal(m.pg, `${k} ${lang === 'tr' ? 'sayfa' : 'pages'}`); assert.equal(m.rm, lang === 'tr' ? 'Hepsini kaldır' : 'Remove all');
+      if (OUT && name === 'chromium' && [320, 1024].includes(w)) await p.screenshot({ path: `${OUT}/result-${lang}-${k}-${w}.png` });
+    }
+    if (k === 3) await p.context().close();
+  }
+});
+await check('two broken images in a row: the second message names only the page that is broken now', async (go) => {
+  const p = await go(); await add(p, ['corrupt.png', 'meta.jpg', { name: 'second.png', mimeType: 'image/png', buffer: readFileSync(fx('corrupt.png')) }, 'sample.png']); await pickTarget(p, 'PDF'); await ready(p);
+  await act(p).click(); await p.locator('.pages p.err').waitFor({ timeout: 60000 }); await act(p).click(); await p.waitForFunction(() => /second\.png/.test(document.querySelector('.stage .sg-say h2')?.textContent || '')); await p.waitForTimeout(1500);
+  const said = (await p.evaluate(() => window.__live)).filter((x) => /couldn/.test(x)).at(-1); assert.ok(said.startsWith('Page 2, second.png'), said);
+  p.errs = p.errs.filter((e) => !/convy/.test(e));
+});
 await check('images the browser can’t draw keep their format name', async (go) => {
   const p = await go(); await add(p, ['meta.jpg', 'corrupt.png', { name: 'bomb.png', mimeType: 'image/png', buffer: readFileSync(fx('bomb256mp.png')) }]); await pickTarget(p, 'PDF'); await ready(p); await p.waitForFunction(() => document.querySelector('.pages canvas.ok')); await p.waitForTimeout(600);
   assert.deepEqual(await p.locator('.pages .th').evaluateAll((e) => e.map((x) => x.textContent)), ['', 'PNG', 'PNG']);

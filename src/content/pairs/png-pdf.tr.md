@@ -7,12 +7,12 @@ steps:
   - "Hedefte PDF zaten seçili gelir."
   - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı işaretler, onu kaldırıp yeniden dönüştürebilirsin."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
   - "16 bitlik PNG'ler PDF'de kanal başına 8 bite indirilir."
   - "250 megapikselin üstündeki görseller reddedilir; iPhone ve iPad'de sınır 100 megapiksel."
 faq:
   - q: "Birkaç PNG'yi tek PDF yapabilir miyim?"
-    a: "Yapabilirsin, varsayılan da bu: on görsel, on sayfalık tek PDF olur. Dönüştürmeden önce Sayfa sırası listesine bak, bir sayfayı Yukarı ve Aşağı ile taşı. Ayrı PDF'ler seçeneği ise her PNG'ye kendi dosyasını verir."
+    a: "Yapabilirsin, varsayılan da bu: on görsel, on sayfalık tek PDF olur. Dönüştürmeden önce Sayfa sırası listesine bak, bir sayfayı Yukarı ve Aşağı ile bir sıra kaydır ya da numarasını seçip istediğin yere taşı. Ayrı PDF'ler seçeneği ise her PNG'ye kendi dosyasını verir."
   - q: "PNG, PDF'nin içinde bulanıklaşır mı?"
     a: "Hayır. Pikseller kayıpsız Flate sıkıştırmasıyla saklanır; görüntüyü bitmiş PDF'den çıkarıp açtığımızda kaynakla piksel piksel aynıydı. Tek değişiklik derinlikte: 16 bitlik bir PNG, kanal başına 8 bite indirilir."
   - q: "Saydam arka plana ne olur?"

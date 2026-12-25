@@ -7,14 +7,14 @@ steps:
   - "Hedefte PDF zaten seçili gelir."
   - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı işaretler, onu kaldırıp yeniden dönüştürebilirsin."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
   - "12 bitlik, kayıpsız ya da aritmetik kodlu JPEG'ler olduğu gibi kopyalanmaz; görsel motorundan geçip kayıpsız olarak saklanır."
   - "Standart bir JPG için motor indirilmez. Yalnızca yukarıdaki seyrek türler önce görsel motorunu indirir (yaklaşık 5 MB); sonraki seferler için saklanır."
 faq:
   - q: "Fotoğraf PDF'nin içinde kalite kaybeder mi?"
     a: "Kaybetmez. JPEG verisi çözülüp yeniden sıkıştırılmadan gömülür; PDF'deki görüntü baytları kaynakla birebir aynıdır. İstisna seyrek JPEG türleri: 12 bitlik, kayıpsız ya da aritmetik kodlu dosyalar görsel motorundan geçer ve kayıpsız olarak saklanır."
   - q: "Birkaç fotoğrafı tek PDF'de birleştirebilir miyim?"
-    a: "Evet. Birkaç fotoğraf seçtiğinde Tek PDF zaten seçili gelir; beş fotoğraf beş sayfalık bir PDF olur. Sıra, Sayfa sırası listesinde görünür; Yukarı ve Aşağı düğmeleri onu fareyle, dokunarak ya da klavyeyle değiştirir. Her fotoğraf ayrı dosya olsun istersen Ayrı PDF'ler seçeneğini kullan."
+    a: "Evet. Birkaç fotoğraf seçtiğinde Tek PDF zaten seçili gelir; beş fotoğraf beş sayfalık bir PDF olur. Sıra, Sayfa sırası listesinde küçük önizlemelerle görünür. Yukarı ve Aşağı fotoğrafı bir sıra kaydırır, sayfa numarası doğrudan istediğin sayfaya taşır; ikisi de klavyeyle çalışır. Her fotoğraf ayrı dosya olsun istersen Ayrı PDF'ler seçeneğini kullan."
   - q: "Açınca ya da yazdırınca sayfa neden bu kadar büyük?"
     a: "Sayfa boyu bir kâğıt ölçüsüne göre değil, piksellerden 150 dpi ile hesaplanır. 12 megapiksellik bir fotoğraf yaklaşık 69 × 52 cm'lik bir sayfa verir. Yazdırma penceresinde sayfaya sığdır seçeneğini işaretlersen A4 ya da Letter kâğıdı doldurur."
   - q: "GPS konumu siliniyor mu?"

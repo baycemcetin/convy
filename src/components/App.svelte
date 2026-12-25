@@ -84,7 +84,7 @@
         if (st === 'done') onDone(i, running);
         if (st === 'cancelled') live?.say(fmt(t.live.stopped, { name: i.n }));
         if (st === 'offline') live?.say(fmt(t.live[({ av: 'offline', image: 'offlineImage', doc: 'offlineDoc', pdf: 'offlinePdf' } as const)[i.eng ?? 'av']], { name: i.n, size: x.dl(q.sizes[i.eng ?? 'av']?.transfer) }));
-        if (st === 'failed') live?.failed(pdf?.blame(i) || i.n, (name) => { const w = i.error && (t.err.tag as Record<string, string>)[i.error]; return w ? fmt(t.live.failedWhy, { name, why: w }) : fmt(t.live.failed, { name }); }, (f, names) => fmt(t.live.failedN, { f, names }));
+        if (st === 'failed') live?.failed(failName(i), (name) => { const w = i.error && (t.err.tag as Record<string, string>)[i.error]; return w ? fmt(t.live.failedWhy, { name, why: w }) : fmt(t.live.failed, { name }); }, (f, names) => fmt(t.live.failedN, { f, names }));
       }
       if (block ? !p?.block : warn && !p?.warn) live?.say(fmt(t.live[block ? 'blocked' : 'warned'], { name: i.n, size: x.say(i.i) }));
       prev.set(i.id, { st, block, warn });
@@ -95,6 +95,9 @@
     prevEngine = e;
     if (count && running <= 1) { clearTimeout(countT); countT = window.setTimeout(() => { if (q.items.filter((i) => i.st === 'running').length <= 1) count = false; }, T.dwell); }
   });
+  // one getter per item, so a set that fails twice inside one window is one failure, named as it stands now
+  const failNames = new Map<number, () => string>();
+  const failName = (i: Item) => { let g = failNames.get(i.id); if (!g) failNames.set(i.id, g = () => { const f = byIdItem(i.id); return f?.st === 'failed' ? pdf?.blame(f) || f.n : ''; }); return g; };
   function onDone(i: Item, running: number) {
     const hold = d(T.fill + T.done);
     if (hold && !count) { completing = [...completing, i.id]; setTimeout(() => (completing = completing.filter((n) => n !== i.id)), hold); }

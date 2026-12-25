@@ -167,7 +167,7 @@
           {:else if view === 'running'}
             {#if pctV == null}{@render inFig(sub.i)}<Arrow p={0} cls="xl" />
             {:else}<span role="progressbar" aria-label={sub.n} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pctV} aria-valuetext={fmt(t.sr.pct, { pct: pctV })}>{@render pctFig(pctV / 100)}</span><Arrow p={pctV / 100} cls="xl" />{/if}
-          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}<span class="from">{fmt(t.stage.from, { size: x.size(sub.i) })}{pdf?.count(sub)}</span>{/if}
+          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}<span class="from">{fmt(t.stage.from, { size: x.size(sub.i) })}{#if sub.fmt?.pages}<span class="pg">{pdf?.count(sub)}</span>{/if}</span>{/if}
         </div>
       {/if}
     {/key}
@@ -200,7 +200,7 @@
         {#key k}
           {#if view === 'done' && sub && touch && sub.out?.type.split('/')[0] !== 'audio' && canShareItem(sub)}<button class="btn full touch" type="button" in:tin out:tout onoutrostart={pin} onclick={() => acts.share(sub!.id)}>{t.btn.share}</button>{/if}
           {#if sec}<button class="btn" type="button" data-testid="sec" in:tin out:tout onoutrostart={pin} onclick={sec[1]}>{sec[0]}</button>{/if}
-          {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{t.btn.remove}</button>{/if}
+          {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={sub.fmt?.pages ? undefined : fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{sub.fmt?.pages ? pdf?.s.all : t.btn.remove}</button>{/if}
           {#if view === 'needs'}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{t.pick.reason}</span>
           {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{still ? t.stage.firstFrame : sub.eng === 'pdf' && sub.to === 'DOCX' ? t.stage.flat : est ? t.stage.estNote : t.stage.noEst}</span>
           {:else if view === 'block' && items.some(isReady) && sub}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{fmt(t.stage.leftOut, { name: sub.n })}</span>

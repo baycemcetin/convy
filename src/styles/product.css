@@ -43,6 +43,7 @@ svg.arw path.fill{ transition:stroke-dashoffset var(--d-data) var(--ease-data); 
 .theme-btn:focus-visible{ outline:2px solid var(--c-focus); outline-offset:2px; }
 @media (hover:hover) and (pointer:fine){ .theme-btn:hover{ color:var(--c-ink); background:var(--c-raised); } }
 
+.sg-meter .pg{ display:block; } /* its own line: beside a long size it left the card, on phones and at 1024 */
 /* several images → one PDF: the choice on the stage and the page order under it (PdfChoice, PdfPages) */
 .pset{ border:0; margin:var(--s4) 0 0; padding:0; min-width:0; }
 .pset legend{ padding:0; margin-bottom:var(--s2); }
@@ -50,6 +51,7 @@ svg.arw path.fill{ transition:stroke-dashoffset var(--d-data) var(--ease-data); 
 .pages ol{ list-style:none; margin:0; padding:0; }
 .pages li{ max-width:none; display:grid; grid-template-columns:auto 44px minmax(0,1fr) auto; gap:2px var(--s3); align-items:center; margin:0; padding:var(--s3) 0; border-bottom:1px solid var(--c-line); }
 .pages .no{ grid-row:1 / span 2; min-width:52px; justify-content:space-between; color:var(--c-ink); }
+.pages .no .ovl{ appearance:none; inset:auto; left:-1px; top:-7px; width:calc(100% + 2px); height:var(--tap); } /* 32 px to look at, 44 to touch; WebKit's native height is 18 */
 .pages .no:has(:disabled){ color:var(--c-ink-3); border-color:var(--c-line); }
 .pages .th{ grid-row:1 / span 2; position:relative; display:grid; place-items:center; width:44px; height:44px; overflow:hidden; border-radius:var(--r-chip); background:var(--c-raised); color:var(--c-ink-2); font:500 var(--text-xs)/1 var(--font-ui); }
 .pages .th canvas{ position:absolute; inset:0; width:100%; height:100%; opacity:0; }
@@ -61,6 +63,7 @@ svg.arw path.fill{ transition:stroke-dashoffset var(--d-data) var(--ease-data); 
 .pages p.err{ grid-column:2 / -1; display:flex; gap:var(--s2); align-items:center; margin:var(--s2) 0 0; color:var(--c-ink); }
 @media (max-width:767px){
   .pages .acts{ grid-column:2 / -1; grid-row:auto; margin-top:var(--s2); }
+  .sg-meter:has(.pg){ flex-wrap:wrap; gap:var(--s2) var(--s3); } .sg-meter:has(.pg) .from{ margin-left:0; }
   /* a page stopped the set: the readout (engine, sizes, no result) steps aside so the marked row is on the first screen */
   .tool:has(.pages p.err) .stage .sg-side{ display:none; }
 }
