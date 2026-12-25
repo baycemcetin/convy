@@ -1,12 +1,12 @@
 // Several images → one PDF (lazy, outside the island budget). A set is ONE queue item whose fmt.pages holds the images in page order, so
 // Convert, progress, Stop, errors, Save and share are the same path as for any file; jobs.ts converts page by page and joins the results.
 import { untrack } from 'svelte';
-import { q, setTarget, byIdItem, type Item } from './queue.svelte';
+import { q, setTarget, byIdItem, retry, type Item } from './queue.svelte';
 import { release } from '../engines/index';
 
 const COPY = {
-  en: { legend: 'PDF output', one: 'One PDF', each: 'Separate PDFs', h: 'Page order', title: '{n} images', set: 'One PDF, {n} pages.', up: 'Up', down: 'Down', at: '{name}, page {i} of {n}.', bad: 'This page couldn’t convert. Remove it and convert again.' },
-  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}, toplam {n}.', bad: 'Bu sayfa dönüştürülemedi. Sayfayı kaldırıp yeniden dönüştür.' },
+  en: { legend: 'PDF output', one: 'One PDF', each: 'Separate PDFs', h: 'Page order', title: '{n} images', set: 'One PDF, {n} pages.', up: 'Up', down: 'Down', at: '{name}, page {i} of {n}.', bad: 'This page couldn’t convert.', page: 'Page {i}, {name}', fix: 'Convert without this page', pos: 'Page number, {name}', pages: '{n} pages' },
+  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}, toplam {n}.', bad: 'Bu sayfa dönüştürülemedi.', page: 'Sayfa {i}, {name}', fix: 'Bu sayfa olmadan dönüştür', pos: 'Sayfa numarası, {name}', pages: '{n} sayfa' },
 };
 export const s = COPY[document.documentElement.lang === 'tr' ? 'tr' : 'en'];
 
@@ -43,6 +43,34 @@ function join(l: Item[], g: Item | undefined, sub: number | undefined) {
   put(at, pages);
 }
 export function choose(v: boolean, it: Item) { one = v; if (!v && pagesOf(it)) split(it); }
+/** index of the page whose own file stopped the set; undefined when the cause is not the file (memory, engine, storage): then "Try again" is the way */
+export const badOf = (it: Item | null | undefined) => (it?.st === 'failed' && /^(unreadable|pixels|unsupported)$/.test(it.error!) ? it.fmt?.bad : undefined);
+/** "Page 3, IMG_1.jpg": the name the stage and the live region use for a failed set */
+export const blame = (it: Item) => { const k = badOf(it); return k == null ? '' : s.page.replace('{i}', String(k + 1)).replace('{name}', () => pagesOf(it)![k].n); };
+export const count = (it: Item) => { const n = pagesOf(it)?.length; return n ? ' · ' + s.pages.replace('{n}', String(n)) : ''; };
+/** one press: leave the failed page out and convert the rest */
+export function skipBad(it: Item) {
+  const k = badOf(it), rest = pagesOf(it)!.filter((_, i) => i !== k);
+  put(it, rest); if (rest.length === 1) split(it);
+  byIdItem(it.id)!.st = 'cancelled'; retry(it.id); // this item only: other waiting files keep waiting
+}
+
+const THUMB_MAX_PX = 50e6; // read from the header before decoding: a small file can hold hundreds of megapixels
+let line: Promise<unknown> = Promise.resolve();
+/** draw a file into a canvas, cropped to fill it; false when this browser can't */
+export function thumb(file: File, c: HTMLCanvasElement): Promise<boolean> {
+  const r = line.then(async () => {
+    if (!c.isConnected) return false;
+    const im = new Image(), url = URL.createObjectURL(file);
+    try {
+      await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+      const w = im.naturalWidth, h = im.naturalHeight, m = Math.min(w, h); if (!m || w * h > THUMB_MAX_PX) return false;
+      const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high';
+      g.drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, c.width, c.height); return true;
+    } catch { return false; } finally { im.src = ''; URL.revokeObjectURL(url); }
+  });
+  line = r; return r;
+}
 /** keeps the queue and the choice in step: call inside an effect */
 export function sync(sub: () => number | undefined) {
   const l = loose(), g = openSet(), away = q.items.find((i) => pagesOf(i) && i.to && i.to !== 'PDF'), v = one;

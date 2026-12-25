@@ -71,14 +71,42 @@ await check('separate PDFs: one single-page PDF per image', async (go) => {
   const zip = await dl(p, () => p.locator('[data-testid=zip]').first().click()); const { unzipSync } = await import('fflate'); const f = unzipSync(zip.buf);
   assert.deepEqual(Object.keys(f).sort(), ['meta.pdf', 'sample (2).pdf', 'sample.pdf']); for (const b of Object.values(f)) assert.equal((await read(p, Buffer.from(b))).length, 1);
 });
-await check('a page that can’t convert is named, removed, and the rest converts', async (go) => {
-  const p = await go(); await add(p, ['meta.jpg', 'corrupt.png', 'sample.heic']); await pickTarget(p, 'PDF'); await ready(p);
-  await act(p).click(); await p.locator('.pages .err').last().waitFor({ timeout: 60000 });
-  assert.match(await p.locator('.pages li:has(.err)').textContent(), /corrupt/); if (OUT && name === 'chromium') await p.screenshot({ path: `${OUT}/page-failed.png`, fullPage: true });
-  await p.getByRole('button', { name: 'Remove corrupt.png' }).click(); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Remove sample.heic');
+for (const [lang, w] of [['en', { pg: 'Page 3, corrupt.png', no: 'couldn’t convert', fix: 'Convert without this page', all: 'Remove' }], ['tr', { pg: 'Sayfa 3, corrupt.png', no: 'dönüştürülemedi', fix: 'Bu sayfa olmadan dönüştür', all: 'Kaldır' }]])
+await check(`a page that can’t convert (${lang}, 390×844): named on the stage, one press leaves it out and converts the rest`, async (go) => {
+  const p = await go({ viewport: { width: 390, height: 844 } }, lang); await add(p, ['meta.jpg', 'sample.png', 'corrupt.png', 'sample.heic']); await pickTarget(p, 'PDF'); await ready(p);
+  await p.evaluate(() => { window.__said = []; const o = new MutationObserver((ms) => ms.forEach((m) => { const r = (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('[role=status],#live'); if (r?.textContent) window.__said.push(r.textContent); })); o.observe(document.body, { subtree: true, childList: true, characterData: true }); });
+  await act(p).click(); await p.locator('.pages p.err').waitFor({ timeout: 60000 }); await p.waitForTimeout(1500);
+  const m = await p.evaluate(() => ({ h: document.querySelector('.stage .sg-say h2').textContent, act: document.getElementById('sg-act').textContent, btns: [...document.querySelectorAll('.stage button')].map((x) => x.textContent), first: document.querySelector('.pages li').textContent,
+    bottom: document.querySelector('.pages p.err').getBoundingClientRect().bottom + scrollY, ic: getComputedStyle(document.querySelector('.pages p.err svg')).color, stage: getComputedStyle(document.querySelector('.stage .sg-say svg.err')).color, said: [...new Set(window.__said)] }));
+  assert.ok(m.h.startsWith(w.pg) && m.h.includes(w.no), m.h); assert.equal(m.act, w.fix); assert.ok(!m.btns.includes(w.all), 'nothing on the stage deletes the whole set');
+  assert.ok(m.bottom <= 844, 'marked row on the first screen: ' + m.bottom); assert.match(m.first, /corrupt/); assert.equal(m.ic, m.stage, 'error icon colour');
+  const fails = m.said.filter((x) => x.includes(w.no)); assert.equal(fails.length, 1, JSON.stringify(m.said)); assert.ok(fails[0].startsWith(w.pg), fails[0]);
+  if (OUT && name === 'chromium') await p.screenshot({ path: `${OUT}/page-failed-${lang}.png` });
   await act(p).click(); await done(p); const r = await read(p, (await dl(p, () => act(p).click())).buf);
-  assert.deepEqual(r.map((x) => x.size), [SIZE['meta.jpg'], SIZE['sample.heic']]);
+  assert.equal(r.length, 3); assert.deepEqual([r[0].size, r[2].size], [SIZE['meta.jpg'], SIZE['sample.heic']]); assert.deepEqual(await names(p), ['meta.jpg', 'sample.png', 'sample.heic']);
   p.errs = p.errs.filter((e) => !/convy/.test(e));
+});
+await check('two images, one broken: the other becomes a single-image PDF; a memory error blames no page', async (go) => {
+  const p = await go(); await add(p, ['corrupt.png', 'meta.jpg']); await pickTarget(p, 'PDF'); await ready(p); await act(p).click(); await p.locator('.pages p.err').waitFor({ timeout: 60000 });
+  await act(p).click(); await done(p); const o = await dl(p, () => act(p).click()); assert.equal(o.name, 'meta.pdf'); assert.equal((await read(p, o.buf)).length, 1);
+  await p.evaluate(() => { window.__convyFail = 'memory'; }); await add(p, ['meta.jpg', 'sample.png']); await ready(p); assert.equal(await act(p).textContent(), 'Convert 2 files', 'images counted, not sets');
+  await act(p).click(); await p.locator('.stage .sg-say .err').waitFor(); assert.equal(await act(p).textContent(), 'Try again'); assert.equal(await p.locator('.pages p.err').count(), 0);
+  p.errs = p.errs.filter((e) => !/convy/.test(e));
+});
+await check('30 pages: page number select moves far in one step, previews, page count in the result', async (go) => {
+  const p = await go(); const jpg = readFileSync(fx('meta.jpg')); await add(p, [...Array.from({ length: 28 }, (_, i) => ({ name: `IMG_${i + 1}.jpg`, mimeType: 'image/jpeg', buffer: jpg })), 'sample.png', 'photo12mp.jpg']); await pickTarget(p, 'PDF'); await ready(p);
+  const sel = p.getByRole('combobox', { name: 'Page number, photo12mp.jpg' }); await sel.focus(); await sel.selectOption('1'); await p.waitForTimeout(100);
+  assert.deepEqual((await names(p)).slice(0, 3), ['photo12mp.jpg', 'IMG_1.jpg', 'IMG_2.jpg']); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Page number, photo12mp.jpg');
+  assert.deepEqual(await p.locator('.pages select').evaluateAll((s) => s.map((x) => +x.value)), Array.from({ length: 30 }, (_, i) => i), 'every select shows its own page');
+  await sel.selectOption('3'); await p.waitForTimeout(100); assert.deepEqual((await names(p)).slice(0, 3), ['IMG_1.jpg', 'IMG_2.jpg', 'photo12mp.jpg']);
+  await p.waitForFunction(() => document.querySelectorAll('.pages canvas.ok').length >= 3); // drawn near the viewport only
+  const px = await p.locator('.pages li', { hasText: 'photo12mp' }).locator('canvas').evaluate((c) => [...c.getContext('2d').getImageData(44, 44, 1, 1).data]); assert.equal(px[3], 255, 'preview drawn');
+  await act(p).click(); await done(p); assert.match(await p.locator('.stage .sg-meter .from').last().textContent(), /30 pages/);
+  const r = await read(p, (await dl(p, () => act(p).click())).buf); assert.equal(r.length, 30); assert.deepEqual(r[2].size, SIZE['photo12mp.jpg']);
+});
+await check('images the browser can’t draw keep their format name', async (go) => {
+  const p = await go(); await add(p, ['meta.jpg', 'corrupt.png', { name: 'bomb.png', mimeType: 'image/png', buffer: readFileSync(fx('bomb256mp.png')) }]); await pickTarget(p, 'PDF'); await ready(p); await p.waitForFunction(() => document.querySelector('.pages canvas.ok')); await p.waitForTimeout(600);
+  assert.deepEqual(await p.locator('.pages .th').evaluateAll((e) => e.map((x) => x.textContent)), ['', 'PNG', 'PNG']);
 });
 // an ICC profile is the last object of a one-page PDF: its bytes sit right before the real xref
 const fakeXref = (() => {

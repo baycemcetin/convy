@@ -48,10 +48,19 @@ svg.arw path.fill{ transition:stroke-dashoffset var(--d-data) var(--ease-data); 
 .pset legend{ padding:0; margin-bottom:var(--s2); }
 .pages .log-hd h2{ margin-top:0; }
 .pages ol{ list-style:none; margin:0; padding:0; }
-.pages li{ max-width:none; display:grid; grid-template-columns:3ch minmax(0,1fr) auto; gap:2px var(--s3); align-items:center; margin:0; padding:var(--s3) 0; border-bottom:1px solid var(--c-line); }
-.pages .no{ color:var(--c-ink); }
-.pages .nm{ display:flex; min-width:0; overflow:hidden; font-weight:500; color:var(--c-ink); }
-.pages .dt{ grid-column:2; }
-.pages .acts{ grid-column:3; grid-row:1 / span 2; display:flex; gap:var(--s2); }
-.pages .err{ grid-column:2 / -1; display:flex; gap:var(--s2); align-items:center; margin:var(--s2) 0 0; color:var(--c-ink); }
-@media (max-width:767px){ .pages .acts{ grid-column:2 / -1; grid-row:auto; margin-top:var(--s2); } }
+.pages li{ max-width:none; display:grid; grid-template-columns:auto 44px minmax(0,1fr) auto; gap:2px var(--s3); align-items:center; margin:0; padding:var(--s3) 0; border-bottom:1px solid var(--c-line); }
+.pages .no{ grid-row:1 / span 2; min-width:52px; justify-content:space-between; color:var(--c-ink); }
+.pages .no:has(:disabled){ color:var(--c-ink-3); border-color:var(--c-line); }
+.pages .th{ grid-row:1 / span 2; position:relative; display:grid; place-items:center; width:44px; height:44px; overflow:hidden; border-radius:var(--r-chip); background:var(--c-raised); color:var(--c-ink-2); font:500 var(--text-xs)/1 var(--font-ui); }
+.pages .th canvas{ position:absolute; inset:0; width:100%; height:100%; opacity:0; }
+.pages .th canvas.ok{ opacity:1; }
+.pages .nm{ grid-column:3; align-self:end; display:flex; min-width:0; overflow:hidden; font-weight:500; color:var(--c-ink); }
+.pages .dt{ grid-column:3; align-self:start; }
+.pages .acts{ grid-column:4; grid-row:1 / span 2; display:flex; gap:var(--s2); }
+.pages p.err .ic{ color:var(--c-danger-text); }
+.pages p.err{ grid-column:2 / -1; display:flex; gap:var(--s2); align-items:center; margin:var(--s2) 0 0; color:var(--c-ink); }
+@media (max-width:767px){
+  .pages .acts{ grid-column:2 / -1; grid-row:auto; margin-top:var(--s2); }
+  /* a page stopped the set: the readout (engine, sizes, no result) steps aside so the marked row is on the first screen */
+  .tool:has(.pages p.err) .stage .sg-side{ display:none; }
+}

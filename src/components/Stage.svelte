@@ -61,6 +61,7 @@
     const f = sub, c = f?.error; const s = c && c !== 'failed' ? (t.err as Record<string, unknown>)[c] : null;
     return f && typeof s === 'string' ? fmt(s, { size: lim >= 1000 ? `${x.num(lim / 1000, 0)} GB` : `${x.num(lim, 0)} MB`, mp: x.num(IMAGE_MAX_MP, 0), engine: engWord(t, f.eng ?? undefined) }) : null;
   });
+  const blame = $derived((sub && pdf?.blame(sub)) || ''); // a one-PDF set stopped by one page: say which
   const OFF = { av: 'needs', image: 'needsImage', doc: 'needsDoc', pdf: 'needsPdf' } as const;
 
   // the slot: one node, label / weight / action follow the state
@@ -77,7 +78,7 @@
       case 'engine': case 'running': return { ...stopSlot(f), dis: completing };
       case 'done': return { label: f.saved ? t.btn.saveAgain : t.btn.save, cls: f.saved ? '' : 'prim', aria: n > 1 ? fmt(t.a11y.save, { name: outName(f) }) : undefined, run: () => acts.save(f.id) };
       case 'cleared': return { label: t.btn.reconvert, cls: '', aria: n > 1 ? fmt(t.a11y.reconvert, { name: f.n }) : undefined, run: () => acts.reconvert(f.id) }; // same node as Save; neutral weight: the file is already saved
-      case 'failed': return gone ? { ...removeSlot(f), why: 'sg-err' } : { label: t.btn.tryAgain, cls: '', why: 'sg-err', run: () => acts.retry(f.id) }; // A11-4: the reason is the button's description; R3: an unreadable file is removed, not retried
+      case 'failed': return blame ? { label: pdf!.s.fix, cls: 'prim', why: 'sg-err', run: () => pdf!.skipBad(f) } : gone ? { ...removeSlot(f), why: 'sg-err' } : { label: t.btn.tryAgain, cls: '', why: 'sg-err', run: () => acts.retry(f.id) }; // A11-4: the reason is the button's description; R3: an unreadable file is removed, not retried
       default: return anyReady ? convertSlot() : removeSlot(f);
     }
   });
@@ -86,7 +87,7 @@
     return jobs > 1 ? { label: t.btn.stopThis, cls: '', aria: fmt(t.a11y.stopThis, { name: f.n }), run: () => acts.stop(f.id) } : { label: t.btn.stop, cls: '', aria: fmt(t.a11y.stop, { name: f.n }), run: () => acts.stop(f.id) };
   }
   const gone = $derived(view === 'failed' && dead(sub!));
-  const secondRemove = $derived(!!sub && !count && (view === 'failed' && !gone || view === 'done' || view === 'cleared' || ((view === 'unsupported' || view === 'offline') && items.some(isReady))));
+  const secondRemove = $derived(!!sub && !count && (view === 'failed' && !gone && !blame || view === 'done' || view === 'cleared' || ((view === 'unsupported' || view === 'offline') && items.some(isReady))));
   const pctV = $derived(sub?.p != null ? Math.round((completing ? 1 : sub.p) * 100) : null);
   const engP = $derived(q.engine?.p ?? 0);
   const est = $derived(!!sub && sub.approx && sub.o != null);
@@ -152,7 +153,7 @@
         <div class="sg-meter" in:tin out:tout onoutrostart={pin}><span role="progressbar" aria-label={fmt(t.stage.batch, { n })} aria-valuemin="0" aria-valuemax={n} aria-valuenow={cd.length} aria-valuetext={fmt(t.sr.count, { d: cd.length, n })}><span class="fig">{cd.length}<span class="u"> {fmt(t.stage.of, { n })}</span></span></span></div>
       {:else if sub && (view === 'failed' || view === 'unsupported' || view === 'offline')}
         <div class="sg-say" id="sg-err" in:tin out:tout onoutrostart={pin}>
-          {#if view === 'failed'}<Icon n="error" cls="err" />{#if why}<h2 class="long">{why}</h2><p>{t.err.orig}</p>{:else}<h2>{t.err.orig}</h2>{/if}
+          {#if view === 'failed'}<Icon n="error" cls="err" />{#if why}<h2 class="long">{blame ? fmt(t.live.failed, { name: blame }) : why}</h2><p>{blame ? why : t.err.orig}</p>{:else}<h2>{t.err.orig}</h2>{/if}
           {:else if view === 'unsupported' && sub.empty}<Icon n={sub.k} cls="neu" /><h2 class="long">{t.unsup.empty}</h2>
           {:else if view === 'unsupported'}<Icon n={sub.k} cls="neu" /><h2>{fmt(t.unsup.h, { ext: sub.f })}</h2><p><a href="#formats">{t.unsup.a}</a></p>
           {:else}<Icon n="engine" cls="neu" /><h2 class="long">{fmt(t.off[OFF[sub.eng ?? 'av']], { size: x.dl(q.sizes[sub.eng ?? 'av']?.transfer) })}</h2>{#if sub.eng === 'av'}<p>{t.off.works}</p>{/if}{/if}
@@ -166,7 +167,7 @@
           {:else if view === 'running'}
             {#if pctV == null}{@render inFig(sub.i)}<Arrow p={0} cls="xl" />
             {:else}<span role="progressbar" aria-label={sub.n} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pctV} aria-valuetext={fmt(t.sr.pct, { pct: pctV })}>{@render pctFig(pctV / 100)}</span><Arrow p={pctV / 100} cls="xl" />{/if}
-          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}<span class="from">{fmt(t.stage.from, { size: x.size(sub.i) })}</span>{/if}
+          {:else if view === 'done' || view === 'cleared'}{@const sp = x.sizeParts(sub.o ?? 0)}{@render fig(sp[0], sp[1])}<span class="from">{fmt(t.stage.from, { size: x.size(sub.i) })}{pdf?.count(sub)}</span>{/if}
         </div>
       {/if}
     {/key}
