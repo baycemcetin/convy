@@ -5,9 +5,9 @@ metaHook: "one photo per page, lossless from the decoded image, location removed
 steps:
   - "Choose your HEIC photos, or drop them on the page."
   - "PDF is already selected as the target."
-  - "Press Convert, then save. Several images go into one PDF in the page order you set; Separate PDFs gives one file per image."
+  - "Press Convert, then save. Several photos go into one PDF in the page order you set; choose Separate PDFs for one file per photo."
 limits:
-  - "In one PDF, a file that can't be read stops the whole set; Convy marks that page so you can remove it and convert again."
+  - "With One PDF selected, a photo that can't be read stops the whole PDF; Convy marks that page so you can remove it and convert again."
   - "Images above 250 megapixels (100 on iPhone and iPad) are refused before converting."
 faq:
   - q: "Can I put several photos into one PDF?"

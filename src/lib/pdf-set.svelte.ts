@@ -6,7 +6,7 @@ import { release } from '../engines/index';
 
 const COPY = {
   en: { legend: 'PDF output', one: 'One PDF', each: 'Separate PDFs', h: 'Page order', title: '{n} images', set: 'One PDF, {n} pages.', up: 'Up', down: 'Down', at: '{name}, page {i} of {n}.', bad: 'This page couldn’t convert. Remove it and convert again.' },
-  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}/{n}.', bad: 'Bu sayfa dönüştürülemedi. Kaldır ve yeniden dönüştür.' },
+  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}, toplam {n}.', bad: 'Bu sayfa dönüştürülemedi. Sayfayı kaldırıp yeniden dönüştür.' },
 };
 export const s = COPY[document.documentElement.lang === 'tr' ? 'tr' : 'en'];
 

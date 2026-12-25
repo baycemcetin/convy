@@ -1,13 +1,13 @@
 ---
 draft: false
-intro: "Bir form ya da kurum PDF istediğinde PNG bir ekran görüntüsü ya da tarama işe yaramaz. PNG dosyalarını seç, Convy her birini telefonunda ya da bilgisayarında PDF'nin ayrı bir sayfasına koysun. Pikseller kayıpsız girer, saydam alanlar saydam kalır."
+intro: "Bir form ya da kurum PDF istediğinde PNG bir ekran görüntüsü ya da tarama işe yaramaz. PNG dosyalarını seç, Convy her birini telefonunda ya da bilgisayarında tek bir PDF'nin ayrı sayfasına koysun. Pikseller kayıpsız girer, saydam alanlar saydam kalır."
 metaHook: "kayıpsız pikseller, korunan şeffaflık, her görsele bir sayfa"
 steps:
   - "PNG görsellerini seç ya da sayfaya bırak."
   - "Hedefte PDF zaten seçili gelir."
-  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneği her görsele ayrı dosya verir."
+  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF'de okunamayan bir dosya bütün seti durdurur; Convy o sayfayı işaretler, sayfayı kaldırıp yeniden dönüştürebilirsin."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı işaretler, onu kaldırıp yeniden dönüştürebilirsin."
   - "16 bitlik PNG'ler PDF'de kanal başına 8 bite indirilir."
   - "250 megapikselin üstündeki görseller reddedilir; iPhone ve iPad'de sınır 100 megapiksel."
 faq:

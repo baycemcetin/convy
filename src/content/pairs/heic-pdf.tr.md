@@ -1,17 +1,17 @@
 ---
 draft: false
-intro: "iPhone fotoğrafları HEIC'tir; bazı formlar ve kurumlar ise PDF ister. HEIC fotoğraflarını seç, Convy bu cihazda hepsini, her fotoğrafa bir sayfa ayırarak tek PDF yapsın. Pikseller yeni bir kayıp olmadan girdiği için PDF fotoğraftan çok daha büyük olur; göndermeden önce boyutuna bak."
+intro: "iPhone fotoğrafları HEIC'tir; bazı formlar ve kurumlar ise PDF ister. HEIC fotoğraflarını seç, Convy bu cihazda hepsini tek PDF'ye koysun, her fotoğrafa bir sayfa. Pikseller yeni bir kayıp olmadan girdiği için PDF fotoğraftan çok daha büyük olur; göndermeden önce boyutuna bak."
 metaHook: "her sayfaya bir fotoğraf, çözülmüş görüntüden kayıpsız, konum silinir"
 steps:
   - "HEIC fotoğraflarını seç ya da sayfaya bırak."
   - "Hedefte PDF zaten seçili gelir."
-  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneği her görsele ayrı dosya verir."
+  - "Dönüştür'e bas, ardından kaydet. Birden çok fotoğraf, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her fotoğraf kendi dosyası olur."
 limits:
-  - "Tek PDF'de okunamayan bir dosya bütün seti durdurur; Convy o sayfayı işaretler, sayfayı kaldırıp yeniden dönüştürebilirsin."
+  - "Tek PDF seçiliyken okunamayan bir fotoğraf bütün PDF'yi durdurur; Convy o sayfayı işaretler, onu kaldırıp yeniden dönüştürebilirsin."
   - "250 megapikselin (iPhone ve iPad'de 100'ün) üstündeki görseller dönüştürmeden önce reddedilir."
 faq:
   - q: "Birkaç fotoğrafı tek PDF'ye koyabilir miyim?"
-    a: "Evet. İki ya da daha çok fotoğrafta Tek PDF seçili gelir ve her fotoğraf bir sayfa olur; sırayı Sayfa sırası listesinde belirlersin. Boyutlar toplanır, yani büyük HEIC'lerden oluşan bir set büyük bir PDF verir. Her fotoğraf ayrı dosya olsun dersen Ayrı PDF'ler seçeneğini kullan."
+    a: "Evet. İki ya da daha çok fotoğrafta Tek PDF seçili gelir ve her fotoğraf bir sayfa olur; sırayı Sayfa sırası listesinde belirlersin. Boyutlar toplanır: büyük HEIC fotoğraflardan yapılan PDF de büyük olur. Her fotoğraf ayrı dosya olsun dersen Ayrı PDF'ler seçeneğini kullan."
   - q: "Konumum siliniyor mu?"
     a: "Evet. GPS koordinatları dahil EXIF verisi, resim PDF'ye girmeden önce silinir. Test fotoğrafımız GPS'li EXIF ve Display P3 profili taşıyordu; PDF renk profilini korudu ve üç tarayıcıda da hiç EXIF ya da GPS verisi içermedi."
   - q: "PDF neden HEIC'ten çok daha büyük?"
@@ -24,4 +24,4 @@ HEIC bir PDF'ye olduğu gibi giremez; görsel motoru önce onu çözer, döndür
 
 ICC renk profili PDF'nin renk uzayı olarak girer; iPhone'un geniş renk aralığı atılmaz, tarif edilir. EXIF, GPS ve Display P3 taşıyan fotoğrafla yaptığımız denemede PDF profili tuttu, hiç EXIF ya da GPS verisi taşımadı.
 
-Sayfa boyutu 150 dpi ile piksellerden gelir: 1280'e 720 örnek 614,4'e 345,6 puntoluk, 157 085 baytlık bir sayfa oldu; Chromium, Firefox ve WebKit'te aynı. Büyük fotoğraf büyük dosya demektir: denememizde 345 KB'lık 12 megapiksellik bir HEIC 26,0 MB'lık bir PDF verdi, 15 megapiksellik bir HEIC ise 37,4 MB ve 81'e 54 santimetrelik bir sayfa. Birkaç fotoğraf, her biri kendi boyutunda, tek PDF'nin sayfaları olur; istersen her biri tek sayfalık ayrı bir PDF olarak da çıkar. Görsel motoru ilk dönüşümde bir kez iner ve bundan sonra bu cihazda saklanır.
+Sayfa boyutu 150 dpi ile piksellerden gelir: 1280'e 720 örnek 614,4'e 345,6 puntoluk, 157 085 baytlık bir sayfa oldu; Chromium, Firefox ve WebKit'te aynı. Büyük fotoğraf büyük dosya demektir: denememizde 345 KB'lık 12 megapiksellik bir HEIC 26,0 MB'lık bir PDF verdi, 15 megapiksellik bir HEIC ise 37,4 MB ve 81'e 54 santimetrelik bir sayfa. Birkaç fotoğraf tek PDF'nin sayfaları olur, her sayfa kendi fotoğrafının boyutunda; istersen her fotoğraf tek sayfalık ayrı bir PDF olarak da çıkar. Görsel motoru ilk dönüşümde bir kez iner ve bundan sonra bu cihazda saklanır.

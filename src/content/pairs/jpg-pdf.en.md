@@ -1,13 +1,13 @@
 ---
 draft: false
-intro: "Offices and online forms often ask for a PDF when all you have is a photo or a scan saved as JPG. Choose your JPG files and Convy puts them into one PDF, a page per photo, on this device. The JPEG data go in untouched, so there is no quality loss."
+intro: "Offices and online forms often ask for a PDF when all you have is a photo or a scan saved as JPG. Choose your JPG files and Convy puts them into one PDF, a page per image, on this device. The JPEG data go in untouched, so there is no quality loss."
 metaHook: "the JPEG goes in untouched, one page per photo, no quality loss"
 steps:
   - "Choose your JPG photos or scans, or drop them on the page."
   - "PDF is already selected as the target."
-  - "Press Convert, then save. Several images go into one PDF in the page order you set; Separate PDFs gives one file per image."
+  - "Press Convert, then save. Several images go into one PDF in the page order you set; choose Separate PDFs for one file per image."
 limits:
-  - "In one PDF, a file that can't be read stops the whole set; Convy marks that page so you can remove it and convert again."
+  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy marks that page so you can remove it and convert again."
   - "12-bit, lossless and arithmetic-coded JPEGs are not copied as they are; they go through the image engine and are stored losslessly instead."
   - "A standard JPG needs no engine download. Only the rare types above fetch the image engine first, about 5 MB, kept for next time."
 faq:

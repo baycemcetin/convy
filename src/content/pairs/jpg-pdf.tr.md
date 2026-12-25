@@ -1,20 +1,20 @@
 ---
 draft: false
-intro: "Bir kurum ya da çevrimiçi form PDF istediğinde elinde çoğu zaman JPG olarak kaydedilmiş bir fotoğraf ya da tarama vardır. JPG dosyalarını seç, Convy hepsini tarayıcının içinde, her fotoğrafa bir sayfa ayırarak tek PDF'ye koysun. JPEG verisi dokunulmadan girer, kalite kaybı olmaz."
+intro: "Bir kurum ya da çevrimiçi form PDF istediğinde elinde çoğu zaman JPG olarak kaydedilmiş bir fotoğraf ya da tarama vardır. JPG dosyalarını seç, Convy tarayıcının içinde hepsini tek PDF'ye koysun, her görsele bir sayfa. JPEG verisi dokunulmadan girer, kalite kaybı olmaz."
 metaHook: "JPEG verisi olduğu gibi girer, her fotoğraf bir sayfa, kalite kaybı yok"
 steps:
   - "JPG fotoğraflarını ya da taramalarını seç, istersen sayfaya bırak."
   - "Hedefte PDF zaten seçili gelir."
-  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneği her görsele ayrı dosya verir."
+  - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF'de okunamayan bir dosya bütün seti durdurur; Convy o sayfayı işaretler, sayfayı kaldırıp yeniden dönüştürebilirsin."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı işaretler, onu kaldırıp yeniden dönüştürebilirsin."
   - "12 bitlik, kayıpsız ya da aritmetik kodlu JPEG'ler olduğu gibi kopyalanmaz; görsel motorundan geçip kayıpsız olarak saklanır."
   - "Standart bir JPG için motor indirilmez. Yalnızca yukarıdaki seyrek türler önce görsel motorunu indirir (yaklaşık 5 MB); sonraki seferler için saklanır."
 faq:
   - q: "Fotoğraf PDF'nin içinde kalite kaybeder mi?"
     a: "Kaybetmez. JPEG verisi çözülüp yeniden sıkıştırılmadan gömülür; PDF'deki görüntü baytları kaynakla birebir aynıdır. İstisna seyrek JPEG türleri: 12 bitlik, kayıpsız ya da aritmetik kodlu dosyalar görsel motorundan geçer ve kayıpsız olarak saklanır."
   - q: "Birkaç fotoğrafı tek PDF'de birleştirebilir miyim?"
-    a: "Evet. Birkaç fotoğraf seçtiğinde Tek PDF zaten seçili gelir; beş fotoğraf beş sayfalık bir PDF olur. Sıra, Sayfa sırası listesinde görünür; Yukarı ve Aşağı düğmeleriyle fareyle, parmakla ya da klavyeyle değişir. Her fotoğraf ayrı dosya olsun istersen Ayrı PDF'ler seçeneğini kullan."
+    a: "Evet. Birkaç fotoğraf seçtiğinde Tek PDF zaten seçili gelir; beş fotoğraf beş sayfalık bir PDF olur. Sıra, Sayfa sırası listesinde görünür; Yukarı ve Aşağı düğmeleri onu fareyle, dokunarak ya da klavyeyle değiştirir. Her fotoğraf ayrı dosya olsun istersen Ayrı PDF'ler seçeneğini kullan."
   - q: "Açınca ya da yazdırınca sayfa neden bu kadar büyük?"
     a: "Sayfa boyu bir kâğıt ölçüsüne göre değil, piksellerden 150 dpi ile hesaplanır. 12 megapiksellik bir fotoğraf yaklaşık 69 × 52 cm'lik bir sayfa verir. Yazdırma penceresinde sayfaya sığdır seçeneğini işaretlersen A4 ya da Letter kâğıdı doldurur."
   - q: "GPS konumu siliniyor mu?"

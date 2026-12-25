@@ -1,13 +1,13 @@
 ---
 draft: false
-intro: "When a form or an office asks for a PDF, a PNG screenshot or scan will not do. Choose your PNG files and Convy places each one on its own page of a PDF, on this device. The pixels go in losslessly and transparent areas stay transparent."
+intro: "When a form or an office asks for a PDF, a PNG screenshot or scan will not do. Choose your PNG files and Convy places each one on its own page of a single PDF, on this device. The pixels go in losslessly and transparent areas stay transparent."
 metaHook: "lossless pixels, transparency kept, one image per page"
 steps:
   - "Choose your PNG images, or drop them on the page."
   - "PDF is already selected as the target."
-  - "Press Convert, then save. Several images go into one PDF in the page order you set; Separate PDFs gives one file per image."
+  - "Press Convert, then save. Several images go into one PDF in the page order you set; choose Separate PDFs for one file per image."
 limits:
-  - "In one PDF, a file that can't be read stops the whole set; Convy marks that page so you can remove it and convert again."
+  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy marks that page so you can remove it and convert again."
   - "16-bit PNGs are reduced to 8 bits per channel in the PDF."
   - "Images above 250 megapixels are refused, or above 100 megapixels on an iPhone or iPad."
 faq:
