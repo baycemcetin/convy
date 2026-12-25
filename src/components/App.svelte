@@ -12,6 +12,7 @@
   import Stage from './Stage.svelte';
   import Log from './Log.svelte';
   import type DevicePanel from './DevicePanel.svelte';
+  import type * as PdfUi from './pdf-ui';
   import Icon from './Icon.svelte';
   import ThemeBtn from './ThemeBtn.svelte';
 
@@ -24,6 +25,7 @@
   // the panel is not first-load UI: its chunk loads when the page is idle (or on the first chip press), outside the island budget
   let DP = $state<typeof DevicePanel>();
   const dpLoad = () => import('./DevicePanel.svelte').then((m) => (DP = m.default));
+  let pdf = $state<typeof PdfUi>(); // several images → one PDF: lazy too; until it is here each image is its own PDF
   let panelOpen = $state(false);
   let busy = $state(false);
   let menuOpen = $state(false);
@@ -174,7 +176,7 @@
     w.__convyReady = true;
     if (w.__convyPending?.length) ingest(w.__convyPending.splice(0));
     refreshDevice();
-    ((window as any).requestIdleCallback || setTimeout)(() => { dpLoad().catch(() => {}); jobs().catch(() => {}); }); // offline before the shell is cached: the chip press retries
+    ((window as any).requestIdleCallback || setTimeout)(() => { dpLoad().catch(() => {}); jobs().catch(() => {}); import('./pdf-ui').then((m) => (pdf = m), () => {}); }); // offline before the shell is cached: the chip press retries
     touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('beforeunload', (e) => { if (q.items.some(isJob)) e.preventDefault(); }); // QA-5: leaving mid-conversion asks first (the queue itself is not kept)
     document.addEventListener('touchstart', () => {}, { passive: true }); // iOS :active (HAREKET §11.5 b)
@@ -215,8 +217,9 @@
   {#if q.items.length}<h1 class="sr">{t.h1}</h1>{/if}
   <section class="panel stage" class:empty={!q.items.length} class:drop={dragging} id="stage" tabindex="-1" aria-label={t.a11y.stage}>
     <input bind:this={input} type="file" multiple hidden data-testid="pick" onchange={picked} />
-    <Stage {x} {sub} {count} {opening} completing={!!sub && completing.includes(sub.id)} shown={!!sub && shown.includes(sub.id)} {instant} {touch} acts={stageActs} />
+    <Stage {x} {sub} {count} {opening} completing={!!sub && completing.includes(sub.id)} shown={!!sub && shown.includes(sub.id)} {instant} {touch} {pdf} acts={stageActs} />
   </section>
+  {#if pdf}<pdf.Pages {x} {sub} />{/if}
   <Log {x} {instant} subId={sub?.id ?? null} {count} {completing} {engOnStage} {delay} acts={logActs} />
   {@render children?.()}
 </main>

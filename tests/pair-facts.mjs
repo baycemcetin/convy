@@ -10,6 +10,7 @@ import { initializeImageMagick, ImageMagick, MagickImage, MagickImageCollection,
 await initializeImageMagick(readFileSync(new URL('../public/engines/magick-0.0.46/magick.0.wasm', import.meta.url)));
 const FMT = { jpg: F.Jpeg, png: F.Png, webp: F.WebP, avif: F.Avif, heic: F.Heic, gif: F.Gif, bmp: F.Bmp, tiff: F.Tiff, ico: F.Ico, jxl: F.Jxl };
 const { jpegPdf, pixelsPdf } = await import('../src/engines/pdf-write.ts');
+const { joinPdfs } = await import('../src/engines/pdf-join.ts');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 // same as magick.worker.ts clean()
 const clean = (img) => {
@@ -96,6 +97,13 @@ await check('png/heic/webp(alpha) → pdf: Flate (lossless), alpha as SMask, met
   const { inflateSync } = await import('node:zlib'); const raw = ImageMagick.read(fx('sample.png'), F.Png, (i) => { i.autoOrient(); i.depth = 8; return i.write(F.Rgb, (d) => d.slice()); });
   const at = Buffer.from(png).indexOf('stream\n', Buffer.from(png).indexOf('/Subtype/Image')) + 7, len = +/\/Length (\d+)>>\nstream\n$/.exec(Buffer.from(png.subarray(0, at)).toString('latin1'))[1];
   assert.ok(Buffer.from(inflateSync(png.subarray(at, at + len))).equals(Buffer.from(raw)), 'pixels identical');
+});
+await check('several one-page PDFs → one: page count, order, sizes; 100 pages', async () => {
+  const one = { jpg: toPdf(meta, 'jpg'), png: toPdf(fx('sample.png'), 'png'), alpha: toPdf(fx('alpha.webp'), 'webp'), big: toPdf(fx('photo12mp.jpg'), 'jpg') };
+  const views = async (b) => { const d = await pdfjs.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false, stopAtErrors: true }).promise, r = []; for (let i = 1; i <= d.numPages; i++) { const p = await d.getPage(i); await p.getOperatorList(); r.push(p.view.map((x) => +x.toFixed(2)).join()); } return r; };
+  const order = ['alpha', 'big', 'jpg', 'png', 'jpg'], want = []; for (const k of order) want.push((await pdfInfo(one[k])).view.join());
+  assert.deepEqual(await views(await joinPdfs(order.map((k) => new Blob([one[k]])))), want);
+  const many = await joinPdfs(Array.from({ length: 100 }, (_, i) => new Blob([one[i % 2 ? 'jpg' : 'big']]))); const v = await views(many); assert.equal(v.length, 100); assert.ok(v[0] !== v[1] && v[98] === v[0]);
 });
 await check('PNG with eXIf, XMP, tEXt comment → JPG/WebP (and every image target): metadata removed, orientation applied', () => {
   assert.deepEqual(leaks(metaPng), ['TestCam', 'Secret caption', 'SecretComment', 'GPSLatitude'], 'positive control: markers in the PNG');

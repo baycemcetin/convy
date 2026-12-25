@@ -14,10 +14,11 @@
   import Ar from './Ar.svelte';
   import Dash from './Dash.svelte';
   import Dim from './Dim.svelte';
+  import type * as PdfUi from './pdf-ui';
   import { FFMPEG_MEMFS_MAX_OUT, IMAGE_MAX_MP } from '../engines/limits';
 
   type Acts = { choose: () => void; convert: () => void; stop: (id: number) => void; stopAll: () => void; save: (id: number) => void; again: (id: number) => void; next: (id: number) => void; reconvert: (id: number) => void; share: (id: number) => void; retry: (id: number) => void; remove: (id: number, e?: MouseEvent) => void; pick: (it: Item, label: string) => void; removeEngines: () => void };
-  let { x, sub, count, completing, shown, instant, touch, opening, acts }: { x: F; sub: Item | null; count: boolean; completing: boolean; shown: boolean; instant: boolean; touch: boolean; opening: boolean; acts: Acts } = $props();
+  let { x, sub, count, completing, shown, instant, touch, opening, pdf, acts }: { x: F; sub: Item | null; count: boolean; completing: boolean; shown: boolean; instant: boolean; touch: boolean; opening: boolean; pdf?: typeof PdfUi; acts: Acts } = $props();
   const t = $derived(x.t);
   const items = $derived(q.items);
   const n = $derived(items.length);
@@ -175,7 +176,7 @@
         {#if count}
           <span class="ruler" style="--n:{n}" aria-hidden="true" in:tin out:tout onoutrostart={pin}>{#each items as f (f.id)}<i class={f.st === 'done' ? 'd' : f.st === 'running' ? 'r' : ''}></i>{/each}</span>
         {:else if sub && (view === 'needs' || (view === 'ready' && !isJob(sub)))}
-          <div in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={kindIsBatch ? t.batch.target : t.pick.legend} more={t.pick.more} kinds={t.panel.kinds} rare={t.pick.rare} onpick={(l) => acts.pick(sub!, l)} /></div>
+          <div in:tin out:tout onoutrostart={pin}><Picker it={sub} legend={kindIsBatch ? t.batch.target : t.pick.legend} more={t.pick.more} kinds={t.panel.kinds} rare={t.pick.rare} onpick={(l) => acts.pick(sub!, l)} />{#if pdf}<pdf.Choice {sub} />{/if}</div>
         {:else if view === 'engine'}
           <span class="ebar" data-volt="engine" aria-hidden="true" style="--p:{engP}" in:tin out:tout onoutrostart={pin}><i></i></span>
         {:else if view === 'block' && sub}

@@ -1,0 +1,112 @@
+// Several images → one PDF through the real UI, one browser per run. The downloaded PDF is opened with the site's own pdf.js:
+// page count, page order (each fixture has its own page size), rendered pixels. Also: separate PDFs, keyboard reorder and focus, a page that
+// can't convert, Stop, another format, files added later, TR page, no sideways scroll 320–1440, axe (AXE=path to axe.min.js, optional).
+// Usage: node tests/multi-pdf.mjs [chromium|firefox|webkit]   (`npm run preview` on :4321; URL0 for another port; OUT: screenshot folder)
+import { readFileSync, mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { BASE, launch, open, pickTarget } from './qa2-lib.mjs';
+
+const name = process.argv[2] || 'chromium', OUT = process.env.OUT, AXE = process.env.AXE;
+if (OUT) mkdirSync(OUT, { recursive: true });
+const fx = (f) => new URL('./fixtures/' + f, import.meta.url).pathname;
+// page sizes at 150 dpi, the same numbers a single-image PDF gives (tests/img-pdf.mjs, pair-facts.mjs)
+const SIZE = { 'meta.jpg': [15.36, 30.72], 'sample.heic': [614.4, 345.6], 'photo12mp.jpg': [1958.4, 1474.56] };
+const browser = await launch(name);
+const read = (page, buf) => page.evaluate(async (b64) => {
+  const base = '/engines/pdfjs-6.5.438/', m = await import(base + 'pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+  const doc = await m.getDocument({ data: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), isEvalSupported: false }).promise, out = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const pg = await doc.getPage(i), v = pg.view, vp = pg.getViewport({ scale: 60 / v[2] }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await pg.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const px = (y) => [...c.getContext('2d').getImageData(c.width >> 1, Math.floor(c.height * y), 1, 1).data];
+    out.push({ size: [+v[2].toFixed(2), +v[3].toFixed(2)], top: px(0.25), bottom: px(0.75) });
+  }
+  return out;
+}, buf.toString('base64'));
+const act = (p) => p.locator('#sg-act');
+const names = (p) => p.locator('.pages .fn').evaluateAll((e) => e.map((x) => x.title));
+const add = (p, files) => p.setInputFiles('[data-testid=pick]', files.map((f) => (typeof f === 'string' ? { name: f, mimeType: '', buffer: readFileSync(fx(f)) } : f)));
+const done = (p) => p.waitForFunction(() => /^(Save|Kaydet)/.test(document.getElementById('sg-act')?.textContent || ''), null, { timeout: 90000 });
+const dl = async (p, click) => { const [d] = await Promise.all([p.waitForEvent('download'), click()]); return { name: d.suggestedFilename(), buf: Buffer.concat(await (await d.createReadStream()).toArray()) }; };
+const ready = (p) => p.waitForFunction(() => document.querySelector('.stage .pset'));
+const fresh = async (o = {}, lang) => open(await browser.newContext({ acceptDownloads: true, ...o }), lang);
+const res = [], errs = [];
+async function check(label, fn) {
+  const t = Date.now(); let p;
+  try { await fn(async (...a) => (p = await fresh(...a))); assert.deepEqual(p.errs, [], 'console'); res.push({ label, ok: true, ms: Date.now() - t }); }
+  catch (e) { errs.push(label); res.push({ label, ok: false, err: String(e.message || e).slice(0, 400) }); if (OUT) await p?.screenshot({ path: `${OUT}/FAIL-${name}-${errs.length}.png` }); }
+  await p?.context().close();
+}
+
+await check('one PDF is the default; keyboard reorder; page count, order, size and pixels', async (go) => {
+  const p = await go(); await add(p, ['meta.jpg', 'sample.png', 'sample.heic']); await pickTarget(p, 'PDF'); await ready(p);
+  assert.equal(await p.locator('.stage .pset input:checked + span').textContent(), 'One PDF');
+  assert.deepEqual(await names(p), ['meta.jpg', 'sample.png', 'sample.heic']);
+  assert.equal(await p.locator('.stage .tpick input:checked, .stage .tpick .more.on').count(), 1, 'format still shown');
+  // keyboard: sample.heic to the top, focus stays on the pressed button
+  const up = p.getByRole('button', { name: 'Up, sample.heic' }); await up.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(80); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+  assert.deepEqual(await names(p), ['sample.heic', 'meta.jpg', 'sample.png']);
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Up, sample.heic');
+  assert.equal(await p.locator('p.sr[role=status]').textContent(), 'sample.heic, page 1 of 3.');
+  await p.getByRole('button', { name: 'Down, meta.jpg' }).click(); assert.deepEqual(await names(p), ['sample.heic', 'sample.png', 'meta.jpg']);
+  await act(p).click(); await done(p);
+  if (OUT && name === 'chromium') { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/done.png` }); } // chromium only: WebKit's screenshot injects a style the CSP reports
+  const o = await dl(p, () => act(p).click()), r = await read(p, o.buf);
+  assert.equal(o.name, 'sample.pdf'); assert.equal(r.length, 3, 'pages');
+  assert.deepEqual([r[0].size, r[2].size], [SIZE['sample.heic'], SIZE['meta.jpg']]);
+  assert.ok(r[2].top[0] > 180 && r[2].bottom[2] > 180, 'orientation of the last page: red over blue');
+  const src = readFileSync(fx('meta.jpg')), sos = src.indexOf(Buffer.from([0xff, 0xda]));
+  assert.ok(o.buf.includes(src.subarray(sos, src.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2)), 'JPEG scan embedded byte for byte');
+  for (const s of ['TestCam', 'GPSLatitude', 'Exif\0']) assert.ok(!o.buf.includes(s), 'no ' + s);
+  // the order can still change after the result: it asks for Convert again
+  await p.getByRole('button', { name: 'Up, meta.jpg' }).click(); await p.waitForFunction(() => /^Convert/.test(document.getElementById('sg-act').textContent));
+  await act(p).click(); await done(p); const r2 = await read(p, (await dl(p, () => act(p).click())).buf); assert.deepEqual(r2[1].size, SIZE['meta.jpg']);
+});
+await check('separate PDFs: one single-page PDF per image', async (go) => {
+  const p = await go(); await add(p, ['meta.jpg', 'sample.png', 'sample.heic']); await pickTarget(p, 'PDF'); await ready(p);
+  await p.locator('.stage .pset input').first().focus(); await p.keyboard.press('ArrowRight'); // radios by keyboard
+  await p.waitForFunction(() => document.querySelectorAll('[data-testid=item]').length === 3); assert.equal(await p.locator('.pages').count(), 0);
+  assert.equal(await p.evaluate(() => document.activeElement.name?.startsWith('pdf-')), true, 'focus stays on the choice');
+  await act(p).click(); await p.waitForFunction(() => document.querySelectorAll('[data-testid=item][data-st=done]').length === 3, null, { timeout: 90000 });
+  const zip = await dl(p, () => p.locator('[data-testid=zip]').first().click()); const { unzipSync } = await import('fflate'); const f = unzipSync(zip.buf);
+  assert.deepEqual(Object.keys(f).sort(), ['meta.pdf', 'sample (2).pdf', 'sample.pdf']); for (const b of Object.values(f)) assert.equal((await read(p, Buffer.from(b))).length, 1);
+});
+await check('a page that can’t convert is named, removed, and the rest converts', async (go) => {
+  const p = await go(); await add(p, ['meta.jpg', 'corrupt.png', 'sample.heic']); await pickTarget(p, 'PDF'); await ready(p);
+  await act(p).click(); await p.locator('.pages .err').last().waitFor({ timeout: 60000 });
+  assert.match(await p.locator('.pages li:has(.err)').textContent(), /corrupt/); if (OUT && name === 'chromium') await p.screenshot({ path: `${OUT}/page-failed.png`, fullPage: true });
+  await p.getByRole('button', { name: 'Remove corrupt.png' }).click(); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Remove sample.heic');
+  await act(p).click(); await done(p); const r = await read(p, (await dl(p, () => act(p).click())).buf);
+  assert.deepEqual(r.map((x) => x.size), [SIZE['meta.jpg'], SIZE['sample.heic']]);
+  p.errs = p.errs.filter((e) => !/convy/.test(e));
+});
+await check('Stop, files added later, another format, back to one image', async (go) => {
+  const p = await go(); await add(p, ['photo12mp.jpg', 'sample.heic', 'sample.png']); await pickTarget(p, 'PDF'); await ready(p);
+  await act(p).click(); await p.waitForFunction(() => document.querySelector('.pages button[disabled]')); await p.waitForFunction(() => /^Stop/.test(document.getElementById('sg-act').textContent)); await act(p).click();
+  await p.waitForFunction(() => /^Convert/.test(document.getElementById('sg-act').textContent)); assert.equal(await p.locator('.pages button[disabled]').count(), 0);
+  await add(p, ['meta.jpg']); await p.waitForFunction(() => document.querySelectorAll('.pages li').length === 4); assert.equal((await names(p))[3], 'meta.jpg');
+  await act(p).click(); await done(p); const r = await read(p, (await dl(p, () => act(p).click())).buf);
+  assert.equal(r.length, 4); assert.deepEqual([r[0].size, r[1].size, r[3].size], [SIZE['photo12mp.jpg'], SIZE['sample.heic'], SIZE['meta.jpg']]);
+  await p.locator('[data-testid=sec]').click(); await pickTarget(p, 'PDF'); await ready(p); await pickTarget(p, 'WEBP'); // the finished set stays, its copy opens into single rows
+  await p.waitForFunction(() => document.querySelectorAll('[data-testid=item]').length === 5); assert.equal(await p.locator('[data-testid=item][data-st=done]').count(), 1);
+});
+await check('TR pair page; two images, one removed → a plain single-image PDF', async (go) => {
+  const p = await go({}, 'tr'); await p.goto(new URL('/tr/donustur/jpg-pdf/', p.url()).href); await p.waitForFunction(() => window.__convyReady);
+  await add(p, ['photo12mp.jpg', 'meta.jpg']); await ready(p); assert.equal(await p.locator('.stage .pset input:checked + span').textContent(), 'Tek PDF'); assert.equal(await p.locator('#pp-h').textContent(), 'Sayfa sırası');
+  await p.getByRole('button', { name: 'Kaldır, meta.jpg' }).click(); await p.waitForFunction(() => !document.querySelector('.pages') && !document.querySelector('.stage .pset'));
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'sg-act');
+  await act(p).click(); await done(p); const o = await dl(p, () => act(p).click()); assert.equal(o.name, 'photo12mp.pdf'); assert.deepEqual((await read(p, o.buf)).map((x) => x.size), [SIZE['photo12mp.jpg']]);
+});
+for (const [lang, theme] of [['en', 'light'], ['tr', 'dark']]) await check(`layout ${lang} ${theme}: no sideways scroll, targets, axe`, async (go) => {
+  const p = await go({ colorScheme: theme, reducedMotion: 'reduce', storageState: { cookies: [], origins: [{ origin: new URL(BASE).origin, localStorage: [{ name: 'convy-theme', value: theme }] }] } }, lang); const long = { name: 'IMG_20261225_143205_a_rather_long_photo_name_from_a_phone.jpg', mimeType: 'image/jpeg', buffer: readFileSync(fx('photo12mp.jpg')) };
+  await add(p, [long, 'sample.png', 'sample.heic', 'meta.jpg']); await pickTarget(p, 'PDF'); await ready(p); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), theme);
+  for (const w of [320, 375, 768, 1024, 1440]) {
+    await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(150);
+    const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, small: [...document.querySelectorAll('.pages button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).length, volt: [...document.querySelectorAll('[data-volt]')].filter((e) => e.offsetWidth).length }));
+    assert.ok(m.sw <= m.cw, `overflow at ${w}: ${m.sw}`); assert.equal(m.small, 0); assert.ok(m.volt <= 3);
+    if (OUT && name === 'chromium') await p.screenshot({ path: `${OUT}/${lang}-${theme}-${w}.png`, fullPage: w < 768, animations: 'disabled' });
+  }
+  if (AXE) { await p.evaluate(readFileSync(AXE, 'utf8')); const v = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((x) => x.id + ' ' + x.nodes[0].target))); assert.deepEqual(v, []); }
+});
+console.log(JSON.stringify({ browser: name, res }, null, 1));
+await browser.close(); process.exit(errs.length ? 1 : 0);

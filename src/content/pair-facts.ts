@@ -54,7 +54,7 @@ const image = (from: string, to: string, o: Partial<PairFacts> & { animated?: bo
 
 // ---- image → PDF shared (src/engines/pdf-write.ts)
 const PW = 'src/engines/pdf-write.ts';
-const PDF_PAGE = f('One image → one single-page PDF. Page size from the pixels at 150 dpi (12 MP 4080×3072 → 1958×1475 pt ≈ 69×52 cm); a side above 14 400 pt (PDF limit) is scaled down to it. No setting in the UI. Several images into one PDF: not offered.', 'measured', PW + ':6-7,20-21; ' + SELF);
+const PDF_PAGE = f('One image → one page. Several images → one PDF, a page per image in the order set in the UI (default), or one single-page PDF each; page count, order and page sizes read back with pdf.js in Chromium, Firefox, WebKit (tests/multi-pdf.mjs). Page size from the pixels at 150 dpi (12 MP 4080×3072 → 1958×1475 pt ≈ 69×52 cm); a side above 14 400 pt (PDF limit) is scaled down to it. No page-size setting in the UI.', 'measured', PW + ':6-7,20-21; ' + SELF);
 const PDF_PATH = f('Same bytes in Chromium, Firefox, WebKit; each PDF reopened with pdf.js (1 page, size, rendered orientation checked).', 'measured', IMGPDF);
 const toPdf = (from: string, o: Partial<PairFacts> & { lossy: Fact }): PairFacts => ({
   from, to: 'pdf', engine: 'magick', download: IMG_DL, offline: OFFLINE, path: PDF_PATH, quality: PDF_PAGE, animation: null, transparency: null,

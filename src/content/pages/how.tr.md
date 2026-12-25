@@ -12,7 +12,7 @@ Convy dosyaları, tarayıcı sekmenin içinde çalışan açık kaynak motorlarl
 
 **SVG: önce tarayıcı çizer.** SVG ya da SVGZ dosyasını tarayıcın, bir web sayfasında gösterir gibi çizer; Convy bunu PNG olarak alır. Başka bir hedef seçtiysen ImageMagick bu PNG'den devam eder. SVG'nin içindeki betikler çalışmaz, dosyanın dışından hiçbir şey istenmez. SVG'den PNG'ye dönüşüm motor indirmez.
 
-**Görselden PDF'ye: Convy'nin kendi PDF yazıcısı**, sitenin kodunun bir parçası. JPG, PDF'nin içine yeniden sıkıştırılmadan olduğu gibi girer; diğer görseller kayıpsız girer. Bir görsel bir sayfa olur.
+**Görselden PDF'ye: Convy'nin kendi PDF yazıcısı**, sitenin kodunun bir parçası. JPG, PDF'nin içine yeniden sıkıştırılmadan olduğu gibi girer; diğer görseller kayıpsız girer. Bir görsel bir sayfa olur; birkaç görsel, belirlediğin sırayla tek PDF ya da ayrı PDF'ler olur.
 
 **Ses: ffmpeg** (ffmpeg.wasm 0.12.10, tek iş parçacıklı), yaklaşık 10 MB. Her ses sonucunu, her tarayıcıda ffmpeg üretir. Yaygın formatları (MP3, WAV, M4A, AAC, FLAC, OGG, Opus, AIFF, WMA) ve AC3, AMR, AU, VOC gibi eskileri okur; Apple Lossless (ALAC) M4A ve CAF dosyalarının içinden okunur. MP3, M4A, AAC, FLAC, WAV, OGG, Opus, AIFF, AC3, WMA ve sesli kitap formatı M4B yazar.
 
