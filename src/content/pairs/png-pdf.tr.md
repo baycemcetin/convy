@@ -7,7 +7,7 @@ steps:
   - "Hedefte PDF zaten seçili gelir."
   - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir; Bu sayfa olmadan dönüştür'e basarsan PDF kalanlardan yapılır."
   - "16 bitlik PNG'ler PDF'de kanal başına 8 bite indirilir."
   - "250 megapikselin üstündeki görseller reddedilir; iPhone ve iPad'de sınır 100 megapiksel."
 faq:

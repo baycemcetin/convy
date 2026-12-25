@@ -7,7 +7,7 @@ steps:
   - "Hedefte PDF zaten seçili gelir."
   - "Dönüştür'e bas, ardından kaydet. Birden çok fotoğraf, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her fotoğraf kendi dosyası olur."
 limits:
-  - "Tek PDF seçiliyken okunamayan bir fotoğraf bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
+  - "Tek PDF seçiliyken okunamayan bir fotoğraf bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir; Bu sayfa olmadan dönüştür'e basarsan PDF kalanlardan yapılır."
   - "250 megapikselin (iPhone ve iPad'de 100'ün) üstündeki görseller dönüştürmeden önce reddedilir."
 faq:
   - q: "Birkaç fotoğrafı tek PDF'ye koyabilir miyim?"

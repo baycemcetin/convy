@@ -7,7 +7,7 @@ steps:
   - "Hedefte PDF zaten seçili gelir."
   - "Dönüştür'e bas, ardından kaydet. Birden çok görsel, belirlediğin sayfa sırasıyla tek PDF olur; Ayrı PDF'ler seçeneğiyle her görsel kendi dosyası olur."
 limits:
-  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir, Bu sayfa olmadan dönüştür düğmesi kalanlardan PDF yapar."
+  - "Tek PDF seçiliyken okunamayan bir görsel bütün PDF'yi durdurur; Convy o sayfayı adıyla gösterir; Bu sayfa olmadan dönüştür'e basarsan PDF kalanlardan yapılır."
   - "12 bitlik, kayıpsız ya da aritmetik kodlu JPEG'ler olduğu gibi kopyalanmaz; görsel motorundan geçip kayıpsız olarak saklanır."
   - "Standart bir JPG için motor indirilmez. Yalnızca yukarıdaki seyrek türler önce görsel motorunu indirir (yaklaşık 5 MB); sonraki seferler için saklanır."
 faq:

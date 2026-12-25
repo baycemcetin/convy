@@ -25,30 +25,47 @@
   $effect(() => { const ks = rows.map((r) => r.k); list?.querySelectorAll('select').forEach((el, i) => (el.value = String(ks[i]))); });
   // a closed select fires change on every typed digit ("1", then "12"): from the keyboard the page moves on Enter, on leaving, or after a pause
   let pend = $state.raw<{ p: Item; to: number } | null>(null);
-  let typed = false, timer = 0;
-  function pick(p: Item, k: number, el: HTMLSelectElement) {
+  let typed = false, held = false, timer = 0;
+  function pick(p: Item, el: HTMLSelectElement) {
     clearTimeout(timer); const to = +el.value;
-    if (!typed) return void move(k, to, el, true);
+    if (!typed) { pend = null; return void move(p, el, true, to); }
     pend = { p, to }; timer = window.setTimeout(() => commit(el), 1000);
   }
   /** `to`: where focus goes; null = it left for nowhere */
   function commit(to: HTMLElement | null) {
-    clearTimeout(timer); const c = pend; pend = null; typed = false;
-    const k = c && !job ? pages?.indexOf(c.p) ?? -1 : -1;
-    if (k >= 0 && k !== c!.to) move(k, c!.to, to, true);
+    const c = pend;
+    if (c && !job && pages?.includes(c.p)) move(c.p, to, true, c.to); else settled();
+  }
+  // a row must not move under a press, or the click is lost: the pressed button's own click applies the number; let go elsewhere = a pause
+  function hold() {
+    if (!pend) return;
+    clearTimeout(timer); held = true;
+    const up = () => { clearTimeout(timer); timer = window.setTimeout(() => commit(document.activeElement as HTMLElement | null), 1000); };
+    for (const e of ['pointerup', 'pointercancel']) addEventListener(e, up, { once: true });
+  }
+  /** the order with a waiting number applied */
+  function settled() {
+    clearTimeout(timer); const c = pend, p = [...(pages ?? [])], k = c ? p.indexOf(c.p) : -1;
+    pend = null; typed = held = false;
+    if (k >= 0) p.splice(c!.to, 0, ...p.splice(k, 1));
+    return p;
   }
   const n = $derived(pages?.length ?? 0);
   $effect(() => { say = n ? fmt(s.set, { n }) : ''; });
 
-  async function move(k: number, to: number, el: HTMLElement | null, still: boolean) {
-    const p = [...pages!]; if (!p[to]) return;
+  /** to page `to`, or `by` places from where it is */
+  async function move(it: Item, el: HTMLElement | null, still: boolean, to?: number, by = 0) {
+    const p = settled(), k = p.indexOf(it), at = to ?? k + by;
+    if (p[at]) p.splice(at, 0, ...p.splice(k, 1));
+    if (p.every((v, i) => v === pages![i])) return;
     instant = still; // keyboard: no motion (HAREKET §3.4)
-    p.splice(to, 0, ...p.splice(k, 1)); put(g!, p);
+    put(g!, p);
     await tick(); el?.focus(); // moving the row in the DOM drops focus
-    say = fmt(s.at, { name: p[to].n, i: to + 1, n });
+    say = fmt(s.at, { name: it.n, i: p.indexOf(it) + 1, n });
   }
-  async function drop(k: number) {
-    const p = pages!.filter((_, i) => i !== k);
+  async function drop(it: Item) {
+    if (pend?.p === it) pend = null;
+    const all = settled(), k = all.indexOf(it), p = all.filter((v) => v !== it);
     instant = true; put(g!, p); if (p.length === 1) split(g!);
     await tick();
     (list?.querySelectorAll<HTMLElement>('.rm')[Math.min(k, p.length - 1)] ?? document.getElementById('sg-act'))?.focus();
@@ -62,15 +79,15 @@
     <ol bind:this={list} role="list">
       {#each rows as { p, k } (p)}
         <li animate:flip={{ duration: instant ? 0 : d(200), easing: easeTurn }}>
-          <label class="sel no">{(pend?.p === p ? pend.to : k) + 1}<select class="ovl" aria-label={fmt(s.pos, { name: p.n })} disabled={job} onpointerdown={() => (typed = false)} onchange={(e) => pick(p, k, e.currentTarget)}
-            onkeydown={(e) => { typed = true; if (e.key === 'Enter' && pend) { e.preventDefault(); commit(e.currentTarget); } }} onblur={(e) => pend && commit(e.relatedTarget as HTMLElement | null)}>{#each pages as _, i}<option value={i} selected={i === k}>{i + 1}</option>{/each}</select></label>
+          <label class="sel no">{(pend?.p === p ? pend.to : k) + 1}<select class="ovl" aria-label={fmt(s.pos, { name: p.n })} disabled={job} onpointerdown={() => (typed = false)} onchange={(e) => pick(p, e.currentTarget)}
+            onkeydown={(e) => { typed = true; if (e.key === 'Enter' && pend) { e.preventDefault(); commit(e.currentTarget); } }} onblur={(e) => pend && !held && commit(e.relatedTarget as HTMLElement | null)}>{#each pages as _, i}<option value={i} selected={i === k}>{i + 1}</option>{/each}</select></label>
           <Thumb {p} />
           <span class="nm"><Fname n={p.n} /></span>
           <span class="data dt">{p.f} <span class="sep" aria-hidden="true">·</span> {x.size(p.i)}</span>
           <span class="acts">
-            <button class="btn sm" type="button" aria-label="{s.up}, {p.n}" aria-disabled={k === 0 ? 'true' : undefined} disabled={job} onclick={(e) => move(k, k - 1, e.currentTarget, !e.detail)}>{s.up}</button>
-            <button class="btn sm" type="button" aria-label="{s.down}, {p.n}" aria-disabled={k === n - 1 ? 'true' : undefined} disabled={job} onclick={(e) => move(k, k + 1, e.currentTarget, !e.detail)}>{s.down}</button>
-            <button class="btn sm quiet ico rm" type="button" title={x.t.btn.remove} aria-label={fmt(x.t.a11y.remove, { name: p.n })} disabled={job} onclick={() => drop(k)}><Icon n="close" s16 /></button>
+            <button class="btn sm" type="button" aria-label="{s.up}, {p.n}" aria-disabled={k === 0 ? 'true' : undefined} disabled={job} onpointerdown={hold} onclick={(e) => move(p, e.currentTarget, !e.detail, undefined, -1)}>{s.up}</button>
+            <button class="btn sm" type="button" aria-label="{s.down}, {p.n}" aria-disabled={k === n - 1 ? 'true' : undefined} disabled={job} onpointerdown={hold} onclick={(e) => move(p, e.currentTarget, !e.detail, undefined, 1)}>{s.down}</button>
+            <button class="btn sm quiet ico rm" type="button" title={x.t.btn.remove} aria-label={fmt(x.t.a11y.remove, { name: p.n })} disabled={job} onpointerdown={hold} onclick={() => drop(p)}><Icon n="close" s16 /></button>
           </span>
           {#if k === bad}<p class="small err"><Icon n="error" s16 cls="err" />{s.bad}</p>{/if}
         </li>

@@ -5,8 +5,8 @@ import { q, setTarget, byIdItem, retry, type Item } from './queue.svelte';
 import { release } from '../engines/index';
 
 const COPY = {
-  en: { legend: 'PDF output', one: 'One PDF', each: 'Separate PDFs', h: 'Page order', title: '{n} images', set: 'One PDF, {n} pages.', up: 'Up', down: 'Down', at: '{name}, page {i} of {n}.', bad: 'This page couldn’t convert.', page: 'Page {i}, {name}', fix: 'Convert without this page', pos: 'Page number, {name}', pages: '{n} pages', all: 'Remove all' },
-  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}, toplam {n}.', bad: 'Bu sayfa dönüştürülemedi.', page: 'Sayfa {i}, {name}', fix: 'Bu sayfa olmadan dönüştür', pos: 'Sayfa numarası, {name}', pages: '{n} sayfa', all: 'Hepsini kaldır' },
+  en: { legend: 'PDF output', one: 'One PDF', each: 'Separate PDFs', h: 'Page order', title: '{n} images', set: 'One PDF, {n} pages.', up: 'Up', down: 'Down', at: '{name}, page {i} of {n}.', bad: 'This page couldn’t convert.', page: 'Page {i}, {name}', fix: 'Convert without this page', pos: 'Page number, {name}', pages: '{n} pages', all: 'Remove all', some: 'Remove {n} images' },
+  tr: { legend: 'PDF çıktısı', one: 'Tek PDF', each: 'Ayrı PDF’ler', h: 'Sayfa sırası', title: '{n} görsel', set: 'Tek PDF, {n} sayfa.', up: 'Yukarı', down: 'Aşağı', at: '{name}, sayfa {i}, toplam {n}.', bad: 'Bu sayfa dönüştürülemedi.', page: 'Sayfa {i}, {name}', fix: 'Bu sayfa olmadan dönüştür', pos: 'Sayfa numarası, {name}', pages: '{n} sayfa', all: 'Hepsini kaldır', some: '{n} görseli kaldır' },
 };
 export const s = COPY[document.documentElement.lang === 'tr' ? 'tr' : 'en'];
 
@@ -48,6 +48,8 @@ export const badOf = (it: Item | null | undefined) => (it?.st === 'failed' && /^
 /** "Page 3, IMG_1.jpg": the name the stage and the live region use for a failed set */
 export const blame = (it: Item) => { const k = badOf(it); return k == null ? '' : s.page.replace('{i}', String(k + 1)).replace('{name}', () => pagesOf(it)![k].n); };
 export const count = (it: Item) => { const n = pagesOf(it)?.length; return n ? s.pages.replace('{n}', String(n)) : ''; };
+/** the set's Remove button: with other files in the list, "all" would be read as the whole list */
+export const wipe = (it: Item) => (q.items.length > 1 ? s.some.replace('{n}', String(pagesOf(it)!.length)) : s.all);
 /** one press: leave the failed page out and convert the rest */
 export function skipBad(it: Item) {
   const k = badOf(it), rest = pagesOf(it)!.filter((_, i) => i !== k);
