@@ -7,7 +7,7 @@ steps:
   - "PDF is already selected as the target."
   - "Press Convert, then save. Several images go into one PDF in the page order you set; choose Separate PDFs for one file per image."
 limits:
-  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy names that page, and Convert without this page makes the PDF from the rest."
+  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy names that page; press Convert without this page to make the PDF from the rest."
   - "16-bit PNGs are reduced to 8 bits per channel in the PDF."
   - "Images above 250 megapixels are refused, or above 100 megapixels on an iPhone or iPad."
 faq:

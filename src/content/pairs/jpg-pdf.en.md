@@ -7,7 +7,7 @@ steps:
   - "PDF is already selected as the target."
   - "Press Convert, then save. Several images go into one PDF in the page order you set; choose Separate PDFs for one file per image."
 limits:
-  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy names that page, and Convert without this page makes the PDF from the rest."
+  - "With One PDF selected, an image that can't be read stops the whole PDF; Convy names that page; press Convert without this page to make the PDF from the rest."
   - "12-bit, lossless and arithmetic-coded JPEGs are not copied as they are; they go through the image engine and are stored losslessly instead."
   - "A standard JPG needs no engine download. Only the rare types above fetch the image engine first, about 5 MB, kept for next time."
 faq:

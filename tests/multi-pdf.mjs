@@ -113,7 +113,23 @@ await check('page number: value equals what is shown after every move; typed "12
   await p.waitForFunction(() => [...document.querySelectorAll('.pages .fn')][11]?.title === 'I3.jpg'); await same('typed'); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Page number, I3.jpg');
   await sel(5).focus(); await p.keyboard.press('1'); await p.keyboard.press('0'); await p.keyboard.press('Enter'); await p.waitForTimeout(100); assert.equal(await at(5), 10, 'Enter'); await same('enter');
   await sel(6).focus(); await p.keyboard.press('8'); await p.locator('#sg-act').focus(); await p.waitForTimeout(100); assert.equal(await at(6), 8, 'leaving'); assert.equal(await p.evaluate(() => document.activeElement.id), 'sg-act'); await same('leave');
+  // a number still waiting when a button is pressed: one click is enough, also when the press outlasts the 1 s pause
+  const btn = (l) => p.getByRole('button', { name: l, exact: true });
+  let l0 = await names(p); await sel(7).focus(); await p.keyboard.press('3'); await btn('Remove I7.jpg').click(); await same('typed, then its own remove'); assert.deepEqual(await names(p), l0.filter((x) => x !== 'I7.jpg'), 'one click removes');
+  l0 = await names(p); await sel(8).focus(); await p.keyboard.press('2'); await btn('Remove I9.jpg').click(); await same('typed, then another remove'); assert.equal(await at(8), 2); assert.deepEqual((await names(p)).toSorted(), l0.filter((x) => x !== 'I9.jpg').toSorted());
+  await p.waitForTimeout(1200); // Firefox joins digits typed within 1 s, across selects
+  await sel(8).focus(); await p.keyboard.press('5'); await btn('Up, I8.jpg').click(); await same('typed, then up'); assert.equal(await at(8), 4, 'up counts from the typed number');
+  l0 = await names(p); await sel(10).focus(); await p.keyboard.press('3'); await btn('Remove I10.jpg').hover(); await p.mouse.down(); await p.waitForTimeout(1200); assert.deepEqual(await names(p), l0, 'nothing moves under a press'); await p.mouse.up(); await same('long press'); assert.equal(await at(10), 0, 'long press removes');
+  await sel(11).focus(); await p.keyboard.press('2'); await btn('Remove I11.jpg').hover(); await p.mouse.down(); await p.mouse.move(2, 2); await p.mouse.up(); await p.waitForTimeout(1200); assert.equal(await at(11), 2, 'let go elsewhere: the number applies'); await same('let go elsewhere');
   const box = await sel(1).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }); assert.ok(box[0] >= 44 && box[1] >= 44, 'target ' + box);
+});
+for (const lang of ['en', 'tr']) await check(`remove on a set names its images when other files are listed (${lang})`, async (go) => {
+  const p = await go({}, lang); await add(p, ['meta.jpg', 'meta.jpg', 'meta.jpg']); await pickTarget(p, 'PDF'); await ready(p); await act(p).click(); await done(p);
+  const rm = p.locator('.stage .acts button').last(); assert.equal(await rm.textContent(), lang === 'tr' ? 'Hepsini kaldır' : 'Remove all');
+  await add(p, ['sample.docx']); await p.waitForTimeout(1000); /* let the name cross-fade end: going back during it leaves the name pinned (older, separate bug) */ await p.locator('.log:not(.pages) .fn').first().click(); // back to the set
+  const want = lang === 'tr' ? '3 görseli kaldır' : 'Remove 3 images'; await p.waitForFunction((w) => [...document.querySelectorAll('.stage .acts button')].at(-1)?.textContent === w, want);
+  for (const w of [320, 375, 768, 1024, 1440]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); const f = await rm.evaluate((e) => [e.getBoundingClientRect().right, document.querySelector('.stage .sg-main').getBoundingClientRect().right, document.documentElement.scrollWidth, innerWidth]); assert.ok(f[0] <= f[1] && f[2] <= f[3], `fits at ${w}: ${f}`); }
+  await rm.click(); await p.waitForFunction(() => !document.querySelector('.stage .pg')); assert.match(await p.locator('.stage').textContent(), /sample/, 'the other file stays');
 });
 for (const lang of ['en', 'tr']) await check(`result line ${lang}: page count inside the card, 320–1440, 3 and 12 pages`, async (go) => {
   for (const k of [3, 12]) {

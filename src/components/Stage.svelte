@@ -200,7 +200,7 @@
         {#key k}
           {#if view === 'done' && sub && touch && sub.out?.type.split('/')[0] !== 'audio' && canShareItem(sub)}<button class="btn full touch" type="button" in:tin out:tout onoutrostart={pin} onclick={() => acts.share(sub!.id)}>{t.btn.share}</button>{/if}
           {#if sec}<button class="btn" type="button" data-testid="sec" in:tin out:tout onoutrostart={pin} onclick={sec[1]}>{sec[0]}</button>{/if}
-          {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={sub.fmt?.pages ? undefined : fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{sub.fmt?.pages ? pdf?.s.all : t.btn.remove}</button>{/if}
+          {#if secondRemove && sub}<button class="btn quiet" type="button" aria-label={sub.fmt?.pages ? undefined : fmt(t.a11y.remove, { name: sub.n })} in:tin out:tout onoutrostart={pin} onclick={(e) => acts.remove(sub!.id, e)}>{sub.fmt?.pages ? pdf?.wipe(sub) : t.btn.remove}</button>{/if}
           {#if view === 'needs'}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{t.pick.reason}</span>
           {:else if view === 'ready' && sub && !isJob(sub)}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{still ? t.stage.firstFrame : sub.eng === 'pdf' && sub.to === 'DOCX' ? t.stage.flat : est ? t.stage.estNote : t.stage.noEst}</span>
           {:else if view === 'block' && items.some(isReady) && sub}<span class="note" id="sg-why" in:tin out:tout onoutrostart={pin}>{fmt(t.stage.leftOut, { name: sub.n })}</span>

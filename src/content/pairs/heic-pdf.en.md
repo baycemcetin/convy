@@ -7,7 +7,7 @@ steps:
   - "PDF is already selected as the target."
   - "Press Convert, then save. Several photos go into one PDF in the page order you set; choose Separate PDFs for one file per photo."
 limits:
-  - "With One PDF selected, a photo that can't be read stops the whole PDF; Convy names that page, and Convert without this page makes the PDF from the rest."
+  - "With One PDF selected, a photo that can't be read stops the whole PDF; Convy names that page; press Convert without this page to make the PDF from the rest."
   - "Images above 250 megapixels (100 on iPhone and iPad) are refused before converting."
 faq:
   - q: "Can I put several photos into one PDF?"
